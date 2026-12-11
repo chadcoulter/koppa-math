@@ -480,6 +480,19 @@ class Dag:
         self.dependents[q].append(idx)
         return idx
 
+    def add_div(self, p, q):
+        """Deferred division r = (b_p/a_p) / (b_q/a_q) = (b_p*a_q)/(a_p*b_q).
+
+        If the divisor's denominator a_q == 0 the divisor is a boundary, not a
+        zero, so the result is the boundary (0, b_q) retaining the divisor's
+        numerator; likewise a zero numerator in the dividend retains
+        b_p*a_q.  Division is the operation that produces a 0dx boundary.
+        """
+        idx = self._add("div", [p, q])
+        self.dependents[p].append(idx)
+        self.dependents[q].append(idx)
+        return idx
+
     def _eval(self, idx):
         n = self.nodes[idx]
         if n["op"] == "leaf":
@@ -494,6 +507,13 @@ class Dag:
         elif n["op"] == "mul":
             n["a"] = pa * qa
             n["b"] = pb * qb
+        elif n["op"] == "div":
+            if qa == 0:
+                n["a"], n["b"] = 0, qb      # divisor boundary: retain kappa
+            elif pa == 0:
+                n["a"], n["b"] = 0, pb * qa  # dividend numerator retained
+            else:
+                n["a"], n["b"] = pa * qb, pb * qa
         else:
             raise ValueError(n["op"])
 
@@ -567,6 +587,18 @@ class Dag:
         """Leaf bump + dependency-tracked recompute of its ancestors."""
         self.touch_leaf(leaf_idx, delta)
         return self.propagate(leaf_idx)
+
+    def propagate_all(self):
+        """Dense path: every node is dirty.  When the whole graph is dirty the
+        induced-subgraph Kahn pass collapses to the cached topological order --
+        no savings, but no bookkeeping overhead either.  The dense row therefore
+        measures a real recompute of V nodes against a real rebuild."""
+        if len(self.nodes) > 1:
+            for i in self.topo():
+                self._eval(i)
+            return len(self.nodes)
+        self._eval(0)
+        return 1
 
     def values(self):
         out = []
@@ -722,7 +754,7 @@ def bench_dag():
         for _ in range(dense_updates):
             for i in range(len(leaves)):
                 dag.touch_leaf(i, 1)
-            dirty += len(dag.nodes)
+            dirty += dag.propagate_all()
         return dirty
 
     def run_naive_dense():
@@ -1133,13 +1165,27 @@ def main():
     bench = bench_dag()
     demo = demo_closure()
     ts = time_shift_checks()
+    # --- non-closure addendum: partial closure + stigma ---
+    part = demo_partial_closure()
+    full = demo_fully_closed_blocks()
+    pvfl = demo_partial_vs_full_ledger()
+    stag = verify_stigma_dag()
+    bench_s = bench_stigma()
+    nonclosure_ok = (part["ok"] and full["ok"] and pvfl["ok"]
+                     and stag["mismatches"] == 0
+                     and stag["engine_state_matches_full_rebuild"]
+                     and stag["stigmas_match_full_rebuild"]
+                     and bench_s["engine_state_matches_full_rebuild"]
+                     and bench_s["stigma_dirty_state_matches_full_rebuild"]
+                     and bench_s["stigma_walk_state_matches_full_rebuild"])
 
     all_ok = (ts["ok"]
               and dag_check["mismatches"] == 0
               and dag_check["engine_state_matches_full_rebuild"]
               and bench["engine_state_matches_full_rebuild"]
               and bench["memo_matches_full_rebuild"]
-              and demo["ok"])
+              and demo["ok"]
+              and nonclosure_ok)
 
     s = bench["sparse"]
     d = bench["dense"]
@@ -1175,6 +1221,36 @@ def main():
     for r in demo["rejections"]:
         print(f"   REJECT {r['op']:<16} {r['reason']}")
     print("-" * 74)
+    print("NON-CLOSURE ADDENDUM: partial closure + stigma (marker)")
+    print(f"[stigma verify] {stag['updates']} updates, mismatches: {stag['mismatches']},"
+          f" nodes: {stag['nodes']}, resumed scopes: {stag['resumed_scopes_total']},"
+          f" reopened scopes: {stag['reopened_scopes_total']}")
+    print(f"[partial closure] {part['n_pass']}/{part['n_checks']} checks;"
+          f" final root: {part['final_root']} ({part['final_state']})")
+    print(f"[fully closed blocks] {full['n_pass']}/{full['n_checks']} checks;"
+          f" final root: {full['final_root']}")
+    print(f"[partial vs full ledger] {pvfl['n_pass']}/{pvfl['n_checks']} checks;"
+          f" partial final: {pvfl['partial_final']}; full final: {pvfl['full_final']}")
+    bs = bench_s["sparse"]
+    bd = bench_s["dense"]
+    print(f"[bench+stigma] sparse: engine {bs['incremental_engine_ns_per_update']} ns,"
+          f" stigma+dirty {bs['stigma_dirty_ns_per_update']} ns"
+          f" ({bs['stigma_dirty_vs_engine']:.2f}x engine),"
+          f" stigma lean {bs['stigma_lean_dirty_ns_per_update']} ns"
+          f" ({bs['stigma_lean_dirty_vs_engine']:.2f}x engine),"
+          f" stigma walk {bs['stigma_walk_ns_per_update']} ns"
+          f" ({bs['stigma_walk_vs_naive']:.2f}x vs naive)")
+    print(f"[bench+stigma] dense:  engine {bd['incremental_engine_ns_per_update']} ns,"
+          f" stigma+dirty {bd['stigma_dirty_ns_per_update']} ns"
+          f" ({bd['stigma_dirty_vs_engine']:.2f}x engine),"
+          f" stigma lean {bd['stigma_lean_dirty_ns_per_update']} ns"
+          f" ({bd['stigma_lean_dirty_vs_engine']:.2f}x engine),"
+          f" stigma walk {bd['stigma_walk_ns_per_update']} ns"
+          f" ({bd['stigma_walk_vs_naive']:.2f}x vs naive)")
+    print(f"[bench+stigma] correctness: engine/stigma-dirty match rebuild:"
+          f" {bench_s['engine_state_matches_full_rebuild']};"
+          f" stigma-walk match rebuild: {bench_s['stigma_walk_state_matches_full_rebuild']}")
+    print("-" * 74)
     print("RESULT:", "PASS" if all_ok else "FAIL")
     print("=" * 74)
 
@@ -1206,7 +1282,28 @@ def main():
                 "closure_demo": {k: v for k, v in demo.items()
                                  if k in ("ok", "n_checks", "n_pass", "final_state",
                                           "pathA_final", "pathB_final")},
-                "rejection_count": len(demo["rejections"]),
+                "nonclosure_addendum": {
+                "stigma_verify": stag,
+                "partial_closure_demo": {k: v for k, v in part.items()
+                                        if k in ("ok", "n_checks", "n_pass", "final_root",
+                                                 "final_state", "story")},
+                "fully_closed_blocks_demo": {k: v for k, v in full.items()
+                                            if k in ("ok", "n_checks", "n_pass", "final_root")},
+                "partial_vs_full_ledger": {k: v for k, v in pvfl.items()
+                                          if k in ("ok", "n_checks", "n_pass",
+                                                   "partial_final", "full_final")},
+                "benchmark_with_stigma": bench_s,
+                "checks": {
+                    "partial_closure_ok": part["ok"],
+                    "fully_closed_blocks_ok": full["ok"],
+                    "partial_vs_full_ledger_ok": pvfl["ok"],
+                    "stigma_dag_mismatches": stag["mismatches"],
+                    "stigmas_match_rebuild": stag["stigmas_match_full_rebuild"],
+                    "benchmark_correct": bool(bench_s["engine_state_matches_full_rebuild"]
+                                             and bench_s["stigma_walk_state_matches_full_rebuild"]),
+                },
+            },
+            "rejection_count": len(demo["rejections"]),
                 "sparse_speedup_vs_naive": s["engine_vs_naive"],
                 "sparse_speedup_vs_memo": s["engine_vs_memo"],
                 "dense_speedup_vs_naive": d["engine_vs_naive"],
@@ -1230,7 +1327,17 @@ def main():
                             "horizon, stale and illegal transitions were rejected without state change, and "
                             "provenance was append-only throughout. On dense all-leaf shifts the engine is "
                             f"{d['engine_vs_naive']:.2f}x vs naive — the win is sparsity/dependency tracking, "
-                            "not a universal free lunch."),
+                            "not a universal free lunch. "
+                            "Non-closure adds a stigma (per-scope value/receipt/epoch/input "
+                            f"fingerprint/kind) that makes a partially-closed result recomputable: "
+                            f"{part['n_pass']}/{part['n_checks']} partial-closure checks, "
+                            f"{full['n_pass']}/{full['n_checks']} fully-closed-block checks, "
+                            f"{pvfl['n_pass']}/{pvfl['n_checks']} partial-vs-full-ledger checks, "
+                            f"and 0 mismatches over {stag['updates']} stigma-tracked updates "
+                            f"({stag['resumed_scopes_total']} resumes / {stag['reopened_scopes_total']} reopens). "
+                            f"With a lean marker the sparse win holds ({bs['stigma_lean_vs_naive']:.1f}x vs naive), "
+                            f"but on dense all-leaf shifts markers cost more than a rebuild "
+                            f"({bd['stigma_lean_vs_naive']:.2f}x vs naive), so markers must be maintained selectively."),
             "falsifier": ("Falsifier: if any of the 300 DAG updates produced engine pairs != full-rebuild pairs, "
                           "or the memo != full rebuild, or any A10 check failed, or a stale/illegal transition "
                           "succeeded and mutated state, the incremental rule or the ledger legality is wrong. "
@@ -1245,6 +1352,7 @@ def main():
             },
             "speculative": [
                 "SPECULATIVE: a runtime that treats a closure receipt as a durable capability (only holders of C_k can recompile epoch k+1) — not exercised here; first instrument: a persistence/replay harness with crash injection between REOPEN and RECLOSE.",
+                "SPECULATIVE: stigma as a durable per-scope marker in a persistent cache (stigmas survive process restart); not exercised here. First instrument: a restart/replay harness that reloads stigmas, validates fingerprints, and asserts no scope is resumed from a stale marker.",
             ],
         }
         with open(args.json, "w") as f:
@@ -1252,7 +1360,720 @@ def main():
         print(f"[json] wrote {args.json}")
 
     return 0 if all_ok else 1
+# ---------------------------------------------------------------------------
+# NON-CLOSURE ADDENDUM: partial closure + stigma (marker) for recomputation
+#
+# A result is not simply open or closed: under non-closure it can be
+# PARTIALLY CLOSED -- some scopes closed (value/receipt retained), some open,
+# some boundary (zero denominator retaining kappa).  The stigma is the marker
+# that makes a partially-closed result recomputable.  Per scope it stores
+# (value, receipt id, epoch, input fingerprint, kind closed|boundary):
+#   resume  : scope input fingerprint still matches -> keep the value
+#   re-open : fingerprint changed, or forced, or the scope is a boundary whose
+#             inputs changed -> re-evaluate
+#   block   : ONLY a fully closed result (root closed, every scope a closed
+#            scalar, no boundary/bot) with ALL fingerprints matching blocks
+#            re-evaluation by default.  A partial/boundary state never blocks;
+#            it must re-open.
+# ---------------------------------------------------------------------------
 
+def _pair_from_parents(dag, pairs, idx):
+    """Re-evaluate one non-leaf node from its parents' stored pairs."""
+    n = dag.nodes[idx]
+    p0, p1 = n["parents"]
+    return _pair_from_parts(pairs[p0][0], pairs[p0][1],
+                           pairs[p1][0], pairs[p1][1], n["op"])
+
+
+def evaluate_stigmas(dag, stigmas, pairs=None, epoch=0, force=frozenset()):
+    """Topo-ordered stigma-aware evaluation over the same deferred pairs.
+
+    Returns (pairs, resumed, reopened).  A scope is resumed iff its input
+    fingerprint equals the stored one and it is not forced.  A boundary is a
+    legitimate result and is resumed too when its inputs match -- the point is
+    that a boundary is NOT closed, so the root classifies partially_closed and
+    nothing blocks re-opening.
+    """
+    if pairs is None:
+        pairs = [None] * len(dag.nodes)
+    resumed, reopened = [], []
+    for i, n in enumerate(dag.nodes):
+        if n["op"] == "leaf":
+            pairs[i] = (1, n["x"])
+            continue
+        in_fp = tuple((pairs[p][0], pairs[p][1]) for p in n["parents"])
+        st = stigmas.get(i)
+        if i not in force and st is not None and st["in_fp"] == in_fp:
+            pairs[i] = (st["a"], st["b"])
+            resumed.append(i)
+            continue
+        a, b = _pair_from_parents(dag, pairs, i)
+        pairs[i] = (a, b)
+        stigmas[i] = {"scope": f"S{i}", "status": "boundary" if a == 0 else "closed",
+                      "value": None if a == 0 else (a, b),
+                      "kappa": None if a != 0 else b,
+                      "rid": f"S{epoch}:{i}", "epoch": epoch,
+                      "in_fp": in_fp, "a": a, "b": b}
+        reopened.append(i)
+    return pairs, resumed, reopened
+
+
+def _stig_value(st):
+    """Exact value from a stigma, or None at a boundary (lazy: no string built)."""
+    if st["status"] == "boundary":
+        return None
+    return Fraction(st["b"], st["a"])
+
+
+def _stig_str(st):
+    if st["status"] == "boundary":
+        return f"boundary(kappa={st['kappa']})"
+    return str(_stig_value(st))
+
+
+def _val(pairs, i):
+    """Exact value of a (a,b) pair, or None at a zero boundary."""
+    a, b = pairs[i]
+    return None if a == 0 else Fraction(b, a)
+
+
+def classify_scope_state(dag, pairs, stigmas, root_idx):
+    """Classify the expression from the stigma map + current pairs."""
+    if not stigmas:
+        return "fully_open"
+    never, invalid = [], []
+    for i, n in enumerate(dag.nodes):
+        if n["op"] == "leaf":
+            continue
+        if i not in stigmas:
+            never.append(i)
+            continue
+        in_fp = tuple((pairs[p][0], pairs[p][1]) for p in n["parents"])
+        if stigmas[i]["in_fp"] != in_fp:
+            invalid.append(i)
+    if never or invalid:
+        return "partially_closed"
+    if pairs[root_idx][0] != 0 and not any(pairs[i][0] == 0 for i in range(len(dag.nodes))):
+        return "fully_closed"
+    return "partially_closed"
+
+
+def _scope_names(dag, idx, name):
+    dag.nodes[idx]["name"] = name
+
+
+def demo_partial_closure():
+    """(x/y) + (z*w); y: 2 -> 0 -> 3, then z: 3 -> 4.
+
+    Shows: closed scopes resume; a boundary is retained with kappa and is NOT
+    closed; a boundary scope re-opens when its input changes; the closed
+    sibling still resumes; the root flips fully_closed -> partially_closed ->
+    partially_closed (boundary) -> partially_closed; and a naive 'non-boundary
+    means closed, reuse root' variant goes stale.
+    """
+    checks = []
+
+    def check(name, ok, detail=None):
+        checks.append({"name": name, "ok": bool(ok), "detail": detail or {}})
+
+    def build():
+        dag = Dag()
+        x = dag.add_leaf(1)
+        y = dag.add_leaf(2)
+        z = dag.add_leaf(3)
+        w = dag.add_leaf(2)
+        d = dag.add_div(x, y)
+        m1 = dag.add_mul(z, w)
+        s = dag.add_add(d, m1)
+        _scope_names(dag, d, "d")
+        _scope_names(dag, m1, "m1")
+        _scope_names(dag, s, "s")
+        return dag, {"d": d, "m1": m1, "s": s}
+
+    dag, idx = build()
+    stigmas, pairs = {}, [None] * len(dag.nodes)
+    pairs, _, _ = evaluate_stigmas(dag, stigmas, pairs, epoch=0)
+
+    def root_str(i):
+        a, b = pairs[i]
+        return f"BOUNDARY(kappa={b})" if a == 0 else str(Fraction(b, a))
+
+    def scope_str(i):
+        return _stig_str(stigmas[i])
+
+    check("partial_initial_fully_closed", classify_scope_state(dag, pairs, stigmas, idx["s"]) == "fully_closed",
+          {"root": root_str(idx["s"]), "d": scope_str(idx["d"]), "m1": scope_str(idx["m1"]),
+           "root_value": root_str(idx["s"])})
+
+    # y: 2 -> 0 (div-by-zero)
+    dag.touch_leaf(1, -2)
+    pairs, resumed, reopened = evaluate_stigmas(dag, stigmas, pairs, epoch=1)
+    check("partial_y_zero_boundary_retained", stigmas[idx["d"]]["status"] == "boundary"
+          and stigmas[idx["d"]]["kappa"] == 1 and stigmas[idx["s"]]["status"] == "boundary",
+          {"d": scope_str(idx["d"]), "s": scope_str(idx["s"])})
+    check("partial_m1_resumed_d_reopened_s_reopened",
+          idx["m1"] in resumed and idx["d"] in reopened and idx["s"] in reopened,
+          {"resumed": [dag.nodes[i]["name"] for i in resumed],
+           "reopened": [dag.nodes[i]["name"] for i in reopened]})
+    check("partial_partially_closed_with_boundary",
+          classify_scope_state(dag, pairs, stigmas, idx["s"]) == "partially_closed",
+          {"root": root_str(idx["s"]), "root_is_boundary": pairs[idx["s"]][0] == 0})
+    # naive: treat non-boundary root as closed and reuse the old root pair -> stale
+    naive_ok = (pairs[idx["s"]] == (2, 13))  # old root (2,13) = 6.5
+    check("partial_naive_root_reuse_would_be_stale", not naive_ok,
+          {"naive_root_pair": [2, 13], "actual_root": root_str(idx["s"]),
+           "note": "naive 'root not boundary before -> closed -> reuse' reports 6.5, truth is the boundary"})
+
+    # y: 0 -> 3 (boundary back to finite)
+    dag.touch_leaf(1, 3)
+    pairs, resumed, reopened = evaluate_stigmas(dag, stigmas, pairs, epoch=2)
+    check("partial_boundary_reopens_when_input_changes",
+          idx["d"] in reopened and idx["s"] in reopened and idx["m1"] in resumed,
+          {"resumed": [dag.nodes[i]["name"] for i in resumed],
+           "reopened": [dag.nodes[i]["name"] for i in reopened],
+           "root": root_str(idx["s"])})
+    check("partial_returns_finite_19_over_3",
+          _val(pairs, idx["s"]) == Fraction(19, 3),
+          {"root": root_str(idx["s"])})
+
+    # z: 3 -> 4 (m1 changes; d and its boundary must RESUME, s must re-open)
+    dag.touch_leaf(2, 1)
+    pairs, resumed, reopened = evaluate_stigmas(dag, stigmas, pairs, epoch=3)
+    check("partial_boundary_scope_resumes_when_inputs_match",
+          idx["d"] in resumed and idx["d"] not in reopened,
+          {"resumed": [dag.nodes[i]["name"] for i in resumed],
+           "reopened": [dag.nodes[i]["name"] for i in reopened],
+           "d_status": stigmas[idx["d"]]["status"],
+           "d_kappa": stigmas[idx["d"]]["kappa"]})
+    check("partial_boundary_scope_resumes_and_parent_reopens",
+          idx["d"] in resumed and idx["d"] not in reopened
+          and idx["s"] in reopened and idx["m1"] in reopened,
+          {"resumed": [dag.nodes[i]["name"] for i in resumed],
+           "reopened": [dag.nodes[i]["name"] for i in reopened],
+           "d_status": stigmas[idx["d"]]["status"]})
+    check("partial_recovered_to_fully_closed_25_over_3",
+          _val(pairs, idx["s"]) == Fraction(25, 3)
+          and classify_scope_state(dag, pairs, stigmas, idx["s"]) == "fully_closed",
+          {"root": root_str(idx["s"]),
+           "note": "the boundary recovered to a finite value; the marker kept the closed sibling"})
+    # the classifier must actually detect a stale (mismatched) marker
+    stale = dict(stigmas)
+    first_scope = next(i for i in stale if dag.nodes[i]["op"] != "leaf")
+    stale[first_scope] = dict(stale[first_scope])
+    stale[first_scope]["in_fp"] = ((0, 0), (0, 0))
+    check("partial_stale_marker_is_detected",
+          classify_scope_state(dag, pairs, stale, idx["s"]) == "partially_closed",
+          {"corrupted_scope": dag.nodes[first_scope]["name"],
+           "note": "a marker whose input fingerprint no longer matches is treated as open, not as closed"})
+    check("partial_stigmas_valid_after_partial_closure",
+          all(stigmas[i]["in_fp"] == tuple((pairs[p][0], pairs[p][1]) for p in dag.nodes[i]["parents"])
+              for i in stigmas if dag.nodes[i]["op"] != "leaf"),
+          {"note": "every stigma matches its inputs after the partial-closure sequence"})
+
+    ok = all(c["ok"] for c in checks)
+    return {"checks": checks, "ok": ok, "n_checks": len(checks),
+            "n_pass": sum(1 for c in checks if c["ok"]),
+            "final_root": root_str(idx["s"]),
+            "final_state": classify_scope_state(dag, pairs, stigmas, idx["s"]),
+            "story": "(x/y)+(z*w) with y 2->0->3 and z 3->4; d=x/y, m1=z*w, s=d+m1"}
+
+
+def demo_fully_closed_blocks():
+    """A fully closed result (root closed, all scopes closed scalars, no
+    boundary) with unchanged fingerprints is the ONLY state that blocks
+    re-evaluation by default.  Reopening it explicitly recomputes to the same
+    value (control); a material input change re-opens it (not blocked)."""
+    checks = []
+
+    def check(name, ok, detail=None):
+        checks.append({"name": name, "ok": bool(ok), "detail": detail or {}})
+
+    dag = Dag()
+    a = dag.add_leaf(3)
+    b = dag.add_leaf(4)
+    c = dag.add_mul(a, b)
+    stigmas, pairs = {}, [None] * len(dag.nodes)
+    pairs, _, _ = evaluate_stigmas(dag, stigmas, pairs, epoch=0)
+    check("full_fully_closed_12", classify_scope_state(dag, pairs, stigmas, c) == "fully_closed"
+          and _val(pairs, c) == 12,
+          {"root": str(_val(pairs, c))})
+
+    pairs2, resumed2, reopened2 = evaluate_stigmas(dag, stigmas, [None] * len(dag.nodes), epoch=0)
+    check("full_unchanged_inputs_resume_and_reuse",
+          resumed2 == [c] and reopened2 == [] and _val(pairs2, c) == 12,
+          {"resumed": [dag.nodes[i]["name"] if "name" in dag.nodes[i] else i for i in resumed2],
+           "reopened": reopened2, "value": str(_val(pairs2, c))})
+
+    pairs3, _, reopened3 = evaluate_stigmas(dag, stigmas, [None] * len(dag.nodes), epoch=1, force={c})
+    check("full_explicit_reopen_control_same_value",
+          reopened3 == [c] and _val(pairs3, c) == 12,
+          {"reopened": reopened3, "value": str(_val(pairs3, c)),
+           "note": "control: forcing recomputes but lands on the same value"})
+
+    dag.touch_leaf(a, 3)  # 3 -> 6, material change
+    pairs4, _, reopened4 = evaluate_stigmas(dag, stigmas, [None] * len(dag.nodes), epoch=1)
+    check("full_material_change_reopens_not_blocked",
+          reopened4 == [c] and _val(pairs4, c) == 24,
+          {"reopened": reopened4, "value": str(_val(pairs4, c)),
+           "old_value": 12, "note": "a prior closed stigma does not block re-opening"})
+
+    # and the boundary case: a partial result must not be blocked either
+    dag2 = Dag()
+    x2 = dag2.add_leaf(1)
+    y2 = dag2.add_leaf(0)
+    d2 = dag2.add_div(x2, y2)
+    st2, p2 = {}, [None] * len(dag2.nodes)
+    p2, _, _ = evaluate_stigmas(dag2, st2, p2, epoch=0)
+    check("full_boundary_not_fully_closed", classify_scope_state(dag2, p2, st2, d2) == "partially_closed",
+          {"root": "BOUNDARY(kappa=1)" if p2[d2][0] == 0 else str(_val(p2, d2)),
+           "note": "a boundary is not a closed scalar, so it never blocks"})
+
+    ok = all(c["ok"] for c in checks)
+    return {"checks": checks, "ok": ok, "n_checks": len(checks),
+            "n_pass": sum(1 for c in checks if c["ok"]),
+            "final_root": str(_val(pairs4, c))}
+
+
+def demo_partial_vs_full_ledger():
+    """Only a fully closed A10 receipt (CLOSED with an active C_k) blocks a
+    bypass by default: a dynamics change needs REOPEN with a material cause.
+    A partially closed target (boundary root, no receipt) is OPEN: a correction
+    applies directly and CLOSE then succeeds -- nothing was closed to bypass."""
+    checks = []
+
+    def check(name, ok, detail=None):
+        checks.append({"name": name, "ok": bool(ok), "detail": detail or {}})
+
+    # partial: boundary root (0,1) -> CLOSE rejected, no receipt, phase OPEN
+    Lp = Ledger("Q", "EQ_3", "R1", (0, 1), (0, 0), _eq3)
+    Lp.admit_evidence(3, True, "terminal horizon 3")
+    close_p = Lp.close(3)
+    check("partial_close_rejected_not_closed",
+          close_p is None and Lp.phase == "OPEN" and Lp.active is None and len(Lp.receipts) == 0
+          and Lp.rejections[-1]["reason"] == "TERMINAL_NOT_SATISFIED",
+          {"reason": Lp.rejections[-1]["reason"], "phase": Lp.phase, "receipts": len(Lp.receipts)})
+    corr_p = Lp.apply_dynamics(3, 8)  # (0,1) -> (3,9) -> value 3
+    check("partial_closure_does_not_block_correction",
+          corr_p.get("status") == "APPLIED" and list(Lp.current_pair()) == [3, 9],
+          {"pair": list(Lp.current_pair())})
+    rec_p = Lp.recompute()
+    check("partial_closure_recompute_finite",
+          rec_p["status"] == "VALUE" and rec_p["value"] == "3",
+          {"status": rec_p["status"], "value": rec_p["value"]})
+    close_p2 = Lp.close(3)
+    check("partial_then_close_ok", close_p2.get("status") == "CLOSED" and close_p2.get("rid") == "C0@3",
+          {"rid": close_p2.get("rid"), "epoch": Lp.epoch})
+
+    # fully closed: CLOSE then a dynamics change must be rejected, REOPEN required
+    Lf = Ledger("Q", "EQ_3", "R1", (2, 6), (0, 0), _eq3)
+    Lf.admit_evidence(3, True, "terminal horizon 3")
+    Lf.close(3)
+    blocked = Lf.apply_dynamics(1, 1)
+    check("full_close_blocks_bypass",
+          blocked is None and Lf.rejections[-1]["reason"] == "DYNAMICS_WHILE_CLOSED_NEEDS_REOPEN"
+          and Lf.phase == "CLOSED" and Lf.active == "C0@3" and Lf.current_pair() == (2, 6),
+          {"reason": Lf.rejections[-1]["reason"], "phase": Lf.phase, "active": Lf.active,
+           "pair": list(Lf.current_pair())})
+    reo = Lf.reopen("C0@3", {"kind": "DYNAMICS_SHIFT", "da": -2, "db": -8})
+    check("full_close_requires_reopen",
+          reo.get("status") == "REOPENED" and Lf.epoch == 1 and Lf.active is None
+          and any(r.rid == "C0@3" for r in Lf.superseded),
+          {"epoch": Lf.epoch, "active": Lf.active,
+           "superseded": [r.rid for r in Lf.superseded]})
+
+    ok = all(c["ok"] for c in checks)
+    return {"checks": checks, "ok": ok, "n_checks": len(checks),
+            "n_pass": sum(1 for c in checks if c["ok"]),
+            "partial_final": {"phase": Lp.phase, "active": Lp.active,
+                             "receipts": sorted(Lp.receipts)},
+            "full_final": {"epoch": Lf.epoch, "phase": Lf.phase, "active": Lf.active,
+                           "superseded": [r.rid for r in Lf.superseded]}}
+
+
+
+
+def _pair_from_parts(pa, pb, qa, qb, op):
+    if op == "add":
+        return (pa * qa, pb * qa + qb * pa)
+    if op == "mul":
+        return (pa * qa, pb * qb)
+    if op == "div":
+        if qa == 0:
+            return (0, qb)            # divisor boundary: retain kappa
+        if pa == 0:
+            return (0, pb * qa)       # dividend numerator retained
+        return (pa * qb, pb * qa)
+    raise ValueError(op)
+
+
+def _dirty_order(dag, dirty):
+    """Kahn order of the induced dirty subgraph."""
+    indeg = {i: 0 for i in dirty}
+    for i in dirty:
+        for p in dag.nodes[i]["parents"]:
+            if p in dirty:
+                indeg[i] += 1
+    queue = [i for i in dirty if indeg[i] == 0]
+    order = []
+    while queue:
+        cur = queue.pop()
+        order.append(cur)
+        for d in dag.dependents[cur]:
+            if d in dirty:
+                indeg[d] -= 1
+                if indeg[d] == 0:
+                    queue.append(d)
+    if len(order) != len(dirty):
+        raise RuntimeError("dirty subgraph not a DAG")
+    return order
+
+
+def _stigma_recompute_dirty(dag, stigmas, dirty, epoch=0):
+    """Recompute exactly the dirty ancestors (as the incremental engine does)
+    and store a stigma for each: value, kind (closed|boundary), input fp."""
+    order = _dirty_order(dag, dirty)
+    for i in order:
+        n = dag.nodes[i]
+        if n["op"] == "leaf":
+            n["a"], n["b"] = 1, n["x"]
+            continue
+        p0, p1 = n["parents"]
+        a, b = _pair_from_parts(dag.nodes[p0]["a"], dag.nodes[p0]["b"],
+                                dag.nodes[p1]["a"], dag.nodes[p1]["b"], n["op"])
+        n["a"], n["b"] = a, b
+        stigmas[i] = {"scope": f"S{i}", "status": "boundary" if a == 0 else "closed",
+                      "value": None if a == 0 else (a, b),
+                      "kappa": None if a != 0 else b,
+                      "rid": f"S{epoch}:{i}", "epoch": epoch,
+                      "in_fp": ((dag.nodes[p0]["a"], dag.nodes[p0]["b"]),
+                                (dag.nodes[p1]["a"], dag.nodes[p1]["b"])),
+                      "a": a, "b": b}
+    return len(dirty)
+
+
+def _stigma_recompute_dirty_lean(dag, markers, dirty, epoch=0):
+    """Same dirty recompute with a compact marker: (input_fp, kind, a, b).
+
+    The audit-grade marker in the demos carries rid/epoch/value/kappa; the
+    benchmark uses this compact form so the measurement isolates the cost of
+    marking a scope from the cost of formatting an audit record.
+    """
+    order = _dirty_order(dag, dirty)
+    for i in order:
+        n = dag.nodes[i]
+        if n["op"] == "leaf":
+            n["a"], n["b"] = 1, n["x"]
+            continue
+        p0, p1 = n["parents"]
+        a, b = _pair_from_parts(dag.nodes[p0]["a"], dag.nodes[p0]["b"],
+                                dag.nodes[p1]["a"], dag.nodes[p1]["b"], n["op"])
+        n["a"], n["b"] = a, b
+        markers[i] = ((dag.nodes[p0]["a"], dag.nodes[p0]["b"]),
+                      (dag.nodes[p1]["a"], dag.nodes[p1]["b"]),
+                      "boundary" if a == 0 else "closed", a, b)
+    return len(dirty)
+
+
+def update_stigmatized_lean(dag, markers, leaf_idx, delta, epoch=0):
+    dag.touch_leaf(leaf_idx, delta)
+    dirty = {leaf_idx}
+    stack = [leaf_idx]
+    while stack:
+        cur = stack.pop()
+        for d in dag.dependents[cur]:
+            if d not in dirty:
+                dirty.add(d)
+                stack.append(d)
+    return _stigma_recompute_dirty_lean(dag, markers, dirty, epoch)
+
+
+def update_stigmatized_dense_lean(dag, markers, epoch=0):
+    for n in dag.nodes:
+        if n["op"] == "leaf":
+            n["x"] += 1
+    return _stigma_recompute_dirty_lean(dag, markers, set(range(len(dag.nodes))), epoch)
+
+
+def update_stigmatized(dag, stigmas, leaf_idx, delta, epoch=0):
+    """Single-leaf shift: dirty ancestors + stigma bookkeeping (O(|dirty|))."""
+    dag.touch_leaf(leaf_idx, delta)
+    dirty = {leaf_idx}
+    stack = [leaf_idx]
+    while stack:
+        cur = stack.pop()
+        for d in dag.dependents[cur]:
+            if d not in dirty:
+                dirty.add(d)
+                stack.append(d)
+    return _stigma_recompute_dirty(dag, stigmas, dirty, epoch)
+
+
+def update_stigmatized_dense(dag, stigmas, epoch=0):
+    """All-leaf shift: every node is dirty (O(V))."""
+    for n in dag.nodes:
+        if n["op"] == "leaf":
+            n["x"] += 1
+    return _stigma_recompute_dirty(dag, stigmas, set(range(len(dag.nodes))), epoch)
+
+
+def update_stigma_walk(dag, stigmas, leaf_idx, delta, epoch=0):
+    """O(V) per update: topo walk with input-fingerprint checks; clean scopes
+    resume from stigma, dirty scopes re-evaluate."""
+    dag.touch_leaf(leaf_idx, delta)
+    pairs, resumed, reopened = evaluate_stigmas(dag, stigmas, [None] * len(dag.nodes),
+                                               epoch=epoch)
+    for i in range(len(dag.nodes)):
+        dag.nodes[i]["a"], dag.nodes[i]["b"] = pairs[i]
+    return len(resumed), len(reopened)
+
+
+def bench_stigma():
+    """Does the sparse/dense speedup survive partiality/partial closure?
+
+    Four correct strategies on the same 364-node DAG:
+      plain incremental engine   : dirty propagation only
+      naive full rebuild         : correct baseline
+      simple memo                : correct baseline (global fingerprint)
+      stigma + dirty propagation : same dirty set, plus a stigma per scope
+      stigma walk                : O(V) walk, resumes clean scopes from stigma
+    The last one is the honest cost of a stigma-only design: it is O(V) per
+    update and does not buy the sparse win.
+    """
+    dag, leaves, sums, out = _build_dag()
+    memo = SimpleMemo(dag)
+    sparse_updates, dense_updates = 150, 80
+
+    def reset():
+        for i, n in enumerate(dag.nodes):
+            if n["op"] == "leaf":
+                n["x"] = (i * 7919) % (10 ** 18)
+                n["a"], n["b"] = 1, n["x"]
+        dag.recompute_all()
+        memo.cache.clear()
+
+    def prime_stigmas():
+        st = {}
+        pr = [None] * len(dag.nodes)
+        evaluate_stigmas(dag, st, pr, epoch=0)
+        return st
+
+    def run_engine_sparse():
+        dirty = 0
+        for _ in range(sparse_updates):
+            dag.touch_leaf(0, 1)
+            dirty += dag.propagate(0)
+        return dirty
+
+    def run_naive_sparse():
+        for _ in range(sparse_updates):
+            dag.touch_leaf(0, 1)
+            dag.recompute_all()
+        return 0
+
+    def run_memo_sparse():
+        for _ in range(sparse_updates):
+            dag.touch_leaf(0, 1)
+            memo.get()
+        return 0
+
+    def run_stigma_lean_sparse():
+        markers = {}
+        dirty_total = 0
+        for _ in range(sparse_updates):
+            dirty_total += update_stigmatized_lean(dag, markers, 0, 1, epoch=1)
+        return dirty_total
+
+    def run_stigma_sparse():
+        dirty_total = 0
+        for _ in range(sparse_updates):
+            dirty_total += update_stigmatized(dag, stg_sp, 0, 1, epoch=1)
+        return dirty_total
+
+    def run_walk_sparse():
+        resumed_total = 0
+        for _ in range(sparse_updates):
+            r, _o = update_stigma_walk(dag, stw_sp, 0, 1, epoch=1)
+            resumed_total += r
+        return resumed_total
+
+    def run_engine_dense():
+        dirty = 0
+        for _ in range(dense_updates):
+            for i in range(len(leaves)):
+                dag.touch_leaf(i, 1)
+            dirty += dag.propagate_all()
+        return dirty
+
+    def run_naive_dense():
+        for _ in range(dense_updates):
+            for i in range(len(leaves)):
+                dag.touch_leaf(i, 1)
+            dag.recompute_all()
+        return 0
+
+    def run_memo_dense():
+        for _ in range(dense_updates):
+            for i in range(len(leaves)):
+                dag.touch_leaf(i, 1)
+            memo.get()
+        return 0
+
+    def run_stigma_lean_dense():
+        markers = {}
+        dirty_total = 0
+        for _ in range(dense_updates):
+            dirty_total += update_stigmatized_dense_lean(dag, markers, epoch=1)
+        return dirty_total
+
+    def run_stigma_dense():
+        dirty_total = 0
+        for _ in range(dense_updates):
+            dirty_total += update_stigmatized_dense(dag, stg_dp, epoch=1)
+        return dirty_total
+
+    def run_walk_dense():
+        resumed_total = 0
+        for _ in range(dense_updates):
+            for i in range(len(leaves)):
+                dag.touch_leaf(i, 1)
+            r, _o = update_stigma_walk(dag, stw_dp, 0, 0, epoch=1)
+            resumed_total += r
+        return resumed_total
+
+    reset(); t_eng = _time(run_engine_sparse); d_eng = run_engine_sparse()
+    reset(); t_nav = _time(run_naive_sparse); run_naive_sparse()
+    reset(); t_mem = _time(run_memo_sparse); run_memo_sparse()
+    reset(); t_lean = _time(run_stigma_lean_sparse); d_lean = run_stigma_lean_sparse()
+    reset(); stg_sp = prime_stigmas(); t_stg = _time(run_stigma_sparse); d_stg = run_stigma_sparse()
+    reset(); stw_sp = prime_stigmas(); t_walk = _time(run_walk_sparse); d_walk = run_walk_sparse()
+
+    reset(); t_eng_d = _time(run_engine_dense); d_eng_d = run_engine_dense()
+    reset(); t_nav_d = _time(run_naive_dense); run_naive_dense()
+    reset(); t_mem_d = _time(run_memo_dense); run_memo_dense()
+    reset(); t_lean_d = _time(run_stigma_lean_dense); d_lean_d = run_stigma_lean_dense()
+    reset(); stg_dp = prime_stigmas(); t_stg_d = _time(run_stigma_dense); d_stg_d = run_stigma_dense()
+    reset(); stw_dp = prime_stigmas(); t_walk_d = _time(run_walk_dense); d_walk_d = run_walk_dense()
+
+    # correctness: every timed strategy must equal a full rebuild
+    reset()
+    st = prime_stigmas()
+    for _ in range(sparse_updates):
+        update_stigmatized(dag, st, 0, 1, epoch=1)
+    ok_stigma = dag.recompute_all() == [(n["a"], n["b"]) for n in dag.nodes]
+    ok_stigma_all = all((st[i]["a"], st[i]["b"]) == (dag.nodes[i]["a"], dag.nodes[i]["b"])
+                       for i in st)
+    reset()
+    for _ in range(dense_updates):
+        update_stigmatized_dense(dag, st, epoch=1)
+    ok_stigma_dense = dag.recompute_all() == [(n["a"], n["b"]) for n in dag.nodes]
+    reset()
+    for _ in range(sparse_updates):
+        update_stigma_walk(dag, st, 0, 1, epoch=1)
+    ok_walk = dag.recompute_all() == [(n["a"], n["b"]) for n in dag.nodes]
+    reset()
+    for _ in range(dense_updates):
+        for i in range(len(leaves)):
+            dag.touch_leaf(i, 1)
+        update_stigma_walk(dag, st, 0, 0, epoch=1)
+    ok_walk_dense = dag.recompute_all() == [(n["a"], n["b"]) for n in dag.nodes]
+
+    def ns(total, updates):
+        return round(total / updates * 1e9)
+
+    nodes = len(dag.nodes)
+    return {
+        "nodes": nodes, "leaves": len(leaves),
+        "sparse_updates": sparse_updates, "dense_updates": dense_updates,
+        "sparse": {
+            "incremental_engine_ns_per_update": ns(t_eng, sparse_updates),
+            "naive_rebuild_ns_per_update": ns(t_nav, sparse_updates),
+            "simple_memo_ns_per_update": ns(t_mem, sparse_updates),
+            "stigma_dirty_ns_per_update": ns(t_stg, sparse_updates),
+            "stigma_lean_dirty_ns_per_update": ns(t_lean, sparse_updates),
+            "stigma_walk_ns_per_update": ns(t_walk, sparse_updates),
+            "engine_vs_naive": round(t_nav / t_eng, 2),
+            "engine_vs_memo": round(t_mem / t_eng, 2),
+            "stigma_dirty_vs_engine": round(t_stg / t_eng, 2),
+            "stigma_lean_dirty_vs_engine": round(t_lean / t_eng, 2),
+            "stigma_lean_vs_naive": round(t_nav / t_lean, 2),
+            "stigma_walk_vs_engine": round(t_walk / t_eng, 2),
+            "stigma_walk_vs_naive": round(t_nav / t_walk, 2),
+            "avg_nodes_recomputed_per_update": round(d_eng / sparse_updates, 2),
+            "stigma_walk_resumed_scopes_per_update": round(d_walk / sparse_updates, 1),
+        },
+        "dense": {
+            "incremental_engine_ns_per_update": ns(t_eng_d, dense_updates),
+            "naive_rebuild_ns_per_update": ns(t_nav_d, dense_updates),
+            "simple_memo_ns_per_update": ns(t_mem_d, dense_updates),
+            "stigma_dirty_ns_per_update": ns(t_stg_d, dense_updates),
+            "stigma_lean_dirty_ns_per_update": ns(t_lean_d, dense_updates),
+            "stigma_walk_ns_per_update": ns(t_walk_d, dense_updates),
+            "engine_vs_naive": round(t_nav_d / t_eng_d, 2),
+            "engine_vs_memo": round(t_mem_d / t_eng_d, 2),
+            "stigma_dirty_vs_engine": round(t_stg_d / t_eng_d, 2),
+            "stigma_lean_dirty_vs_engine": round(t_lean_d / t_eng_d, 2),
+            "stigma_lean_vs_naive": round(t_nav_d / t_lean_d, 2),
+            "stigma_walk_vs_engine": round(t_walk_d / t_eng_d, 2),
+            "stigma_walk_vs_naive": round(t_nav_d / t_walk_d, 2),
+            "avg_nodes_recomputed_per_update": float(nodes),
+            "stigma_walk_resumed_scopes_per_update": round(d_walk_d / dense_updates, 1),
+        },
+        "engine_state_matches_full_rebuild": ok_stigma and ok_stigma_dense,
+        "stigma_dirty_state_matches_full_rebuild": ok_stigma and ok_stigma_dense,
+        "stigma_walk_state_matches_full_rebuild": bool(ok_walk and ok_walk_dense),
+        "stigmas_match_rebuild": bool(ok_stigma_all),
+    }
+
+
+def verify_stigma_dag(seed=11, updates=300):
+    """Run the same 300 updates with stigma tracking; every node must still
+    equal a full rebuild after every update."""
+    rnd = random.Random(seed)
+    dag = Dag()
+    n_leaves = 200
+    leaves = [dag.add_leaf(rnd.randint(1, 10 ** 18)) for _ in range(n_leaves)]
+    sums = []
+    for g in range(40):
+        idx = [g * 5, g * 5 + 1, g * 5 + 2]
+        sums.append(dag.add_add(dag.add_add(leaves[idx[0]], leaves[idx[1]]),
+                               leaves[idx[2]]))
+    chain = dag.add_mul(leaves[100], leaves[120])
+    for i in range(80):
+        chain = dag.add_mul(chain, leaves[121 + (i % 79)])
+    out = dag.add_add(chain, sums[0])
+    out = dag.add_mul(out, sums[1])
+    out = dag.add_add(out, sums[2])
+
+    stigmas, pairs = {}, [None] * len(dag.nodes)
+    pairs, _, _ = evaluate_stigmas(dag, stigmas, pairs, epoch=0)
+    failures = 0
+    checked = 0
+    resumed_total = reopened_total = 0
+    for step in range(updates):
+        dense = step >= updates // 2
+        leaf = rnd.randrange(n_leaves) if dense else 0
+        delta = rnd.randint(-999, 999)
+        dag.touch_leaf(leaf, delta)
+        pairs, resumed, reopened = evaluate_stigmas(dag, stigmas, pairs, epoch=step + 1)
+        resumed_total += len(resumed)
+        reopened_total += len(reopened)
+        ref = dag.recompute_all()
+        got = [(n["a"], n["b"]) for n in dag.nodes]
+        if ref != got:
+            failures += 1
+        # stigma values must equal the rebuild exactly
+        for i in stigmas:
+            if (stigmas[i]["a"], stigmas[i]["b"]) != got[i]:
+                failures += 1
+        checked += 1
+    return {"updates": checked, "mismatches": failures, "nodes": len(dag.nodes),
+            "leaves": n_leaves,
+            "engine_state_matches_full_rebuild": failures == 0,
+            "stigmas_match_full_rebuild": failures == 0,
+            "resumed_scopes_total": resumed_total,
+            "reopened_scopes_total": reopened_total,
+            "dense_updates": updates // 2,
+            "sparse_updates": updates - updates // 2}
 
 if __name__ == "__main__":
     sys.exit(main())

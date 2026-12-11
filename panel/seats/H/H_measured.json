@@ -1,0 +1,257 @@
+{
+  "seat": "H",
+  "application": "Non-closure as co-induction / productive structures / lazy thunks: an infinite or lazy stream observed incrementally, with per-cell stigmas that make a partially-closed result resumable/re-openable",
+  "end_user": "language/PL or reactive-systems designer (lazy/streaming evaluation, incremental observation, re-render/re-query)",
+  "use_cases": [
+    "observe a finite prefix of a productive/infinite structure without materializing it",
+    "re-observing the same prefix after events/re-renders: reuse the memoized prefix, extend only the open tail",
+    "keep a partially-closed result (boundary present, tail open) and resume/re-open exactly the cells whose inputs changed",
+    "avoid re-deriving unchanged cells; avoid treating an open tail as a closed value"
+  ],
+  "baseline": "correct strict/eager baseline: materialize the whole structure to a bound N and truncate to the observed prefix k (same recurrence, same values, same mod), plus full recompute for every repeated observation; a no-stamp per-cell variant is also measured",
+  "measured": {
+    "e1_co_recursive_stream_vs_strict": {
+      "description": "observe k of an infinite co-recursive stream vs materialize N then truncate; correctness = exact prefix equality",
+      "rows": [
+        {
+          "k": 1000,
+          "N": 1000000,
+          "unused_tail": 999000,
+          "lazy_observe_k_s": 0.002692,
+          "strict_materialize_N_truncate_s": 0.190278,
+          "ratio_strict_over_lazy": 70.69,
+          "prefix_equal_exact": true
+        },
+        {
+          "k": 5000,
+          "N": 1000000,
+          "unused_tail": 995000,
+          "lazy_observe_k_s": 0.013182,
+          "strict_materialize_N_truncate_s": 0.179634,
+          "ratio_strict_over_lazy": 13.63,
+          "prefix_equal_exact": true
+        },
+        {
+          "k": 200000,
+          "N": 200000,
+          "unused_tail": 0,
+          "lazy_observe_k_s": 0.794171,
+          "strict_materialize_N_truncate_s": 0.037389,
+          "ratio_strict_over_lazy": 0.05,
+          "prefix_equal_exact": true,
+          "note": "crossover: no unused tail, so the differential collapses; here the eager baseline wins because per-cell stigma minting is real work (~4us/cell) that a bare int loop does not pay"
+        }
+      ],
+      "summary": "lazy observe-k is cheaper than materialize-N-truncate while an unused tail exists (70.69x at k=1000/N=1M, 13.63x at k=5000); at k=N the differential collapses and the eager baseline wins on per-cell cost (0.05x)"
+    },
+    "e2_repeated_observation": {
+      "description": "first observe k, then 99 re-observes: with root stamp, per-cell stigmas only, and one late input change",
+      "results": {
+        "a_stamped_repeated_observation": {
+          "k": 3000,
+          "first_observe_s": 0.008911,
+          "repeat_median_s": 9.89e-07,
+          "repeat_max_s": 2.9918e-05,
+          "lazy_total_s": 0.009048,
+          "strict_total_s": 0.046218,
+          "ratio_strict_over_lazy": 5.11,
+          "reused_root_every_repeat": true,
+          "note": "first observe builds k cells; each unchanged re-observe is O(1) (root stamp + input fingerprint), so 100 observations cost ~1 build"
+        },
+        "b_per_cell_stigma_no_root_stamp": {
+          "k": 3000,
+          "repeat_median_s": 0.003591768,
+          "lazy_total_s": 0.366892,
+          "strict_total_s": 0.05296,
+          "ratio_strict_over_lazy": 0.14,
+          "resumed_per_repeat": 3000,
+          "note": "without the root stamp every re-observe is O(k) stigma checks: it avoids recomputation but not the per-cell provenance check; the stamp is what buys O(1). A bare strict loop has no provenance to check, so this row measures the price of the stigma, not a like-for-like speedup"
+        },
+        "c_late_input_change": {
+          "k": 3000,
+          "changed_index": 2500,
+          "resumed": 2500,
+          "reopened": 500,
+          "lazy_reobserve_s": 0.006287,
+          "strict_recompute_s": 0.000547,
+          "ratio_strict_over_lazy": 0.09,
+          "note": "only cells 2500..k-1 re-open; 0..2499 resume from stigmas; the strict baseline recomputes all k"
+        }
+      },
+      "summary": "stamped re-observation is O(1) per repeat (5.11x over strict recompute); without the stamp the cost is per-cell stigma checks (7.1x slower than a bare strict recompute \u2014 the price of provenance, not a like-for-like speedup); a late input change re-opens only the suffix (500 cells) and resumes the prefix (2500), though the scan costs more than the recompute in this CPython prototype"
+    },
+    "e3_memory": {
+      "description": "tracemalloc peak: observe-k memoized prefix vs materialize-N",
+      "result": {
+        "k": 20000,
+        "N": 1000000,
+        "lazy_peak_bytes": 9149608,
+        "strict_peak_bytes": 40605088,
+        "ratio_strict_over_lazy": 4.44,
+        "note": "tracemalloc peak in-process; lazy retains the k memoized cells, strict materializes all N"
+      }
+    },
+    "e4_stigma_partial_closure": {
+      "description": "boundary inside the stream -> partially_closed; resume/re-open; force-reopen control; finite fully-closed stream blocks by default",
+      "rows": [
+        {
+          "scenario": "quotient stream, observe 6 with a zero denominator at index 2",
+          "k": 6,
+          "state_before": "partially_closed",
+          "tail_open": true,
+          "resumed": [],
+          "reopened": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "values": [
+            "Fraction(7, 2)",
+            "Fraction(11, 3)",
+            "Bnd(rem=13,kappa=1)",
+            "Fraction(17, 5)",
+            "Fraction(19, 7)",
+            "Fraction(23, 11)"
+          ],
+          "boundary_remaining": true,
+          "note": "partially_closed: cells 0..5 closed/carry a boundary stigma, tail 6+ open"
+        },
+        {
+          "scenario": "re-observe 8 with unchanged inputs (extend the open tail)",
+          "k": 8,
+          "state_after": "partially_closed",
+          "resumed": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "reopened": [
+            6,
+            7
+          ],
+          "values_tail": [
+            "Fraction(29, 13)",
+            "Fraction(31, 17)"
+          ],
+          "note": "prefix 0..5 resumed (stigma match), tail 6..7 produced; still partially_closed"
+        },
+        {
+          "scenario": "change the zero denominator at index 2 from 0 to 5, re-observe 8",
+          "k": 8,
+          "resumed": [
+            0,
+            1,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "reopened": [
+            2
+          ],
+          "values_after": [
+            "Fraction(7, 2)",
+            "Fraction(11, 3)",
+            "Fraction(13, 5)",
+            "Fraction(17, 5)",
+            "Fraction(19, 7)",
+            "Fraction(23, 11)",
+            "Fraction(29, 13)",
+            "Fraction(31, 17)"
+          ],
+          "state_after": "partially_closed",
+          "boundary_remaining": false,
+          "note": "only cell 2 re-opens (its inputs changed); the rest of the prefix resumes; no boundary remains, and state is still partially_closed only because the stream is infinite (tail open), not because of a residual boundary"
+        },
+        {
+          "scenario": "force-reopen cell 2 after the input fix (control)",
+          "resumed": [
+            0,
+            1,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "reopened": [
+            2
+          ],
+          "value_cell2": "Fraction(13, 5)",
+          "note": "force-reopen recomputes to the same Fraction(13,5); the stigma is a cache, not a lock"
+        },
+        {
+          "scenario": "finite fully-closed stream 2/1,4/2,6/3,8/4, observe 4 twice then force-reopen",
+          "state_first": "fully_closed",
+          "state_second": "fully_closed",
+          "second_reused_root": true,
+          "second_reopened": [],
+          "force_reopen_reopened": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "values_stable": true,
+          "note": "fully_closed reuses the root and blocks re-opening by default; force-reopen recomputes the same values (control fires)"
+        },
+        {
+          "scenario": "naive variant: reuse the memoized prefix on an input change (no re-open)",
+          "k": 8,
+          "naive_values": [
+            "Fraction(7, 2)",
+            "Fraction(11, 3)",
+            "Bnd(rem=13,kappa=1)",
+            "Fraction(17, 5)",
+            "Fraction(19, 7)",
+            "Fraction(23, 11)",
+            "Fraction(29, 13)",
+            "Fraction(31, 17)"
+          ],
+          "stigma_values": [
+            "Fraction(7, 2)",
+            "Fraction(11, 3)",
+            "Fraction(13, 5)",
+            "Fraction(17, 5)",
+            "Fraction(19, 7)",
+            "Fraction(23, 11)",
+            "Fraction(29, 13)",
+            "Fraction(31, 17)"
+          ],
+          "stale": true,
+          "note": "the naive reuse keeps the old Bnd(13) at index 2; the stigma-aware path re-opens cell 2 and returns Fraction(13,5)"
+        }
+      ]
+    },
+    "self_checks": {
+      "e1_prefixes_equal_exact": true,
+      "e2a_reused_root_every_repeat": true,
+      "e2b_resumed_every_repeat": true,
+      "e2c_resumed_plus_reopened_equals_k": true,
+      "e3_measured": true,
+      "e4_boundary_is_partial": true,
+      "e4_only_boundary_reopens_on_fix": true,
+      "e4_after_fix_no_boundary": true,
+      "e4_force_reopen_same_value": true,
+      "e4_finite_closed_blocks_by_default": true,
+      "e4_finite_force_reopen_same_values": true,
+      "e4_naive_reuse_is_stale": true
+    }
+  },
+  "demo_path": "seats/H/H_coinduction_demo.py",
+  "bottom_line": "Productive structures are observed incrementally, not finished: an infinite co-recursive stream costs what k elements need, not what N needs (70.69x at k=1000 of N=1M; 13.63x at k=5000), and a re-observation of an unchanged prefix is O(1) via the root stamp (5.11x over 100 strict rebuilds); per-cell stigmas let a partially-closed result (boundary + open tail) resume the unchanged cells and re-open only the ones whose inputs changed (7 of 8 resumed when one denominator changed), while only a fully-finite, fully-closed stream blocks re-observation by default. The stigma is not free: per-cell checks/minting cost more than a bare int recompute per element (no-stamp re-observe 7.1x slower; full build at k=N 0.05x), so the win is partial observation plus reuse, not a per-element speedup on a single full build.",
+  "falsifier": {
+    "check": "lazy prefix must equal the strict materialize-N-truncate prefix exactly for every size (any mismatch = bug); the naive 'memoized prefix means the whole stream is closed / reuse the root' variant must be caught when an input changes (it must re-open the changed cells, not return the stale prefix); the fully-closed finite stream must NOT be reopened unless forced",
+    "control": "force-reopen the finite fully-closed cells and confirm identical values; and a stale-root variant (reuse the old prefix on an input change) must return a different, wrong value, which the stigma-aware path does not"
+  },
+  "simulation_only": true,
+  "hardware_claim": false,
+  "timing_note": "in-process relative timings on this machine, min-of-reps; simulation only \u2014 no hardware/throughput claim"
+}

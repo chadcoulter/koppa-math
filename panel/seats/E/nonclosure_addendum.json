@@ -1,0 +1,175 @@
+{
+  "application": "Non-closure addendum: partially-closed deferred registers + stigma (marker) for recomputation in Q-Minsky-style registers (simulation)",
+  "end_user": "Quantum/algorithm researcher and runtime/PL designer working with deferred ratios whose denominator can hit zero, needing correct resumption, re-opening of boundaries/changed inputs, and masking",
+  "use_cases": [
+    "Partially-closed register: some scopes closed, some boundaries with kappa, some deferred; stigma makes it recomputable",
+    "Resume scopes whose inputs still match; re-open boundaries/changed inputs after a time shift",
+    "Only a fully-closed result blocks re-opening by default (cache hit); force-reopen when required",
+    "Mask the zero-denominator branch(es) in one pass on a shifted, partially closed register",
+    "Closure treated as local/optional: deferred-only and local-closure policies agree, kappa retained"
+  ],
+  "baseline": "Eager/full recompute from scratch with Fraction (correct) and a naive strawman 'non-boundary means closed / reuse old root' that must go stale; plus the prior serial Fraction baseline (1 exception / 1 skip at N=13)",
+  "measured": {
+    "partial_closure_shift": {
+      "trials": 300,
+      "register_state_before": "partially_closed (2 boundary + 4 closed per trial)",
+      "register_state_after_states": [
+        "partially_closed"
+      ],
+      "resumed_scope_hits": 900,
+      "reopened_scope_recomputes": 900,
+      "boundary_scopes_resumed_with_kappa_kept": 300,
+      "naive_stale_scope_mismatches": 900,
+      "boundary_kappa_retained_after_shift": "600/600",
+      "mask_clean_trials": "300/300",
+      "sample": [
+        {
+          "state_before": "partially_closed",
+          "state_after": "partially_closed",
+          "resumed_scopes": [
+            "b1",
+            "b3",
+            "b5"
+          ],
+          "reopened_scopes": [
+            "b0",
+            "b2",
+            "b4"
+          ],
+          "partial_resumed_boundary_scopes": [
+            "b1"
+          ],
+          "naive_stale_scopes": 3,
+          "boundary_branches_after": 2,
+          "mask_boundary_prob": 0.0,
+          "mask_valid_prob": 1.0,
+          "mask_norm": 1.0
+        },
+        {
+          "state_before": "partially_closed",
+          "state_after": "partially_closed",
+          "resumed_scopes": [
+            "b1",
+            "b3",
+            "b5"
+          ],
+          "reopened_scopes": [
+            "b0",
+            "b2",
+            "b4"
+          ],
+          "partial_resumed_boundary_scopes": [
+            "b1"
+          ],
+          "naive_stale_scopes": 3,
+          "boundary_branches_after": 2,
+          "mask_boundary_prob": 0.0,
+          "mask_valid_prob": 1.0,
+          "mask_norm": 1.0
+        },
+        {
+          "state_before": "partially_closed",
+          "state_after": "partially_closed",
+          "resumed_scopes": [
+            "b1",
+            "b3",
+            "b5"
+          ],
+          "reopened_scopes": [
+            "b0",
+            "b2",
+            "b4"
+          ],
+          "partial_resumed_boundary_scopes": [
+            "b1"
+          ],
+          "naive_stale_scopes": 3,
+          "boundary_branches_after": 2,
+          "mask_boundary_prob": 0.0,
+          "mask_valid_prob": 1.0,
+          "mask_norm": 1.0
+        }
+      ]
+    },
+    "fully_closed_blocks_reopen": {
+      "branches": 4,
+      "state_before": "fully_closed",
+      "state_after_unchanged_inputs": "fully_closed",
+      "resumed_scopes_unchanged_inputs": [
+        "c0",
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "reopened_scopes_unchanged_inputs": [],
+      "force_reopen_scopes": [
+        "c1",
+        "c3"
+      ],
+      "values_identical_after_unchanged": true,
+      "values_identical_after_force_reopen": true,
+      "note": "fully closed reuses every scope by default (0 reopens); force-reopen recomputes to the same values"
+    },
+    "deferred_vs_local_closure": {
+      "trials": 1500,
+      "registers_with_one_boundary": 1500,
+      "deferred_only_vs_local_value_mismatches": 0,
+      "deferred_only_exceptions": 0,
+      "boundary_kappa_retained_deferred_only": "1500/1500",
+      "boundary_kappa_retained_local_closure": "1500/1500",
+      "local_closure_collapsed_a_boundary_to_scalar": 0,
+      "note": "closure is local/optional: deferred-only and local-closure policies give identical values and retain kappa on every boundary; no scope is blocked waiting for closure"
+    },
+    "open_vs_modular_boundary": {
+      "n_levels": 256,
+      "decrement_steps": 50,
+      "modular_decrement_wraps_to_n_minus_1": 50,
+      "modular_decrement_stops": 0,
+      "modular_decrement_kappa_set": 0,
+      "corrected_exact_to_zero_stops": 50,
+      "corrected_wraps": 0,
+      "corrected_kappa_set": 50,
+      "deferred_pair_zero_state_kappa_retained": "50/50",
+      "note": "modular wrap = total but wrong object (closed over the boundary); corrected stop + kappa = open boundary; deferred pair = quotient convention 0 with remainder retained, never an exception"
+    },
+    "prior_seat_E_artifact_reference": {
+      "artifact": "seatE_measured.json (unchanged; re-run exit 0, all controls fire)",
+      "zero_state_kappa_retained": "3000/3000",
+      "float_numerator_lost": "3000/3000",
+      "formula_exact_off_boundary": "8841/8841",
+      "boundary_a0_direct_exact": "3000/3000",
+      "branch_mask_13": "boundary prob 0.0, valid 1.0, norm 1.0; baseline 1 exception / 1 skip",
+      "interferometer_drop": 0.284023668639,
+      "crate_dec_branch_from_zero": "level=255 (wrap: true)",
+      "all_prior_controls_fire": true
+    },
+    "controls": {
+      "register_starts_partially_closed": true,
+      "shift_produces_mixed_states": true,
+      "resumed_scopes_exist": true,
+      "reopened_scopes_exist": true,
+      "boundary_scopes_resumed_keep_kappa": true,
+      "naive_strawman_goes_stale": true,
+      "mask_clean_every_trial": true,
+      "fully_closed_reuses_all": true,
+      "force_reopen_recomputes_same": true,
+      "deferred_vs_local_zero_mismatch": true,
+      "deferred_policy_no_exception": true,
+      "kappa_retained_deferred": true,
+      "kappa_retained_local": true,
+      "local_closure_never_collapses_boundary": true,
+      "modular_wraps_all": true,
+      "modular_never_stops": true,
+      "corrected_never_wraps": true,
+      "corrected_stops_all": true,
+      "deferred_zero_kappa_retained": true
+    },
+    "all_controls_fire": true
+  },
+  "demo_path": "seatE_nonclosure_addendum_demo.py",
+  "bottom_line": "Partially closed is representable and recomputable: a register with 300 shifted cases resumes 900 scope hits and re-opens 900 recomputes, keeps kappa on 600/600 boundary scopes after the shift, and masks cleanly after the shift on 300/300 trials (boundary prob 0.0, valid prob 1.0, norm 1.0); the naive 'non-boundary = closed / reuse old root' strawman goes stale on 900 scope mismatches. Only a fully closed register blocks re-opening by default (4 resumed, 0 reopened); force-reopen reproduces the same values. Closure is local/optional: deferred-only vs local closure disagree on 0 values, raise 0 exceptions, and retain kappa on 1500/1500 boundary cases. Operationally, the modular decrement wraps to N-1 on 50/50 steps (a total but wrong-domain answer), while the corrected register stops and sets kappa on 50/50 \u2014 open means no closed scalar in the intended domain, carried as kappa, not a wrapped value.",
+  "falsifier": "Fails if any control does not fire: e.g. if the register never starts partially closed, if resumed/reopened counts are both 0, if boundary kappa is not retained after a shift, if the naive strawman does NOT go stale (must be >0 stale scope mismatches), if any shifted trial is not mask-clean (boundary prob 0, valid 1, norm 1), if a fully closed register reopens without a force, if deferred-only vs local closure differs on any value or raises, if modular decrement ever stops or sets kappa, or if the corrected path wraps. Lightweight validation, not a gate.",
+  "speculative": "Using stigma-driven resumption/masking as a genuine speedup over eager recompute is SPECULATIVE: this is simulation with small registers and no quantum-advantage or wall-clock claim. Future instrument: a real processor/runtime with large registers and an operation-count/clock comparison against an exact eager Fraction baseline.",
+  "simulation_only": true,
+  "hardware_claim": false
+}

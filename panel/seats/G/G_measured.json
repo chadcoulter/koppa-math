@@ -1,0 +1,143 @@
+{
+  "application": "Partially-closed results + stigma (marker) for recomputation; partiality/domain (boundaries, \u22a5, re-resolution) \u2014 non-closure, partiality/domain seat",
+  "end_user": "runtime/language/PL designer (partial/incremental evaluation with correct resumption, boundaries, and nontermination)",
+  "use_cases": [
+    "incremental recompute: resume valid scopes (per sub-scope), re-open boundaries/changed inputs",
+    "retain 1/0 boundary and re-resolve it when the denominator becomes nonzero (time shift), without aborting",
+    "propagate \u22a5/nontermination as open (never silently closed)",
+    "avoid stale reuse; validate stigma per sub-scope, not root-only"
+  ],
+  "baseline": "strict/eager evaluator that raises ZeroDivisionError and aborts at the first undefined op; plus naive 'non-\u22a5 means closed / reuse root' stale reuse",
+  "measured": {
+    "scenarios": [
+      {
+        "scenario": "eager aborts at div-by-zero vs partial retains+re-resolves (y: 0 -> 2)",
+        "y0": 0,
+        "y1": 2,
+        "eager_aborted_at_y0": true,
+        "eager_steps_before_abort": 1,
+        "eager_error": "div by zero / boundary",
+        "partial_aborted": false,
+        "root_before": "Bnd(rem=0,kappa=0)",
+        "root_after": "Num(13/2)",
+        "exact_after": "13/2",
+        "state_before": "partially_closed",
+        "state_after": "fully_closed",
+        "resumed_scopes": [
+          "m1"
+        ],
+        "reopened_scopes": [
+          "d",
+          "s"
+        ],
+        "naive_reused_root": "Bnd(rem=0,kappa=0)",
+        "naive_matches_exact": false,
+        "naive_is_stale": true
+      },
+      {
+        "scenario": "eager aborts at div-by-zero vs partial retains+re-resolves (y: 2 -> 0)",
+        "y0": 2,
+        "y1": 0,
+        "eager_aborted_at_y0": false,
+        "eager_steps_before_abort": 3,
+        "eager_error": null,
+        "partial_aborted": false,
+        "root_before": "Num(13/2)",
+        "root_after": "Bnd(rem=0,kappa=0)",
+        "exact_after": null,
+        "state_before": "fully_closed",
+        "state_after": "partially_closed",
+        "resumed_scopes": [
+          "m1"
+        ],
+        "reopened_scopes": [
+          "d",
+          "s"
+        ],
+        "naive_reused_root": "Num(13/2)",
+        "naive_matches_exact": false,
+        "naive_is_stale": true
+      },
+      {
+        "scenario": "x/(nonterminating y) + z*w",
+        "root": "Bot",
+        "state": "partially_closed",
+        "bot_scopes": [
+          "d",
+          "s"
+        ],
+        "open_scopes": [
+          "d",
+          "s"
+        ],
+        "note": "Bot/nontermination propagates and stays OPEN (no stigma => not treated as closed); never silently collapsed."
+      },
+      {
+        "scenario": "(x/y)+(z*w), y: 0 -> 2 (div-by-zero to nonzero) [stigma resume/reopen]",
+        "y0": 0,
+        "y1": 2,
+        "root_before": "Bnd(rem=0,kappa=0)",
+        "root_after": "Num(13/2)",
+        "exact_after": "13/2",
+        "state_before": "partially_closed",
+        "state_after": "fully_closed",
+        "resumed_scopes": [
+          "m1"
+        ],
+        "reopened_scopes": [
+          "d",
+          "s"
+        ],
+        "naive_reused_root": "Bnd(rem=0,kappa=0)",
+        "naive_matches_exact": false,
+        "naive_is_stale": true
+      },
+      {
+        "scenario": "(x/y)+(z*w), y: 2 -> 0 (nonzero to div-by-zero) [stigma resume/reopen]",
+        "y0": 2,
+        "y1": 0,
+        "root_before": "Num(13/2)",
+        "root_after": "Bnd(rem=0,kappa=0)",
+        "exact_after": null,
+        "state_before": "fully_closed",
+        "state_after": "partially_closed",
+        "resumed_scopes": [
+          "m1"
+        ],
+        "reopened_scopes": [
+          "d",
+          "s"
+        ],
+        "naive_reused_root": "Num(13/2)",
+        "naive_matches_exact": false,
+        "naive_is_stale": true
+      },
+      {
+        "scenario": "fully closed constant 3*4, unchanged then force-reopen",
+        "root_before": "Num(12)",
+        "root_after": "Num(12)",
+        "root_after_reopen": "Num(12)",
+        "state_before": "fully_closed",
+        "state_after": "fully_closed",
+        "resumed_scopes": [
+          "c1"
+        ],
+        "reopened_scopes": [],
+        "force_reopen_scopes": [
+          "c1"
+        ],
+        "naive_matches_exact": true,
+        "note": "fully closed reuses root unless explicitly reopened; force-reopen recomputes to the same value (control fires)"
+      }
+    ],
+    "summary": "eager aborts at the div-by-zero while partial retains the boundary (no abort) and re-resolves to exact Num(13/2) after the shift, resuming m1 and reopening d+s; \u22a5 propagates and stays open; naive stale reuse flagged; fully-closed 3*4 reuses root unless force-reopened"
+  },
+  "demo_path": "seats/G/G_stigma_demo.py",
+  "bottom_line": "The stigma (marker) makes a partially-closed result recomputable: resume scopes whose inputs still match (per sub-scope, not root-only), re-open boundaries/changed inputs, propagate \u22a5 as open, and only a fully-closed Num root blocks re-opening by default.",
+  "falsifier": {
+    "check": "naive 'non-\u22a5 means closed / reuse root' variant must go stale at the y shift (mismatch vs exact); the strict/eager baseline must ABORT at div-by-zero while the partial evaluator does not; a fully-closed Num root must not be reopened unless forced",
+    "control": "force-reopen the fully-closed scope and confirm it recomputes to the same value"
+  },
+  "simulation_only": true,
+  "hardware_claim": false
+}

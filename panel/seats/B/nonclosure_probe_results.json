@@ -1,0 +1,110 @@
+{
+  "p1": {
+    "trees": 500,
+    "naive_silent_closures": 62,
+    "naive_silent_closure_rate": 0.124,
+    "flagged_tb_mismatches": 0,
+    "flagged_silent_closures": 0,
+    "finite_trees": 132,
+    "naive_flagged_agree_when_finite": 132
+  },
+  "p2": {
+    "steps": 400,
+    "injected_resolutions": 10,
+    "final_identical_with_and_without_resolution": true,
+    "eager_design_differs": true
+  },
+  "p3": {
+    "algebra_ops": 4,
+    "algebra_ops_needing_resolution": 0,
+    "scalar_consumers": 3,
+    "scalar_consumers_requiring_resolution": 3
+  },
+  "p4": {
+    "observed_prefix_len": 9,
+    "checkpoint_prefixes": [
+      0,
+      1,
+      2,
+      5,
+      50,
+      150,
+      300,
+      6000
+    ],
+    "all_prefix_resumes_equal": true,
+    "k": 6000
+  },
+  "p5": {
+    "round_trips": 1000,
+    "of": 1000,
+    "collapsed_failures": 1000
+  },
+  "p6": {
+    "inner_value": "8/15",
+    "root": "D(0,504,tb=1)",
+    "scenarioA": {
+      "reused": 1,
+      "reopened": 0,
+      "stale": 0,
+      "root_matches": true,
+      "root": "D(0,504,tb=1)"
+    },
+    "scenarioB": {
+      "reused": 0,
+      "reopened": 1,
+      "stale": 0,
+      "root_matches": true
+    },
+    "scenarioC_buggy_full": {
+      "stale": 1,
+      "root_correct": true,
+      "inner_correct": false,
+      "root": "D(0,504,tb=1)"
+    },
+    "scenarioD_dropped_stigma": {
+      "reused": 0,
+      "root_correct": true
+    },
+    "scenarioE_full_stigma_reopened": {
+      "reopened": 1,
+      "root_correct": true
+    },
+    "anchor_open_not_closed": true,
+    "stigma_partial_not_full": true
+  },
+  "checks": 29,
+  "controls": [
+    {
+      "name": "K1_naive_silent_closure_is_live",
+      "fired": true,
+      "detail": "54/300 boundary trees close silently"
+    },
+    {
+      "name": "K2_flag_forgetting_operand_tb_is_live",
+      "fired": true,
+      "detail": "47/300 trees where 'a==0 only' disagrees with the oracle"
+    },
+    {
+      "name": "K3_collapsed_sentinel_round_trip_is_live",
+      "fired": true,
+      "detail": "1000/1000 collapsed variants cannot return"
+    },
+    {
+      "name": "K4_eager_replace_is_live",
+      "fired": true,
+      "detail": "resolving-and-replacing changes the final deferred object"
+    },
+    {
+      "name": "K5_stigma_reported_full_is_live",
+      "fired": true,
+      "detail": "a stigma that claims full closure reuses a stale sub-scope (the root remainder coincides, so the check must look at the sub-scope)"
+    },
+    {
+      "name": "K6_dropped_stigma_loses_progress_is_live",
+      "fired": true,
+      "detail": "with the stigma dropped, reuse is 0 (partial progress lost)"
+    }
+  ],
+  "runtime_seconds": 0.033
+}

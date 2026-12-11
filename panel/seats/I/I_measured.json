@@ -1,0 +1,353 @@
+{
+  "application": "Non-closure as universal-algebra non-closure (carrier N not closed under sub/div; results 'outside' represented as deferred values with receipts/provenance) and as open/transition systems (no required terminal; greatest-fixpoint bisimulation vs a terminal-anchored closed baseline), with the stigma (partially-closed marker) for resumable recomputation.",
+  "end_user": "systems/semantics researcher (algebra/transition-system semantics, verification certificates, incremental observation)",
+  "use_cases": [
+    "representing results outside a carrier without raising or truncating",
+    "observing an open system exactly (cycle detection, trace prefixes) without a terminal",
+    "certifying bisimilarity of open systems by greatest fixpoint, with a terminal-anchored baseline as control",
+    "partially-closed results: resume closed scopes, re-open outside/boundary scopes; only fully closed blocks by default"
+  ],
+  "baseline": "eager/closed baseline: (a) closed-carrier partial function returning only in-N values (None elsewhere) and (b) naive int() truncation with negative/divide-by-zero raising; for systems, a bound-limited driver that requires a terminal and a terminal-anchored least-fixpoint bisimulation; plus a naive 'reuse the root / treat observed as fully closed' variant that goes stale on a shift.",
+  "measured": {
+    "algebra_nonclosure": {
+      "cases": [
+        {
+          "case": "sub(2,5)",
+          "deferred": "outside(neg,-3)",
+          "deferred_status": "outside",
+          "deferred_kind": "neg",
+          "deferred_exact": true,
+          "closed_partial": null,
+          "naive_int_truncate": null,
+          "naive_status": "ValueError",
+          "naive_correct": false
+        },
+        {
+          "case": "div(7,2)",
+          "deferred": "outside(frac,7/2)",
+          "deferred_status": "outside",
+          "deferred_kind": "frac",
+          "deferred_exact": true,
+          "closed_partial": null,
+          "naive_int_truncate": 3,
+          "naive_status": "value",
+          "naive_correct": false
+        },
+        {
+          "case": "div(1,0)",
+          "deferred": "outside(boundary,kept=1)",
+          "deferred_status": "outside",
+          "deferred_kind": "boundary",
+          "deferred_exact": true,
+          "closed_partial": null,
+          "naive_int_truncate": null,
+          "naive_status": "ZeroDivisionError",
+          "naive_correct": false
+        },
+        {
+          "case": "div(0,0)",
+          "deferred": "outside(undef)",
+          "deferred_status": "outside",
+          "deferred_kind": "undef",
+          "deferred_exact": true,
+          "closed_partial": null,
+          "naive_int_truncate": null,
+          "naive_status": "ZeroDivisionError",
+          "naive_correct": false
+        },
+        {
+          "case": "mul(3,4)",
+          "deferred": "closed(12)",
+          "deferred_status": "closed",
+          "deferred_kind": "in_N",
+          "deferred_exact": true,
+          "closed_partial": 12,
+          "naive_int_truncate": 12,
+          "naive_status": "value",
+          "naive_correct": true
+        },
+        {
+          "case": "sub(5,2)",
+          "deferred": "closed(3)",
+          "deferred_status": "closed",
+          "deferred_kind": "in_N",
+          "deferred_exact": true,
+          "closed_partial": 3,
+          "naive_int_truncate": 3,
+          "naive_status": "value",
+          "naive_correct": true
+        }
+      ],
+      "summary": {
+        "cases": 6,
+        "deferred_exact": 6,
+        "deferred_raises": 0,
+        "closed_partial_defined": 2,
+        "closed_partial_undefined": 4,
+        "naive_correct": 2,
+        "naive_wrong": 1,
+        "naive_raises": 3,
+        "outside_results": 4
+      }
+    },
+    "open_transition_system": {
+      "system": "8-cycle counter, labels 0..7, tick, no terminal (open)",
+      "observer": {
+        "prefix": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "period": 8,
+        "cycle_start": 0,
+        "steps_before_detection": 8,
+        "state_at_k": {
+          "1000": 0,
+          "1003": 3
+        },
+        "state_at_1000": 0,
+        "state_at_1003": 3
+      },
+      "state_at_1000": 0,
+      "state_at_1003": 3,
+      "baseline_bounded_driver": {
+        "bound": 1003,
+        "terminal_hit": false,
+        "states_run": 1003,
+        "result": "incomplete: no terminal within bound"
+      },
+      "bisimulation": {
+        "S_vs_T_greatest_fixpoint_pairs": 8,
+        "S_vs_T_terminal_anchored_pairs": 0,
+        "S_vs_U_greatest_fixpoint_pairs": 0,
+        "S_vs_U_terminal_anchored_pairs": 0,
+        "S_vs_U_divergence_step": 4,
+        "S_vs_T_expected_pairs": 8,
+        "control_V_vs_V2": {
+          "greatest_fixpoint_pairs": 9,
+          "terminal_anchored_pairs": 9,
+          "terminal_states": 1
+        }
+      },
+      "note": "greatest fixpoint (coinductive) certifies 8/8 renamed pairs with no terminal; the terminal-anchored least fixpoint certifies 0 because the system has no terminal; with a terminal the same baseline certifies 9/9 (control)"
+    },
+    "stigma": {
+      "scenarios": [
+        {
+          "scenario": "initial x/y+(a-b)+3*4 (7,2,2,5)",
+          "root_before": "outside(frac,25/2)",
+          "root_after": "outside(frac,25/2)",
+          "exact_after": "25/2",
+          "state_before": "partially_closed",
+          "state_after": "partially_closed",
+          "resumed_scopes": [],
+          "reopened_scopes": [],
+          "force_reopened": [],
+          "naive_reused_root": null,
+          "naive_matches_exact": true,
+          "naive_is_stale": false,
+          "root_exact_value": "25/2"
+        },
+        {
+          "scenario": "shift x:7->8, a:2->6 (y=2)",
+          "root_before": "outside(frac,25/2)",
+          "root_after": "closed(17)",
+          "exact_after": "17",
+          "state_before": "partially_closed",
+          "state_after": "fully_closed",
+          "resumed_scopes": [
+            "m"
+          ],
+          "reopened_scopes": [
+            "d",
+            "s",
+            "root"
+          ],
+          "force_reopened": [],
+          "naive_reused_root": "Fraction(25, 2)",
+          "naive_matches_exact": false,
+          "naive_is_stale": true,
+          "root_exact_value": "17"
+        },
+        {
+          "scenario": "control: force-reopen closed scope m in fully closed state",
+          "root_before": "closed(17)",
+          "root_after": "closed(17)",
+          "exact_after": "17",
+          "state_before": "fully_closed",
+          "state_after": "fully_closed",
+          "resumed_scopes": [],
+          "reopened_scopes": [],
+          "force_reopened": [
+            "m"
+          ],
+          "naive_reused_root": "closed(17)",
+          "naive_matches_exact": true,
+          "naive_is_stale": false,
+          "root_exact_value": "17",
+          "note": "force-reopen recomputes the closed scope to the same value (closure is correct, not stale)"
+        },
+        {
+          "scenario": "shift y:2->0 (x=8,a=6): denominator hits zero",
+          "root_before": "closed(17)",
+          "root_after": "outside(boundary,kept=8)",
+          "exact_after": null,
+          "state_before": "fully_closed",
+          "state_after": "partially_closed",
+          "resumed_scopes": [
+            "m",
+            "s"
+          ],
+          "reopened_scopes": [
+            "d",
+            "root"
+          ],
+          "force_reopened": [],
+          "naive_reused_root": "closed(17)",
+          "naive_matches_exact": false,
+          "naive_is_stale": true,
+          "root_exact_value": null,
+          "d_value": "outside(boundary,kept=8)",
+          "note": "boundary retained (kept numerator) and the root stays outside; not mistaken for closed"
+        },
+        {
+          "scenario": "shift y:0->2 back (x=8,a=6): boundary re-opens to closed",
+          "root_before": "outside(boundary,kept=8)",
+          "root_after": "closed(17)",
+          "exact_after": "17",
+          "state_before": "partially_closed",
+          "state_after": "fully_closed",
+          "resumed_scopes": [
+            "m",
+            "s"
+          ],
+          "reopened_scopes": [
+            "d",
+            "root"
+          ],
+          "force_reopened": [],
+          "naive_reused_root": "outside(boundary,kept=8)",
+          "naive_matches_exact": false,
+          "naive_is_stale": true,
+          "root_exact_value": "17",
+          "d_value": "closed(4)",
+          "note": "a boundary stigma is re-opened, not stuck: the same scope returns to a closed value"
+        }
+      ],
+      "open_observation": {
+        "observed_prefix": [
+          {
+            "step": 0,
+            "state": 0,
+            "receipt": "8f0557a9bcc03843",
+            "status": "closed"
+          },
+          {
+            "step": 1,
+            "state": 1,
+            "receipt": "8f22314381353c53",
+            "status": "closed"
+          },
+          {
+            "step": 2,
+            "state": 2,
+            "receipt": "258b48551ef82e78",
+            "status": "closed"
+          },
+          {
+            "step": 3,
+            "state": 3,
+            "receipt": "7f1e1a74ceae54b9",
+            "status": "closed"
+          },
+          {
+            "step": 4,
+            "state": 4,
+            "receipt": "6d18a7ba135db4d3",
+            "status": "closed"
+          },
+          {
+            "step": 5,
+            "state": 5,
+            "receipt": "c0159b2cb71939e1",
+            "status": "closed"
+          }
+        ],
+        "resumed_steps": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "continued_steps": [
+          {
+            "step": 6,
+            "state": 6,
+            "receipt": "a2ea59e364551ae7"
+          },
+          {
+            "step": 7,
+            "state": 7,
+            "receipt": "c763d28c52693c7c"
+          },
+          {
+            "step": 8,
+            "state": 0,
+            "receipt": "fd28c43e608be9d1"
+          }
+        ],
+        "open_remainder": "steps >= 6 not obtained",
+        "fully_closed": false,
+        "note": "only the observed prefix is closed; the open remainder is re-opened by continuing from the boundary, not restarted; no terminal exists, so 'fully closed' never blocks by default"
+      },
+      "summary": {
+        "trajectory": [
+          "partially_closed",
+          "fully_closed",
+          "fully_closed",
+          "partially_closed",
+          "fully_closed"
+        ],
+        "resumed_scope_events": 5,
+        "reopened_scope_events": 7,
+        "partially_to_fully_closed": true,
+        "fully_closed_to_boundary": true,
+        "boundary_back_to_fully_closed": true,
+        "stale_reuse_flagged": 3,
+        "force_reopen_same_value": true
+      }
+    },
+    "falsifier": {
+      "checks": {
+        "deferred_matches_exact_on_all_cases": true,
+        "naive_truncate_wrong_at_least_once": true,
+        "closed_partial_undefined_at_outside_cases": true,
+        "stigma_resumes_closed_scopes": true,
+        "stigma_reopens_boundary": true,
+        "stigma_fully_closed_forces_same_value": true,
+        "open_system_no_terminal": true,
+        "greatest_fixpoint_certifies_renamed_copy": true,
+        "terminal_anchored_cannot_certify_without_terminal": true,
+        "terminal_anchored_control_with_terminal": true,
+        "not_bisimilar_shorter_cycle": true,
+        "observation_prefix_closed_remainder_open": true
+      },
+      "all_passed": true
+    }
+  },
+  "demo_path": "/home/ccoulter/.hermes/cache/scratch/koppa-panel/seats/I/seatI_nonclosure_open_systems.py",
+  "bottom_line": "N is not closed under sub/div: the deferred outside representation returns exact results on 6/6 cases where the closed baseline is defined on only 2 and the naive truncation is wrong on 1 and raises on 3. An open 8-cycle with no terminal is observed exactly (period 8 detected after 8 steps, state at 1003 = 3) while the bound-limited driver reports 'incomplete: no terminal within bound' after 1003 steps; greatest-fixpoint bisimulation certifies 8/8 renamed pairs with 0 terminal-anchored pairs, and the same baseline certifies 9/9 when a terminal exists (control). The stigma resumes closed scopes and re-opens outside/boundary ones (partially closed -> fully closed -> boundary -> fully closed), and only a fully closed root blocks re-opening by default; an open system's observation is a closed prefix + open remainder, so recomputation continues from the boundary.",
+  "falsifier": {
+    "check": "the deferred representation must match the exact Fraction oracle on every case (including 1/0 as a retained boundary and 0/0 as undef), the naive truncation must be wrong at least once, a closed/terminal baseline must be undefined on the outside cases, a stigma must resume closed scopes and re-open a boundary, a fully closed force-reopen must return the same value, the open system must have no terminal, greatest fixpoint must certify the renamed 8-cycle (8 pairs) while the terminal-anchored baseline certifies 0 without a terminal and 9 with one, and a 4-cycle must diverge at step 4.",
+    "control": "the terminal-anchored baseline must certify the control system WITH a terminal (9/9), and force-reopening a fully closed scope must recompute to the same value; if either fails, the baseline or the closure rule is broken."
+  },
+  "simulation_only": true,
+  "hardware_claim": false
+}

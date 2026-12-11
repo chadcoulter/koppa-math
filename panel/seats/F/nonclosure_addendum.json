@@ -1,0 +1,563 @@
+{
+  "seat": "F",
+  "addendum": "non-closure + stigma (partially-closed results, resume/re-open, only fully-closed blocks by default)",
+  "application": "Non-closure addendum for seat F's design space: a stigma (marker) per scope makes a partially-closed result recomputable -- resume scopes whose inputs still match, re-open boundaries/changed inputs, and let only a fully-closed scope block re-opening by default. Demonstrated on the top concrete idea (F1 hardware/DFT zero provenance) as an incremental scope re-check, and on F3 (quality/regulatory zero denominator) as per-record batch evidence with retest re-open. Prior F1/F2/F3 numbers are retained unchanged.",
+  "end_user": "DFT/verification engineer authoring test benches and coverage checks (F1b); quality/regulatory analyst or batch-release owner deciding accept/reject/quarantine (F3b); for the design-space level, broad R&D deciding what to build next.",
+  "use_cases": [
+    "incremental re-check after an SA0 fault report: re-open the faulted scope plus scopes whose operands changed, resume the rest with their epoch-0 stigma, report per-scope status",
+    "retaining a computed_boundary (zero divisor) or boundary (total=0) stigma with kappa instead of collapsing it to 0 or 100%",
+    "retest arrival in a batch: re-open exactly the retested record, re-decide it, keep the other 239 as they were",
+    "audit/decision reports that state which scopes are closed, which are open, which are partially closed, and which were re-opened by which event",
+    "a stale-cache regression test: job-keyed reuse must go clean on every fault, proving the stigma is load-bearing"
+  ],
+  "baseline": "F1's value-only final-root comparison (blind when the faulty signal is truly zero) and a stale job-keyed cache that reuses the epoch-0 ledger because job inputs are unchanged; F3's two correct total=0 defaults (yield 0 reject, yield 1 accept) plus a no-stigma whole-table re-check that re-decides all 240 records per retest; full recompute is the correct reference for re-open counts.",
+  "measured": {
+    "prior_demos_rerun": {
+      "F1_hw_zero_provenance.py": {
+        "jobs": 40,
+        "injected_faults": 20,
+        "faults_on_zero_signals": 13,
+        "faults_on_nonzero_signals": 7,
+        "masked_by_value_only": 14,
+        "masked_among_zero_targets": "13/13",
+        "caught_by_value_only_among_nonzero": "6/7",
+        "flagged_by_provenance": 20,
+        "clean_run_false_positives": 0,
+        "provenance_records_per_job": 12,
+        "bytes_per_job_of_provenance": 1076
+      },
+      "F2_control_sensor_dropout.py": {
+        "steps": 600,
+        "dropout_steps": 200,
+        "naive_nan_steps": 200,
+        "pinv_max_err": 0.6112249354192862,
+        "anchor_max_err": 0.6112249354192862,
+        "anchor_vs_pinv_max_abs_diff": 0.0,
+        "reinit_max_err_recovery_window": 0.6291901543198352,
+        "anchor_max_err_recovery_window": 0.047688757322736086,
+        "retained_kappa": [
+          -0.17620457502937598,
+          5.99
+        ]
+      },
+      "F3_batch_evidence.py": {
+        "records": 240,
+        "zero_total_records": 40,
+        "zero_total_with_retest": 25,
+        "zero_total_without_retest": 15,
+        "true_zero_batches_with_total": 22,
+        "naive_zero_pct": {
+          "false_accepts": 0,
+          "false_rejects": 6,
+          "silent_guesses": 15
+        },
+        "naive_pass": {
+          "false_accepts": 19,
+          "false_rejects": 0,
+          "silent_guesses": 15
+        },
+        "anchor": {
+          "false_accepts": 0,
+          "false_rejects": 0,
+          "silent_guesses": 0,
+          "no_evidence": 15,
+          "resolved_correctly": 225
+        },
+        "naive_zero_pct_bucket_size": 62,
+        "anchor_bucket_split": {
+          "no_evidence": 15,
+          "resolved_by_retest": 25,
+          "true_zero_with_total": 22
+        }
+      },
+      "checks_passed": "13/13 prior assertions in F_stigma_run_all.py"
+    },
+    "F1b_stigma_scope_recheck": {
+      "jobs": 40,
+      "injected_faults": 20,
+      "faults_on_zero_signals": 13,
+      "faults_on_nonzero_signals": 7,
+      "scope_stigma_detected": 20,
+      "scope_stigma_missed": 0,
+      "value_only_masked": 14,
+      "value_only_masked_among_zero": "13/13",
+      "value_only_caught_among_nonzero": "6/7",
+      "job_keyed_stale_control_clean_verdicts": 20,
+      "clean_run_false_positives_scope_stigma": 0,
+      "scope_evaluations_if_full_recompute": 240,
+      "scope_evaluations_actual_scope_stigma": 101,
+      "scopes_resumed_total": 139,
+      "scopes_reopened_total": 101,
+      "mean_reopened_per_fault": 5.05,
+      "max_reopened_per_fault": 10,
+      "fully_closed_clean_jobs": 17,
+      "partially_closed_clean_jobs": 23,
+      "closure_required_for_correct_recheck": false,
+      "small_case": {
+        "job": 29,
+        "fault_reg": "r4",
+        "fault_from_cycle": 5,
+        "true_value_at_injection": 0,
+        "masked_by_value_only": true,
+        "resumed_scopes": [
+          "r0",
+          "r1",
+          "r2",
+          "r3",
+          "r4",
+          "r6",
+          "r7",
+          "r9"
+        ],
+        "reopened_scopes": [
+          "r5",
+          "r8",
+          "r10",
+          "r11"
+        ],
+        "dirty_scopes": [
+          "r5",
+          "r8",
+          "r10",
+          "r11"
+        ],
+        "root": 152774,
+        "clean_root": 152774,
+        "detail": "r4's write at cycle 4 landed clean, so r4 resumed; every scope reading r4 (r5, r8, r10, r11) reopened and is dirty by taint {r4} with values identical to clean (23130, 23478, 152774, 152774). r6/r7/r9 do not read r4 and resumed. Root unchanged, so value-only says clean; the stigma says four scopes are dirty.",
+        "per_scope": [
+          {
+            "cyc": 0,
+            "scope": "r0",
+            "status": "RESUMED",
+            "value": 24,
+            "kind": "computed",
+            "tainted_by": [],
+            "dirty": false,
+            "clean_value": 24,
+            "clean_kind": "computed"
+          },
+          {
+            "cyc": 1,
+            "scope": "r1",
+            "status": "RESUMED",
+            "value": 364,
+            "kind": "computed",
+            "tainted_by": [],
+            "dirty": false,
+            "clean_value": 364,
+            "clean_kind": "computed"
+          },
+          {
+            "cyc": 2,
+            "scope": "r2",
+            "status": "RESUMED",
+            "value": 388,
+            "kind": "computed",
+            "tainted_by": [],
+            "dirty": false,
+            "clean_value": 388,
+            "clean_kind": "computed"
+          },
+          {
+            "cyc": 3,
+            "scope": "r3",
+            "status": "RESUMED",
+            "value": 8736,
+            "kind": "computed",
+            "tainted_by": [],
+            "dirty": false,
+            "clean_value": 8736,
+            "clean_kind": "computed"
+          },
+          {
+            "cyc": 4,
+            "scope": "r4",
+            "status": "RESUMED",
+            "value": 0,
+            "kind": "computed",
+            "tainted_by": [],
+            "dirty": false,
+            "clean_value": 0,
+            "clean_kind": "computed"
+          },
+          {
+            "cyc": 5,
+            "scope": "r5",
+            "status": "REOPENED",
+            "value": 23130,
+            "kind": "computed",
+            "tainted_by": [
+              "r4"
+            ],
+            "dirty": true,
+            "clean_value": 23130,
+            "clean_kind": "computed"
+          },
+          {
+            "cyc": 6,
+            "scope": "r6",
+            "status": "RESUMED",
+            "value": 8372,
+            "kind": "computed",
+            "tainted_by": [],
+            "dirty": false,
+            "clean_value": 8372,
+            "clean_kind": "computed"
+          },
+          {
+            "cyc": 7,
+            "scope": "r7",
+            "status": "RESUMED",
+            "value": 348,
+            "kind": "computed",
+            "tainted_by": [],
+            "dirty": false,
+            "clean_value": 348,
+            "clean_kind": "computed"
+          },
+          {
+            "cyc": 8,
+            "scope": "r8",
+            "status": "REOPENED",
+            "value": 23478,
+            "kind": "computed",
+            "tainted_by": [
+              "r4"
+            ],
+            "dirty": true,
+            "clean_value": 23478,
+            "clean_kind": "computed"
+          },
+          {
+            "cyc": 9,
+            "scope": "r9",
+            "status": "RESUMED",
+            "value": 135024,
+            "kind": "computed",
+            "tainted_by": [],
+            "dirty": false,
+            "clean_value": 135024,
+            "clean_kind": "computed"
+          },
+          {
+            "cyc": 10,
+            "scope": "r10",
+            "status": "REOPENED",
+            "value": 152774,
+            "kind": "computed",
+            "tainted_by": [
+              "r4"
+            ],
+            "dirty": true,
+            "clean_value": 152774,
+            "clean_kind": "computed"
+          },
+          {
+            "cyc": 11,
+            "scope": "r11",
+            "status": "REOPENED",
+            "value": 152774,
+            "kind": "computed",
+            "tainted_by": [
+              "r4"
+            ],
+            "dirty": true,
+            "clean_value": 152774,
+            "clean_kind": "computed"
+          }
+        ]
+      },
+      "note": "Scope stigma re-opens only the faulted cone whose operands changed; downstream scopes with unchanged inputs resume with their clean stigma, so a masked fault is flagged at the dependent scopes (taint) without over-opening the cone."
+    },
+    "F3b_stigma_batch_records": {
+      "records": 240,
+      "zero_total_records": 40,
+      "zero_total_with_retest": 25,
+      "zero_total_without_retest": 15,
+      "true_zero_batches_with_total": 22,
+      "retest_events": 25,
+      "scope_reopens_total": 25,
+      "scope_resumed_total": 5975,
+      "scope_reopens_per_event": 1.0,
+      "table_reopens_total": 6000,
+      "table_resumed_total": 0,
+      "no_event_control_reopens": 0,
+      "no_event_control_resumed": 240,
+      "final_reopens": 0,
+      "final_resumed": 240,
+      "final_no_evidence": 15,
+      "final_resolved": 225,
+      "policies": {
+        "naive_zero_pct": {
+          "false_accepts": 0,
+          "false_rejects": 6,
+          "resolved_correctly": 219
+        },
+        "naive_pass": {
+          "false_accepts": 19,
+          "false_rejects": 0,
+          "resolved_correctly": 206
+        },
+        "anchor": {
+          "false_accepts": 0,
+          "false_rejects": 0,
+          "resolved_correctly": 225
+        }
+      },
+      "first_event_trace": {
+        "event": 1,
+        "record": "Z024",
+        "old_kind": "boundary",
+        "old_decision": "NO_EVIDENCE",
+        "new_decision": "FAIL",
+        "retest": [
+          7,
+          149
+        ],
+        "reopened": [
+          "Z024"
+        ],
+        "resumed_count": 239,
+        "still_open_ids": [
+          "Z025",
+          "Z026",
+          "Z027",
+          "Z028",
+          "Z029",
+          "Z030",
+          "Z031",
+          "Z032",
+          "Z033",
+          "Z034",
+          "Z035",
+          "Z036",
+          "Z037",
+          "Z038",
+          "Z039"
+        ]
+      },
+      "bucket_split": {
+        "no_evidence_open": 15,
+        "resolved_by_retest": 25,
+        "true_zero_with_total": 22
+      },
+      "note": "Scope granularity re-opens exactly the retested record per event (25 total) and resumes the other 239; the whole-table control re-opens all 240 per event (6000 total); the no-event control re-opens 0."
+    },
+    "checks_passed": "12/12 prototype assertions in F_stigma_run_all.py; all five demos exit 0",
+    "simulation_only": true,
+    "hardware_claim": false
+  },
+  "demo_path": "F_stigma_resume.py + F_stigma_batch.py, run via F_stigma_run_all.py (writes F_stigma_measured.json); prior demos via F_run_all.py / F_measured_run.json",
+  "bottom_line": "Non-closure makes F's concrete ideas incrementally buildable: a per-scope stigma lets a re-check resume 139 scopes and re-open 101 (of 240 full-recompute evaluations) while still catching 20/20 SA0 faults, with a job-keyed stale control catching 0/20 and the value-only check masking 14/20; for batches, a retest re-opens 1 of 240 records (25 total) instead of 240 (6000), 15 records stay explicitly NO_EVIDENCE, and the anchor stays 0 false accepts / 0 false rejects. Closure is not required: 17/40 clean jobs are fully closed and 23 partially closed, and the re-check is correct on all 40 with 0 false positives.",
+  "falsifier": {
+    "check": "Scope re-check misses an injected fault, or a clean job yields a dirty scope, or the job-keyed stale control also detects faults (stigma not load-bearing), or the no-event batch control re-opens any record (over-opening), or the anchor policy errs on a resolved record, or full closure were required for correctness while partially closed jobs exist.",
+    "control": "Job-keyed stale cache must report clean verdicts on 20/20 injected faults; whole-table batch control must re-open 240 per event; no-event re-check must re-open 0; a fully closed scope must not be re-opened unless forced."
+  },
+  "nonclosure": {
+    "stance": "openness is the global stance; closure is local and optional",
+    "closure_required": false,
+    "closure_required_only_for": "a sound global verdict that must be complete (release sign-off, batch release that may not quarantine, a re-acquisition claim) -- policy events, not computation events",
+    "closure_empirical": {
+      "clean_jobs_fully_closed": 17,
+      "clean_jobs_partially_closed": 23,
+      "total_clean_jobs": 40,
+      "correct_on_all": true,
+      "false_positives": 0
+    },
+    "open_meaning": {
+      "states": [
+        {
+          "state": "closed_scalar",
+          "stigma_kind": "computed",
+          "resume": "yes if in_fp matches",
+          "reopen": "only if forced or explicitly requested"
+        },
+        {
+          "state": "boundary",
+          "stigma_kind": "computed_boundary | boundary",
+          "resume": "yes if in_fp matches; kappa retained",
+          "reopen": "yes when inputs move (re-resolve, do not copy)"
+        },
+        {
+          "state": "forced_or_tainted",
+          "stigma_kind": "forced",
+          "resume": "never as clean",
+          "reopen": "yes; the difference is the fault"
+        },
+        {
+          "state": "never_computed",
+          "stigma_kind": "unwritten",
+          "resume": "no",
+          "reopen": "yes"
+        },
+        {
+          "state": "stale",
+          "stigma_kind": "any old stigma",
+          "resume": "no",
+          "reopen": "yes; mark the old stigma stale, do not delete it"
+        }
+      ],
+      "stigma_record": [
+        "scope",
+        "value",
+        "kind",
+        "producer",
+        "kappa",
+        "tainted_by",
+        "in_fp",
+        "receipt",
+        "epoch"
+      ],
+      "in_fp_definition": "hash of operand (value, kind, taint) triples -- provenance, not value alone",
+      "default_block_rule": "only a fully closed scope (root scalar, all scopes closed, no boundary/forced/unwritten, all fingerprints valid) blocks re-opening by default; every other state may re-open, and a state with a valid matching stigma may resume",
+      "partial_closure": "a result is not open or closed but partially closed: some scopes closed, some boundary/open, some stale; the stigma records which is which so recomputation can resume/re-open correctly"
+    },
+    "what_non_closure_adds": [
+      "F1: a static provenance check becomes an incremental scoped re-check with per-scope status, a dirty set that localises the fault, and 101/240 scope evaluations with 139 resumes",
+      "F1: the masked-fault class is explained as same-value/different-provenance (taint {r4}) rather than numerical cancellation",
+      "F3: a batch policy becomes per-record scopes in mixed states (closed computed / open boundary / resolved by retest); a retest is a scoped input change, not a reason to re-decide the batch",
+      "F2: the retained kappa is already a stigma; a per-sensor ledger (last valid measurement, epoch, input key) would let a dropout re-open the measurement scope while the predictor resumes (not separately demoed here)",
+      "F4-F8: specifiable open-scope semantics (what is open, what kappa retains, what re-opens it) but no present data/instrument, so they stay SPECULATIVE"
+    ],
+    "prior_numbers_retained": true,
+    "prototypes": {
+      "F1b": {
+        "file": "F_stigma_resume.py",
+        "extends": "F1_hw_zero_provenance.py",
+        "exit": 0
+      },
+      "F3b": {
+        "file": "F_stigma_batch.py",
+        "extends": "F3_batch_evidence.py",
+        "exit": 0
+      }
+    },
+    "clarifying_checks": [
+      {
+        "check": "job-keyed stale cache (reuse epoch-0 ledger on unchanged job inputs, no scope fingerprints)",
+        "result": "clean verdicts on 20/20 injected faults (0/20 detected)",
+        "shows": "the stigma, not the ledger, is load-bearing"
+      },
+      {
+        "check": "count fully closed clean jobs",
+        "result": "17/40 fully closed, 23 partially closed, re-check correct on all 40 with 0 false positives",
+        "shows": "closure is not required for a correct re-computation"
+      },
+      {
+        "check": "value-only final-root comparison",
+        "result": "14/20 masked (13/13 zero-signal, 6/7 nonzero)",
+        "shows": "the comparison is not vacuous; there is real masking to explain"
+      }
+    ],
+    "blockers_workarounds": [
+      {
+        "blocker": "first F1b version fingerprinted operands by value only",
+        "workaround": "include operand kind and taint in in_fp (value|kind|tainted_by); a forced 0 is then a different key from a computed 0. After the fix: 20/20 detected, 101 scope evaluations, four dirty scopes with values identical to clean. A value-only key is a job-keyed cache in disguise."
+      },
+      {
+        "blocker": "brief's pcomp path (~/Documents/photonic-compute/pcomp) does not exist; no numpy in this environment",
+        "workaround": "both prototypes are stdlib-only and do not need pcomp or numpy; the wide-ALU/division path is represented by the simulated datapath, not by pcomp"
+      }
+    ],
+    "limits": "synthetic datapath and synthetic batch records; no scan access, no real retest feed, no hardware; F1b ledger is in-memory per-register with a defined epoch boundary; F2 stigma ledger is the natural next demo, not built; F4-F8 remain SPECULATIVE with named instruments"
+  },
+  "ranked_ideas": [
+    {
+      "rank": 1,
+      "id": "F1_hw_zero_provenance",
+      "title": "Hardware/DFT: zero provenance vs value-only checking",
+      "speculative": false,
+      "nonclosure_addendum": "demoed as incremental scope re-check (F1b): 20/20 detected, 101/240 scope evaluations, 139 resumes, 0 clean false positives, job-keyed control 0/20",
+      "status": "concrete",
+      "next_step": "reuse as a regression/coverage checker; real campaign needs scan/diagnostic access"
+    },
+    {
+      "rank": 2,
+      "id": "F2_control_sensor_dropout",
+      "title": "Control: a zero-gain sensor is absence of information",
+      "speculative": false,
+      "nonclosure_addendum": "the retained kappa is already a stigma; a per-sensor ledger would re-open the measurement scope and resume the predictor on a dropout (not separately demoed; prior parity 0.0 stands)",
+      "status": "concrete",
+      "next_step": "small F2b ledger demo reusing the F2 loop, or fold into the F1b harness"
+    },
+    {
+      "rank": 3,
+      "id": "F3_batch_evidence",
+      "title": "Quality/regulatory: a zero denominator is no evidence",
+      "speculative": false,
+      "nonclosure_addendum": "demoed as per-record stigma (F3b): 25 record re-opens for 25 retests, 5975 resumes, 6000 for whole-table, 0 for no-event; 15 stay NO_EVIDENCE; anchor 0/0",
+      "status": "concrete",
+      "next_step": "wire to a real batch/retest feed and a release policy"
+    },
+    {
+      "rank": 4,
+      "id": "F4_photonics_lo_dropout",
+      "title": "Photonic link: LO dropout / homodyne 0\u00f70",
+      "speculative": true,
+      "nonclosure_addendum": "open scope with kappa = retained LO reference and a reason code, re-resolved on the next LO epoch instead of NaN/inf 'link dead'; specifiable, not demoable without a link model/reference tap",
+      "status": "SPECULATIVE",
+      "instrument": "monitored-LO link with a reference-power tap and a blind calibration sweep (real hardware campaign); a simulation pre-test would still be labeled SPECULATIVE",
+      "next_step": "cheapest next demo if commissioned (reuses F1b/F2 event+kappa machinery)"
+    },
+    {
+      "rank": 5,
+      "id": "F5_astronomy_non_detection",
+      "title": "Astronomy: non-detection 0\u00f70 in a variability index",
+      "speculative": true,
+      "nonclosure_addendum": "open scope carrying an upper-limit bound instead of dropping the point; classification over bounded evidence rather than a missing value",
+      "status": "SPECULATIVE",
+      "instrument": "time-domain survey with a simultaneous flux-standard field and a Bayes-factor non-detection pipeline",
+      "next_step": "needs real light curves and an upper-limit-aware pipeline"
+    },
+    {
+      "rank": 6,
+      "id": "F6_biology_zero_baseline",
+      "title": "Biology: zero-baseline fold change",
+      "speculative": true,
+      "nonclosure_addendum": "open scope 'indeterminate, needs more reads' retaining the count; DE calls become explicit per-gene states",
+      "status": "SPECULATIVE",
+      "instrument": "spike-in calibrated absolute quantification with replicate-based zero modeling (isotope-labeled standards plus a zero-count model)",
+      "next_step": "needs count matrices with replicate structure"
+    },
+    {
+      "rank": 7,
+      "id": "F7_physics_resting_contact",
+      "title": "Physics/game: resting contact with zero relative velocity",
+      "speculative": true,
+      "nonclosure_addendum": "open constraint scope with the normal direction and impulse bound (kappa), re-resolved after a time shift; no NaN state to scrub",
+      "status": "SPECULATIVE",
+      "instrument": "rigid-body engine with a high-friction planar contact sweep and a torque sensor",
+      "next_step": "needs a solver sweep with a torque sensor"
+    },
+    {
+      "rank": 8,
+      "id": "F8_compiler_div_triage",
+      "title": "Compilers: division-by-zero triage with the numerator witness",
+      "speculative": true,
+      "nonclosure_addendum": "open 'unknown denominator' scope carrying the numerator witness; triage resumes known paths and re-opens only ambiguous ones",
+      "status": "SPECULATIVE",
+      "instrument": "UBSan/ASan fuzzer plus a symbolic executor over a division-heavy corpus",
+      "next_step": "needs a fuzzed corpus and a symbolic executor"
+    }
+  ],
+  "artifacts": {
+    "new": [
+      "F_stigma_resume.py",
+      "F_stigma_batch.py",
+      "F_stigma_run_all.py",
+      "F_stigma_measured.json",
+      "APPLICATION_NONCLOSURE.md",
+      "nonclosure_addendum.json"
+    ],
+    "prior_kept": [
+      "F1_hw_zero_provenance.py",
+      "F2_control_sensor_dropout.py",
+      "F3_batch_evidence.py",
+      "F_run_all.py",
+      "F_measured_run.json",
+      "F_design_space.json",
+      "F_application_note.md"
+    ],
+    "how_to_run": "python3 F_stigma_run_all.py   # 5 demos OK, 13/13 prior checks, 12/12 prototype checks, exit 0"
+  }
+}

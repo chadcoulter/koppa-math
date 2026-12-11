@@ -1,0 +1,686 @@
+{
+  "application": "Partially-closed deferred norm/softmax/CE with a stigma (marker) for recomputation: per-class kappa (ok / underflow / impossible / zero_denominator) records each scope's partial closure, and recomputation resumes scopes whose input fingerprint still matches while re-opening boundaries and changed inputs; only a fully closed root blocks re-opening by default.",
+  "end_user": "ML engineer who owns softmax/cross-entropy code with masked, impossible, underflowing or unnormalized logits and needs to know which classes are numerically open, keep the retained log-score, and resume cheaply after a logit shift without silently fabricating closed values.",
+  "use_cases": [
+    "Resume a partially closed softmax row after a global logit/bias shift (checkpoint offset, temperature, calibration constant) kept as a separate scalar, with zero per-class recomputation and bit-exact probabilities",
+    "Keep an underflow class open (value 0.0, retained log-score) instead of letting a baked-shift rebuild turn it into a fabricated closed probability",
+    "Re-open only the scopes whose inputs changed when a mask toggles or one logit moves, and skip a fully closed row until forced",
+    "Represent a fully masked row (T=0) as 0dx with a skip stigma rather than nan, and re-open it when a live class appears",
+    "Show that closure of boundary classes is not required for the loss/grad \u2014 only the normalizer and the true log-score are"
+  ],
+  "baseline": "Correct baselines, not strawmen: (1) full eager recompute from scratch in float64 (K exps, 1 log, K divisions, every class resolved incl. boundaries via log-score); (2) shift baked into the logits with the core rebuilt (the path D2 shows collapses to uniform at 1e30); (3) naive 'non-\u22a5 means closed / reuse the root' stale reuse. The anchor/stigma arm is checked for bit-exactness against the full recompute, not against a weaker baseline.",
+  "measured": {
+    "prior_preserved": {
+      "d1_deferred_max_abs_err_vs_exact": 0.0,
+      "d2_deferred_shift_invariance_err_all_shifts": 0.0,
+      "d2_logsumexp_recompute_err_at_1e30": 0.4600999228861742,
+      "d2_anchor_shift_ns_K64": 65.6065,
+      "d2_anchor_shift_speedup_K64": 443.31567756243663,
+      "d3_true_class_underflow_f32_loss": "inf",
+      "d3_fully_masked_logsumexp_state": "0dx",
+      "d4_stress_unnormalized_f32_nonfinite": 14,
+      "d4_train_loss_spread": 1.146050221390027e-08,
+      "controls_all_pass": true
+    },
+    "partial_closure_states": {
+      "fully_closed": "every live class closed and T>0 finite",
+      "partially_closed": "T>0 finite but at least one live class on a boundary (underflow: value 0.0 with retained log-score)",
+      "open_0dx": "T=0 (all masked / zero total): no number, quotient 0, retained remainder, skip policy"
+    },
+    "shift_under_partial_closure": {
+      "case": "logits [1000,0,0], true class 0: classes 1,2 underflow (boundary)",
+      "baseline_full": {
+        "loss": 0.0,
+        "classes": {
+          "0": {
+            "kind": "closed",
+            "value": 1.0,
+            "log_score": 0.0,
+            "kappa": "ok",
+            "reason": "resolved scalar"
+          },
+          "1": {
+            "kind": "underflow",
+            "value": 0.0,
+            "log_score": -1000.0,
+            "kappa": "underflow",
+            "reason": "w_i==0 in float; exact mass nonzero"
+          },
+          "2": {
+            "kind": "underflow",
+            "value": 0.0,
+            "log_score": -1000.0,
+            "kappa": "underflow",
+            "reason": "w_i==0 in float; exact mass nonzero"
+          }
+        }
+      },
+      "shifts": {
+        "0": {
+          "offset_kept_separate": {
+            "resumed": [
+              "row",
+              0,
+              1,
+              2
+            ],
+            "reopened": [],
+            "work": {
+              "exp": 0,
+              "log": 0,
+              "div": 0
+            },
+            "loss": 0.0,
+            "bit_identical_to_base": true,
+            "status": "partially_closed"
+          },
+          "shift_baked_into_logits": {
+            "resumed": [
+              "row",
+              0,
+              1,
+              2
+            ],
+            "reopened": [],
+            "work": {
+              "exp": 3,
+              "log": 1,
+              "div": 0
+            },
+            "loss": 0.0,
+            "max_abs_err_vs_base": 0.0,
+            "boundaries_visible": true,
+            "classes": {
+              "0": {
+                "kind": "closed",
+                "value": 1.0,
+                "log_score": 0.0
+              },
+              "1": {
+                "kind": "underflow",
+                "value": 0.0,
+                "log_score": -1000.0
+              },
+              "2": {
+                "kind": "underflow",
+                "value": 0.0,
+                "log_score": -1000.0
+              }
+            }
+          }
+        },
+        "500": {
+          "offset_kept_separate": {
+            "resumed": [
+              "row",
+              0,
+              1,
+              2
+            ],
+            "reopened": [],
+            "work": {
+              "exp": 0,
+              "log": 0,
+              "div": 0
+            },
+            "loss": 0.0,
+            "bit_identical_to_base": true,
+            "status": "partially_closed"
+          },
+          "shift_baked_into_logits": {
+            "resumed": [
+              "row",
+              0,
+              1,
+              2
+            ],
+            "reopened": [],
+            "work": {
+              "exp": 3,
+              "log": 1,
+              "div": 0
+            },
+            "loss": 0.0,
+            "max_abs_err_vs_base": 0.0,
+            "boundaries_visible": true,
+            "classes": {
+              "0": {
+                "kind": "closed",
+                "value": 1.0,
+                "log_score": 0.0
+              },
+              "1": {
+                "kind": "underflow",
+                "value": 0.0,
+                "log_score": -1000.0
+              },
+              "2": {
+                "kind": "underflow",
+                "value": 0.0,
+                "log_score": -1000.0
+              }
+            }
+          }
+        },
+        "1e+06": {
+          "offset_kept_separate": {
+            "resumed": [
+              "row",
+              0,
+              1,
+              2
+            ],
+            "reopened": [],
+            "work": {
+              "exp": 0,
+              "log": 0,
+              "div": 0
+            },
+            "loss": 0.0,
+            "bit_identical_to_base": true,
+            "status": "partially_closed"
+          },
+          "shift_baked_into_logits": {
+            "resumed": [
+              "row",
+              0,
+              1,
+              2
+            ],
+            "reopened": [],
+            "work": {
+              "exp": 3,
+              "log": 1,
+              "div": 0
+            },
+            "loss": 0.0,
+            "max_abs_err_vs_base": 0.0,
+            "boundaries_visible": true,
+            "classes": {
+              "0": {
+                "kind": "closed",
+                "value": 1.0,
+                "log_score": 0.0
+              },
+              "1": {
+                "kind": "underflow",
+                "value": 0.0,
+                "log_score": -1000.0
+              },
+              "2": {
+                "kind": "underflow",
+                "value": 0.0,
+                "log_score": -1000.0
+              }
+            }
+          }
+        },
+        "1e+30": {
+          "offset_kept_separate": {
+            "resumed": [
+              "row",
+              0,
+              1,
+              2
+            ],
+            "reopened": [],
+            "work": {
+              "exp": 0,
+              "log": 0,
+              "div": 0
+            },
+            "loss": 0.0,
+            "bit_identical_to_base": true,
+            "status": "partially_closed"
+          },
+          "shift_baked_into_logits": {
+            "resumed": [],
+            "reopened": [
+              "row",
+              0,
+              1,
+              2
+            ],
+            "work": {
+              "exp": 3,
+              "log": 2,
+              "div": 3
+            },
+            "loss": 0.0,
+            "max_abs_err_vs_base": 0.6666666666666667,
+            "boundaries_visible": false,
+            "classes": {
+              "0": {
+                "kind": "closed",
+                "value": 0.3333333333333333,
+                "log_score": -1.0986122886681098
+              },
+              "1": {
+                "kind": "closed",
+                "value": 0.3333333333333333,
+                "log_score": -1.0986122886681098
+              },
+              "2": {
+                "kind": "closed",
+                "value": 0.3333333333333333,
+                "log_score": -1.0986122886681098
+              }
+            }
+          }
+        }
+      }
+    },
+    "one_logit_change": {
+      "case": "one live logit changes: the normalizer B is shared by every class",
+      "baseline_full": {
+        "loss": 0.34234958238982216,
+        "work": {
+          "exp": 4,
+          "log": 1,
+          "div": 4
+        }
+      },
+      "class0 +1": {
+        "resumed": [],
+        "reopened": [
+          "row",
+          0,
+          1,
+          2,
+          3
+        ],
+        "work": {
+          "exp": 4,
+          "log": 2,
+          "div": 4
+        },
+        "loss": 0.583138663726122,
+        "loss_vs_fresh_recompute_err": 0.0,
+        "max_prob_err_vs_fresh_recompute": 0.0,
+        "grad_max_err_vs_fresh_recompute": 0.0,
+        "loss_change_from_stale_row": 0.24078908133629984,
+        "status": "fully_closed"
+      },
+      "class3 +0.5": {
+        "resumed": [],
+        "reopened": [
+          "row",
+          0,
+          1,
+          2,
+          3
+        ],
+        "work": {
+          "exp": 4,
+          "log": 2,
+          "div": 4
+        },
+        "loss": 0.4028265559655049,
+        "loss_vs_fresh_recompute_err": 0.0,
+        "max_prob_err_vs_fresh_recompute": 0.0,
+        "grad_max_err_vs_fresh_recompute": 0.0,
+        "loss_change_from_stale_row": 0.06047697357568271,
+        "status": "fully_closed"
+      }
+    },
+    "mask_change": {
+      "case": "mask toggles on one class (zero-mass vs nonzero-mass) or all",
+      "zero-mass class masked (class1)": {
+        "logits": [
+          1000.0,
+          0.0,
+          0.0
+        ],
+        "mask_before": [
+          true,
+          true,
+          true
+        ],
+        "mask_after": [
+          true,
+          false,
+          true
+        ],
+        "true_class": 0,
+        "resumed": [
+          0,
+          2
+        ],
+        "reopened": [
+          "row",
+          1
+        ],
+        "work": {
+          "exp": 2,
+          "log": 2,
+          "div": 0
+        },
+        "loss": 0.0,
+        "status": "partially_closed",
+        "classes": {
+          "0": {
+            "kind": "closed",
+            "value": 1.0
+          },
+          "1": {
+            "kind": "impossible",
+            "value": 0.0
+          },
+          "2": {
+            "kind": "underflow",
+            "value": 0.0
+          }
+        },
+        "resumed_values_bit_identical_to_baseline": true
+      },
+      "nonzero-mass class masked (class0)": {
+        "logits": [
+          0.5,
+          -1.0,
+          2.0,
+          0.0
+        ],
+        "mask_before": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "mask_after": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "true_class": 2,
+        "resumed": [],
+        "reopened": [
+          "row",
+          0,
+          1,
+          2,
+          3
+        ],
+        "work": {
+          "exp": 3,
+          "log": 2,
+          "div": 3
+        },
+        "loss": 0.16984601955628564,
+        "status": "fully_closed",
+        "classes": {
+          "0": {
+            "kind": "impossible",
+            "value": 0.0
+          },
+          "1": {
+            "kind": "closed",
+            "value": 0.04201006613406605
+          },
+          "2": {
+            "kind": "closed",
+            "value": 0.8437947344813395
+          },
+          "3": {
+            "kind": "closed",
+            "value": 0.11419519938459449
+          }
+        },
+        "resumed_values_bit_identical_to_baseline": null
+      },
+      "all masked (T=0)": {
+        "logits": [
+          1000.0,
+          0.0,
+          0.0
+        ],
+        "mask_before": [
+          true,
+          true,
+          true
+        ],
+        "mask_after": [
+          false,
+          false,
+          false
+        ],
+        "true_class": 0,
+        "resumed": [],
+        "reopened": [
+          "row",
+          0,
+          1,
+          2
+        ],
+        "work": {
+          "exp": 0,
+          "log": 0,
+          "div": 0
+        },
+        "loss": null,
+        "status": "open_0dx",
+        "classes": {
+          "0": {
+            "kind": "impossible",
+            "value": 0.0
+          },
+          "1": {
+            "kind": "impossible",
+            "value": 0.0
+          },
+          "2": {
+            "kind": "impossible",
+            "value": 0.0
+          }
+        },
+        "resumed_values_bit_identical_to_baseline": null
+      }
+    },
+    "fully_closed_resume": {
+      "case": "fully closed row, inputs unchanged, then force-reopen",
+      "unchanged_inputs": {
+        "resumed": [
+          "row",
+          0,
+          1,
+          2,
+          3
+        ],
+        "reopened": [],
+        "work": {
+          "exp": 0,
+          "log": 0,
+          "div": 0
+        },
+        "status": "fully_closed",
+        "loss": 0.34234958238982216,
+        "root_bit_identical": true
+      },
+      "force_reopen": {
+        "reopened": [
+          "row",
+          0,
+          1,
+          2,
+          3
+        ],
+        "work": {
+          "exp": 4,
+          "log": 2,
+          "div": 4
+        },
+        "root_bit_identical": true,
+        "note": "fully closed reuses its root until explicitly reopened; force-reopen recomputes to the same value"
+      }
+    },
+    "closure_not_required_for_loss": {
+      "case": "underflow classes present; true class resolvable vs true class underflows",
+      "true_class_resolvable": {
+        "logits": [
+          1000.0,
+          0.0,
+          0.0
+        ],
+        "full_loss": 0.0,
+        "local_only_loss": 0.0,
+        "loss_bit_identical": true,
+        "full_grad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "local_grad": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "grad_bit_identical": true,
+        "boundary_classes": [
+          1,
+          2
+        ],
+        "retained_log_scores": {
+          "0": 0.0,
+          "1": -1000.0,
+          "2": -1000.0
+        }
+      },
+      "true_class_underflows": {
+        "logits": [
+          0.0,
+          1000.0,
+          0.0
+        ],
+        "full_loss": 1000.0,
+        "full_grad": [
+          -1.0,
+          1.0,
+          0.0
+        ],
+        "boundary_classes": [
+          0,
+          2
+        ],
+        "note": "true class is a boundary: value 0.0 but log-score retained"
+      }
+    },
+    "cost": {
+      "sweep": [
+        {
+          "K": 64,
+          "full_eager_recompute_ns": 68460.18666666666,
+          "offset_resume_ns": 207921.18666666668,
+          "baked_shift_resume_ns": 334711.4766666667,
+          "offset_speedup_vs_full": 0.3292602729149487,
+          "baked_speedup_vs_full": 0.20453492467139084,
+          "work_per_row": {
+            "full_eager": {
+              "exp": 64,
+              "log": 1,
+              "div": 1
+            },
+            "offset_resume": {
+              "exp": 0,
+              "log": 0,
+              "div": 0
+            },
+            "baked_shift_resume": {
+              "exp": 64,
+              "log": 2,
+              "div": 64
+            }
+          }
+        },
+        {
+          "K": 512,
+          "full_eager_recompute_ns": 551368.35,
+          "offset_resume_ns": 1692715.65,
+          "baked_shift_resume_ns": 2855815.9,
+          "offset_speedup_vs_full": 0.3257300480443954,
+          "baked_speedup_vs_full": 0.19306859031074097,
+          "work_per_row": {
+            "full_eager": {
+              "exp": 512,
+              "log": 1,
+              "div": 1
+            },
+            "offset_resume": {
+              "exp": 0,
+              "log": 0,
+              "div": 0
+            },
+            "baked_shift_resume": {
+              "exp": 512,
+              "log": 2,
+              "div": 512
+            }
+          }
+        },
+        {
+          "K": 2048,
+          "full_eager_recompute_ns": 2471135.15,
+          "offset_resume_ns": 7054881.3,
+          "baked_shift_resume_ns": 11715941.15,
+          "offset_speedup_vs_full": 0.35027310098045167,
+          "baked_speedup_vs_full": 0.21092075475302297,
+          "work_per_row": {
+            "full_eager": {
+              "exp": 2048,
+              "log": 1,
+              "div": 1
+            },
+            "offset_resume": {
+              "exp": 0,
+              "log": 0,
+              "div": 0
+            },
+            "baked_shift_resume": {
+              "exp": 2048,
+              "log": 2,
+              "div": 2048
+            }
+          }
+        }
+      ],
+      "note": "primary metric is useful work (exp/log/div); wall time also pays per-scope fingerprinting, which in pure CPython can exceed the saved exps at small K. The offset resume does zero useful work; whether that becomes a wall-time win is a scaling question, not demonstrated here."
+    },
+    "controls": {
+      "P1_offset_only_resume_bit_exact": true,
+      "P2_baked_shift_reopens_everything": true,
+      "P3_baked_shift_eras_boundary_and_fabricates_values": true,
+      "P4_one_logit_change_reopens_all_live_classes": true,
+      "P5_mask_zero_mass_keeps_live_resumed": true,
+      "P6_mask_nonzero_mass_reopens_all_live": true,
+      "P7_T0_is_0dx": true,
+      "P8_loss_bit_identical_with_boundaries_open": true,
+      "P9_fully_closed_row_reuses_root_until_forced": true,
+      "P10_offset_resume_does_zero_exp_log_div": true
+    },
+    "controls_all_pass": true,
+    "how_measured": "Single run of python3 nonclosure_ml.py; the prior prototype is imported unchanged (ml_deferred_ml.py) and its measured.json is quoted verbatim in prior_preserved. Costs are single-machine CPython wall time, comparative only."
+  },
+  "demo_path": "seats/D/nonclosure_ml.py (run: python3 nonclosure_ml.py; exits 0)",
+  "bottom_line": "Non-closure changes the deliverable from 'a probability vector' to 'a partially closed row with a stigma': per-class kappa records ok / underflow (value 0.0, log-score retained) / impossible / zero_denominator, so a row can be partially closed and still resumable. Keeping the global shift as a separate offset means every scope resumes with zero exp/log/div and bit-exact probabilities and the correct finite loss, because the offset cancels analytically; baking the shift into the logits reopens everything, loses the small offsets to cancellation and fabricates closed 1/3 values (max err 0.6667) with no boundary left to audit. A change to one base logit reopens all live classes because B is shared \u2014 partial closure helps only for changes that miss the shared normalizer (offset changes, zero-mass exclusion toggles). Masking a nonzero-mass class changes B and must reopen all live classes; masking a zero-mass class leaves B unchanged and resumes the rest. Closure of boundary classes is NOT required for the loss or grad: the loss needs only the normalizer and the true log-score and is bit-identical with boundaries left open. Only a fully closed root (all classes closed, T>0) blocks re-opening by default; force-reopen still returns the same value. Cost honesty: the offset resume does zero exp/log/div but pays per-scope fingerprinting, so in pure CPython it is ~3x slower per row at K=64\u20132048 (offset/full \u2248 0.31\u20130.36, stable across K) \u2014 the stigma's measured win is zero useful work plus auditable partial state, not wall-clock speed; the prior D2 443x is the bare O(1) anchor shift without stigma bookkeeping.",
+  "falsifier": {
+    "what_could_fail": "If an offset-only resume under a 1e30 shift changed any probability, log-score or the loss, or reopened any scope; if the baked shift still showed a boundary at 1e30 (which would make the 'erased boundary' point vacuous); if a single-base-logit change failed to reopen the shared normalizer's classes; if masking a nonzero-mass class failed to reopen all live classes; if masking a zero-mass class reopened classes whose values are bit-identical; if a T=0 row returned a number instead of 0dx; if the loss/grad changed when boundaries were left unresolved; or if a fully closed row reopened on unchanged inputs or returned a different value when forced.",
+    "control_that_must_fire": "P3 must fire: the baked 1e30 shift must show NO boundary and a max prob error > 1e-3. P1 must pass: offset-only resume must be bit-exact with zero reopened scopes and zero exp/log/div. P2/P4/P6 must fire: baked shift, one-logit change and nonzero-mass mask toggle all reopen every live class. P5 must pass: zero-mass mask toggle resumes the other live classes with bit-identical values. P7 must pass: T=0 is 0dx with a None loss. P8 must pass: loss and grad bit-identical with boundaries open. P9 must pass: a fully closed row reopens nothing on unchanged inputs and still returns the same value when forced.",
+    "result": {
+      "checks": {
+        "P1_offset_only_resume_bit_exact": true,
+        "P2_baked_shift_reopens_everything": true,
+        "P3_baked_shift_eras_boundary_and_fabricates_values": true,
+        "P4_one_logit_change_reopens_all_live_classes": true,
+        "P5_mask_zero_mass_keeps_live_resumed": true,
+        "P6_mask_nonzero_mass_reopens_all_live": true,
+        "P7_T0_is_0dx": true,
+        "P8_loss_bit_identical_with_boundaries_open": true,
+        "P9_fully_closed_row_reuses_root_until_forced": true,
+        "P10_offset_resume_does_zero_exp_log_div": true
+      },
+      "all_pass": true,
+      "note": "Lightweight validation, not a gate; a failure means the demo semantics are wrong, not that the idea is dead."
+    }
+  },
+  "simulation_only": true,
+  "hardware_claim": false
+}

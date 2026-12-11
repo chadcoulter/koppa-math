@@ -1,0 +1,216 @@
+{
+  "application": "Map the koppa anchoring state A=(R,\u03ba,\u03c4,\u03c0,e) to runtime primitives: deferred pair recompute under time shifts, and an A10 closure/reopen engine with immutable receipts, epochs, and append-only provenance. Simulation in Python; no hardware claim.",
+  "end_user": "Data-pipeline / reactive-systems engineer maintaining cached derived results that must stay correct when inputs, evidence, or rule profiles change, and must be able to prove what was closed, when, and on what basis.",
+  "use_cases": [
+    "Incremental recompute of cached rational/derived results when a time shift or context change arrives as a pair-level delta",
+    "Closure receipts for cached results that must be auditable: which epoch, which first-terminal horizon, which rule profile, which provenance snapshot",
+    "Reopen/reclose on material evidence correction with epoch+1 and retention of superseded receipts",
+    "Stale-reject and illegal-transition rejection in a reactive pipeline (no silent bypass of an active closure)",
+    "Monotone provenance for replay/audit after a reclosed result differs only by epoch, not by value"
+  ],
+  "baseline": {
+    "naive": "Naive recompute-from-scratch: re-run the full derivation DAG (all nodes) after every change, then resolve.",
+    "memo": "Simple memo: global cache keyed by the full leaf fingerprint; any leaf change invalidates the whole entry and forces a full rebuild.",
+    "ledger_note": "Neither baseline maintains A10 receipts/epochs/provenance; they only produce values."
+  },
+  "measured": {
+    "time_shift": {
+      "cases": 2000,
+      "boundary_cases": 50,
+      "finite_change_mismatches": 0,
+      "common_scale_mismatches": 0,
+      "zero_anchors_distinct_and_retained": true,
+      "ok": true
+    },
+    "dag_verification": {
+      "updates": 300,
+      "mismatches": 0,
+      "nodes": 364,
+      "leaves": 200,
+      "engine_state_matches_full_rebuild": true,
+      "memo_matches_full_rebuild": true
+    },
+    "benchmarks": {
+      "nodes": 364,
+      "leaves": 200,
+      "sparse_updates": 150,
+      "dense_updates": 80,
+      "sparse": {
+        "incremental_engine_ns_per_update": 6649,
+        "naive_rebuild_ns_per_update": 134068,
+        "simple_memo_ns_per_update": 174315,
+        "engine_vs_naive": 20.16,
+        "engine_vs_memo": 26.22,
+        "avg_nodes_recomputed_per_update": 6.0,
+        "dirty_fraction_of_nodes": 0.0165
+      },
+      "dense": {
+        "incremental_engine_ns_per_update": 134825,
+        "naive_rebuild_ns_per_update": 156031,
+        "simple_memo_ns_per_update": 201052,
+        "engine_vs_naive": 1.16,
+        "engine_vs_memo": 1.49,
+        "avg_nodes_recomputed_per_update": 364.0,
+        "dirty_fraction_of_nodes": 1.0
+      },
+      "engine_state_matches_full_rebuild": true,
+      "memo_matches_full_rebuild": true
+    },
+    "closure_demo": {
+      "ok": true,
+      "n_checks": 49,
+      "n_pass": 49,
+      "final_state": {
+        "epoch": 1,
+        "phase": "CLOSED",
+        "active": "C1@7",
+        "receipts": [
+          "C0@3",
+          "C1@7"
+        ],
+        "superseded": [
+          "C0@3"
+        ]
+      },
+      "pathA_final": {
+        "rid": "C0@3",
+        "epoch": 0,
+        "horizon": 3,
+        "value": "3",
+        "pair": [
+          2,
+          6
+        ]
+      },
+      "pathB_final": {
+        "rid": "C1@7",
+        "epoch": 1,
+        "horizon": 7,
+        "value": "3",
+        "pair": [
+          4,
+          12
+        ]
+      }
+    },
+    "nonclosure_addendum": {
+      "stigma_verify": {
+        "updates": 300,
+        "mismatches": 0,
+        "nodes": 364,
+        "leaves": 200,
+        "engine_state_matches_full_rebuild": true,
+        "stigmas_match_full_rebuild": true,
+        "resumed_scopes_total": 45377,
+        "reopened_scopes_total": 3823,
+        "dense_updates": 150,
+        "sparse_updates": 150
+      },
+      "partial_closure_demo": {
+        "ok": true,
+        "n_checks": 12,
+        "n_pass": 12,
+        "final_root": "25/3",
+        "final_state": "fully_closed",
+        "story": "(x/y)+(z*w) with y 2->0->3 and z 3->4; d=x/y, m1=z*w, s=d+m1"
+      },
+      "fully_closed_blocks_demo": {
+        "ok": true,
+        "n_checks": 5,
+        "n_pass": 5,
+        "final_root": "24"
+      },
+      "partial_vs_full_ledger": {
+        "ok": true,
+        "n_checks": 6,
+        "n_pass": 6,
+        "partial_final": {
+          "phase": "CLOSED",
+          "active": "C0@3",
+          "receipts": [
+            "C0@3"
+          ]
+        },
+        "full_final": {
+          "epoch": 1,
+          "phase": "OPEN",
+          "active": null,
+          "superseded": [
+            "C0@3"
+          ]
+        }
+      },
+      "benchmark_with_stigma": {
+        "nodes": 364,
+        "leaves": 200,
+        "sparse_updates": 150,
+        "dense_updates": 80,
+        "sparse": {
+          "incremental_engine_ns_per_update": 5661,
+          "naive_rebuild_ns_per_update": 112398,
+          "simple_memo_ns_per_update": 158752,
+          "stigma_dirty_ns_per_update": 13407,
+          "stigma_lean_dirty_ns_per_update": 7618,
+          "stigma_walk_ns_per_update": 187540,
+          "engine_vs_naive": 19.85,
+          "engine_vs_memo": 28.04,
+          "stigma_dirty_vs_engine": 2.37,
+          "stigma_lean_dirty_vs_engine": 1.35,
+          "stigma_lean_vs_naive": 14.75,
+          "stigma_walk_vs_engine": 33.13,
+          "stigma_walk_vs_naive": 0.6,
+          "avg_nodes_recomputed_per_update": 6.0,
+          "stigma_walk_resumed_scopes_per_update": 159.0
+        },
+        "dense": {
+          "incremental_engine_ns_per_update": 145977,
+          "naive_rebuild_ns_per_update": 162499,
+          "simple_memo_ns_per_update": 186429,
+          "stigma_dirty_ns_per_update": 386800,
+          "stigma_lean_dirty_ns_per_update": 308857,
+          "stigma_walk_ns_per_update": 349295,
+          "engine_vs_naive": 1.11,
+          "engine_vs_memo": 1.28,
+          "stigma_dirty_vs_engine": 2.65,
+          "stigma_lean_dirty_vs_engine": 2.12,
+          "stigma_lean_vs_naive": 0.53,
+          "stigma_walk_vs_engine": 2.39,
+          "stigma_walk_vs_naive": 0.47,
+          "avg_nodes_recomputed_per_update": 364.0,
+          "stigma_walk_resumed_scopes_per_update": 0.0
+        },
+        "engine_state_matches_full_rebuild": true,
+        "stigma_dirty_state_matches_full_rebuild": true,
+        "stigma_walk_state_matches_full_rebuild": true,
+        "stigmas_match_rebuild": true
+      },
+      "checks": {
+        "partial_closure_ok": true,
+        "fully_closed_blocks_ok": true,
+        "partial_vs_full_ledger_ok": true,
+        "stigma_dag_mismatches": 0,
+        "stigmas_match_rebuild": true,
+        "benchmark_correct": true
+      }
+    },
+    "rejection_count": 9,
+    "sparse_speedup_vs_naive": 20.16,
+    "sparse_speedup_vs_memo": 26.22,
+    "dense_speedup_vs_naive": 1.16,
+    "dense_speedup_vs_memo": 1.49,
+    "sparse_avg_nodes_recomputed": 6.0,
+    "sparse_dirty_fraction": 0.0165
+  },
+  "demo_path": "seats/C/koppa_runtime_engine.py (run: python3 koppa_runtime_engine.py --json measured.json)",
+  "bottom_line": "The anchor is usable as a runtime representation: a deferred pair (R) plus a time-shift delta (\u03c4) re-resolves in O(1) integer ops, and a dependency-tracked incremental engine recomputes only the dirty ancestors. On a sparse single-leaf shift it recomputed 6.0 of 364 nodes per update at 6649 ns, vs 134068 ns naive and 174315 ns simple memo (20.2x / 26.2x). The A10 layer ran 49/49 checks: EXTEND kept the receipt, duplicate CLOSE emitted none, REOPEN went to epoch+1 with C0 superseded but retained, RECLOSE emitted a fresh C1 with the same extensional value but a different receipt/epoch/horizon, stale and illegal transitions were rejected without state change, and provenance was append-only throughout. On dense all-leaf shifts the engine is 1.16x vs naive \u2014 the win is sparsity/dependency tracking, not a universal free lunch. Non-closure adds a stigma (per-scope value/receipt/epoch/input fingerprint/kind) that makes a partially-closed result recomputable: 12/12 partial-closure checks, 5/5 fully-closed-block checks, 6/6 partial-vs-full-ledger checks, and 0 mismatches over 300 stigma-tracked updates (45377 resumes / 3823 reopens). With a lean marker the sparse win holds (14.8x vs naive), but on dense all-leaf shifts markers cost more than a rebuild (0.53x vs naive), so markers must be maintained selectively.",
+  "falsifier": "Falsifier: if any of the 300 DAG updates produced engine pairs != full-rebuild pairs, or the memo != full rebuild, or any A10 check failed, or a stale/illegal transition succeeded and mutated state, the incremental rule or the ledger legality is wrong. Control that must fire: the same 300-update cross-check and the A10 suite must show 0 mismatches and all checks passing; if the control fails (mismatch or a check that should pass fails), the measured differential is void. This is a lightweight self-check, not a release gate.",
+  "artifacts": {
+    "script": "seats/C/koppa_runtime_engine.py",
+    "note": "seats/C/APP_NOTE.md",
+    "json": "seats/C/measured.json"
+  },
+  "speculative": [
+    "SPECULATIVE: a runtime that treats a closure receipt as a durable capability (only holders of C_k can recompile epoch k+1) \u2014 not exercised here; first instrument: a persistence/replay harness with crash injection between REOPEN and RECLOSE.",
+    "SPECULATIVE: stigma as a durable per-scope marker in a persistent cache (stigmas survive process restart); not exercised here. First instrument: a restart/replay harness that reloads stigmas, validates fingerprints, and asserts no scope is resumed from a stale marker."
+  ]
+}

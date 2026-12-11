@@ -1,0 +1,67 @@
+# Non-closure × the stigma — consolidated panel report (9 seats)
+
+**Panel:** non-closure mathematics × photonic/compute applications, with the **stigma** (marker) for partially-closed results.
+**Brief:** `/home/ccoulter/.hermes/cache/scratch/koppa-panel/BRIEF.md` v3. **Simulation only** — no hardware/throughput claims. Success-first; no "this cannot be done"; no novelty/prior-art/theorem-status.
+**Seats:** A–F re-sends (non-closure addenda incl. stigma on prior prototypes), G partiality/domain, H co-induction/productive, I open/transition systems + universal-algebra non-closure. All scripts re-run exit 0; all deliverable JSONs carry the 8-key schema (`application/end_user/use_cases/baseline/measured/demo_path/bottom_line/falsifier`).
+
+## The stigma model (consistent across all 9 seats)
+- Under non-closure a result is not open/closed but **partially closed**: some scopes closed (with a stigma), others open/boundary/⊥.
+- **Stigma** = per-scope marker `(kind closed|boundary, value or (a,b)/κ, receipt, epoch, input fingerprint)`.
+- **Recompute:** resume a scope iff its stigma exists **and its OWN input fingerprint still matches** (and not force-reopened); else re-open + recompute + mint a new stigma.
+- **Only a fully closed result** (root scalar/terminal, all scopes closed, fps valid, no boundary/⊥) **blocks re-opening by default**. Boundaries never block; ⊥ stays open; a `fully_closed` stamp on a boundary is rejected (A).
+- **Validate per sub-scope, not root-only** (B, F): a root-only check can pass while serving stale sub-scope progress.
+- **The fingerprint must include kind+taint, not value alone** (F, B): a value-only key is a job-keyed cache in disguise (forced 0 == computed 0 → stale resume).
+
+## Per-seat verdicts (verified: scripts exit 0, JSONs 8-key, re-run clean)
+
+| seat | lane | what non-closure + stigma adds | key measured numbers | artifacts |
+|---|---|---|---|---|
+| **A** | anchor recompute (deferred 1/0dx) | closure local/optional (3 consumer policies; math selects none); stigma C5 = natural partial state of 1/0dx; `fully_closed` stamp on boundary rejected; rebuild from π+state; resume over 1994 steps = 0 mismatches; 0 CLOSE in 2000-step default (open is default) | `all_pass: true`, `failures: []`; C5 partial=True, stigma_is_pi_projection=True | `nonclosure_addendum.json`, `nonclosure_measured.json`, `nonclosure_checks.py`, `APPLICATION_NONCLOSURE.md` |
+| **B** | deferred exact ratio + Lean | algebra total but not open-preserving (62/500 boundary trees silently closed via +) → `tb` bit fixes (0 silent closures vs 500-tree oracle); closure consumer-required only (0/4 ops need scalar, 3/3 consumers do); stigma **per sub-scope** (root-only passes but stale — must validate per sub-scope) | `NonclosureAnchor.lean`: 15 theorems, no `sorry`; probe 29 checks 6/6 controls; per-sub-scope validation + tb bit recorded | `nonclosure_addendum.json`, `nonclosure_probe.py`, `NonclosureAnchor.lean`, `APPLICATION_NONCLOSURE.md` |
+| **C** | A10 recompute engine | stigma layer (`evaluate_stigmas`/`_stigma_recompute_dirty`); 300 updates 0 mismatches, 45,377 resumes / 3,823 re-openings; sparse 19.85×; **dense ~1.11× NO advantage — prior dense 4.88×/6.32× withdrawn (invalid harness)**; ledger 6/6 (boundary root rejects CLOSE; fully closed rejects dynamics → REOPEN) | 300 updates 0 mismatches; sparse 19.85× (5,661 vs 112,398 ns); dense ~1.11×; ledger 6/6 | `nonclosure_addendum.json`, `koppa_runtime_engine.py` (stigma layer), `APPLICATION_NONCLOSURE.md` |
+| **D** | deferred ML numerics | closure local/optional, loss/grad bit-identical with boundaries open (retained log-score); 4 kappa states + `open_0dx`; shift invariance at 1e30 only with offset separate (baked → max err 0.6667, all fabricated closed); stigma: masking zero-mass class resumes 0,2 reopens 1+row; **honest cost: offset resume ~3× slower/row in CPython** (report useful work, not wall-time; prior 443× is bare anchor shift) | 10/10 controls; bit-identical loss/grad; baked-vs-offset 0.6667; cost 0.31–0.36 | `nonclosure_measured.json`, `nonclosure_ml.py`, `APPLICATION_NONCLOSURE.md` |
+| **E** | Q-Minsky deferred register | partially closed register + stigma, 300 trials → 900 resumed/900 reopened, boundary kappa 600/600, mask clean 300/300; naive strawman stale on 900 (marker load-bearing); fully closed 4/4 resume 0 reopen; closure local/optional (0 mismatches, 0 boundaries collapsed); modular decrement 50/50 wraps vs exact-to-zero 50/50 stops — **a modular wrap is total but wrong-domain, not an open boundary** (blocker: shipped `qminsky_dec_branch` modular; future: real crate + real processor op-count/clock) | 19/19 controls, `all_controls_fire: true`; 900 resumed/900 reopened; kappa 600/600; modular-vs-exact | `nonclosure_addendum.json`, `seatE_nonclosure_addendum_demo.py`, `APPLICATION_NONCLOSURE.md` |
+| **F** | design space (8 ideas) | stigma resume/re-open (`F_stigma_resume`/`_batch`); F1b 20/20 faults detected by stigma re-check vs 14/20 value-only; stale job-keyed cache control 20/20 clean (0/20) — stigma load-bearing; small case r4 resumed, r5/r8/r10/r11 reopened dirty-by-taint {r4} values identical, root unchanged 152774 (value-only blind); F3b 25 reopens/25 retests; 17/40 fully closed + 23/40 partially, re-check correct 40/40 0 false positives; closure not required (only for sound global verdict); F4–F8 SPECULATIVE; **finding: value-only fingerprint bug (forced 0 == computed 0 → 0/20) fixed by kind+taint → 20/20** | 13/13 + 12/12 prior assertions; 20/20 vs 14/20; 17/40 + 23/40; 0 false positives | `nonclosure_addendum.json`, `F_stigma_resume.py`, `F_stigma_batch.py`, `F_stigma_run_all.py`, `F_stigma_measured.json`, `APPLICATION_NONCLOSURE.md` |
+| **G** | partiality/domain (built by parent) | eager baseline aborts at div-by-zero (1 step in) vs partial retains boundary + re-resolves to exact 13/2; ⊥ propagates stays open; per-sub-scope stigma resume/re-open; naive stale; fully-closed reuse + force-reopen control | 6 scenarios, exit 0; eager abort vs partial retain; ⊥ open; naive stale; control fires | `G_stigma_demo.py`, `G_measured.json`, `G_APPLICATION_NOTE.md` |
+| **H** | co-induction/productive lazy stream | memoized lazy cells each with stigma; E1 partial observation vs materialize-N-truncate 70.3× (k=1000/N=1M) / 12.2× (k=5000), prefixes equal; at k=N collapses to 0.05× (eager wins — per-cell stigma ~4µs/cell is real work); E2 99 re-observes 5.0× with root stamp (8.3× slower without); E3 memory 9.15MB vs 40.6MB → 4.44×; E4 stigma: quotient stream dens[2]=0 → partially_closed Bnd(13,1), change dens[2]=5 → 7/8 resume cell 2 reopens, force-reopen → 13/5; naive memoized-prefix stale | 12/12 self-checks; 70.3×/12.2×, 5.0×, 4.44× memory; ~4µs/cell | `H_coinduction_demo.py`, `H_measured.json`, `H_application_note.md` |
+| **I** | open systems / universal-algebra non-closure | ℕ not closed under sub/div → deferred outside exact 6/6 (-3, 7/2, retained 1/0 numerator, distinct 0/0), 0 raises, 4 outside; closed partial baseline 2/6 + ⊥ 4/6; naive int() truncation 2/6 correct, 1/6 wrong (7/2→3), 3/6 raises. Open 8-cycle: observer detects period 8 in 8 steps, exact state at step 1003=3; bound-1003 terminal-requiring driver runs 1003 and reports incomplete. Bisimulation: greatest fixpoint 8/8, terminal-anchored least fixpoint 0/8 (no terminal); control with terminal 9/9 (gap = closure assumption, not broken checker); 4-cycle vs 8-cycle 0 pairs divergence step 4. Stigma trajectory partially_closed→fully_closed→boundary→fully_closed; 5 resumed/7 reopened; boundary re-opens to closed not stuck; stale root reuse flagged 3/4 shifts; force-reopen fully closed = same (17). (Build bug fixed: unconditional halt polluted state set 9 vs 8; halt constructed only when terminal exists.) | 12/12 falsifier checks; 6/6 outside, 8/8 vs 0/8, 1003=3 | `seatI_nonclosure_open_systems.py`, `I_measured.json`, `I_application_note.md` |
+
+## Contradictions / corrections / nuances to carry
+- **C: dense 4.88×/6.32× WITHDRAWN** (invalid harness — bumped leaves without recomputing); dense ~1.11× no advantage; sparse 19.85× reproduces. Do not report the old dense figures.
+- **D & H: stigma is NOT a wall-time win in these prototypes** (D ~3× slower/row in CPython; H ~4µs/cell, only amortizes under partial observation/reuse; at k=N eager wins 0.05×). The real differential is zero useful work / partial observation / auditability / memory (H 4.44×). Lead with capability, not speedup.
+- **B & F: value-only fingerprint = job-keyed cache in disguise**; must include kind+taint (B root-only passes-but-stale; F forced0==computed0 → 0/20 until fixed).
+- **E: modular wrap (0→255) is total-but-wrong-domain, not an open boundary**; exact-to-zero needs an explicit boundary test (blocker: shipped `dec_branch` modular).
+- **I: unconditional halt bug** (9 vs 8 pairs) fixed by constructing halt only when a terminal exists; terminal-anchored least fixpoint 0/8 vs greatest 8/8 = the closure assumption.
+- **A: `fully_closed` stamp on a boundary rejected** (can't block re-open).
+- **G: eager aborts, partial retains+re-resolves; ⊥ open; per-sub-scope.**
+
+## Cross-seat synthesis — what non-closure + the stigma actually buy
+1. **Partial-work avoidance:** resume still-valid scopes (C 45,377 resumes; H 5.0× re-observe; F 139 resumed; E 900 resumed; A rebuild-from-π).
+2. **Correct re-opening:** no stale reuse — boundaries/changed inputs/⊥ re-open (naive strawmen stale: E 900/900, I 3/4, F 14/20 value-only vs 20/20 stigma).
+3. **Auditable partial state:** receipts/epochs/input-fps; rebuild from π (A), per-record stigma (F), per-cell stigma (H).
+4. **Correct outside/undefined handling:** I 6/6 outside exact vs 2/6 closed-baseline + 3/6 naive raises; E modular-vs-exact; G boundary re-resolve.
+5. **Memory:** H 4.44× less retained structure.
+6. **Honest cost:** per-scope/cell fingerprinting is real work; amortizes under partial observation/reuse, NOT on a full re-walk (C dense 1.11×, D ~3× slower/row, H 0.05× at k=N). Only fully closed blocks by default.
+
+## Ranked "what we can build" (concrete, measured)
+1. **Sparse incremental recompute with per-scope kind+taint stigma** (C/F/G mechanics): 19.85× sparse, 0 mismatches/300 updates; dense no advantage (avoid full re-walk).
+2. **Partial/lazy observation with stigma** (H): 70.3×/12.2× at k≪N, 4.44× less memory, 5.0× re-observe (root stamp); stalls at k=N.
+3. **Open/non-closed systems observation** (I): exact outside 6/6, bisimulation 8/8 vs 0/8, 1003=3 without terminal.
+4. **Fault/taint tracking with kind+taint stigma** (F): 20/20 vs 14/20 value-only; closure not required (17/40 + 23/40).
+5. **Deferred register with stigma** (E): 900 resumed/900 reopened, boundary kappa 600/600, mask clean 300/300; modular-vs-exact distinction.
+6. **Partial deferred numerics** (D): bit-identical loss/grad with boundaries open; offset-separate exact at 1e30; report useful work (not wall-time).
+7. **π-replay stigma** (A): rebuild from π+state, 0 mismatches/1994 steps; `fully_closed` stamp on boundary rejected.
+8. **Partiality/domain semantics + eager-vs-partial** (G): eager aborts vs partial retains+re-resolves; ⊥ open; per-sub-scope.
+
+## Recommended first experiment
+Build a small incremental evaluator with a per-scope stigma (kind+taint input fingerprint) on a sparse DAG, and measure resumed/reopened/0 mismatches vs full recompute and vs a value-only key (to demonstrate the cache-in-disguise failure), including one boundary (1/0) and one ⊥ case. This combines the C/F/G mechanics cheaply (stdlib) and directly tests the load-bearing claims (per-sub-scope validation, no stale reuse, boundary re-resolve, ⊥ open).
+
+## Open questions / next instruments
+- Stigma lives in `e`, in `π`, or a separate field? (Prototype keeps it a sidecar; the calculus question is open.)
+- Durable stigma across restart (C/E named); receipt-as-capability (A/C speculative).
+- Exact-to-zero decrement in the real qminsky crate + a real processor with large registers and op-count/clock vs exact eager (E).
+- Stigma propagation through dependent DAG aggregates (E limitation: scopes are leaf register branches).
+- Version-based invalidation to cut check cost (H caveat); cheaper fingerprint for wall-time (D caveat).
+
+## Parent summary
+Nine seats agree on the model and on the honest limit: under non-closure a result is **partially closed**, and a **stigma** (per-scope value/receipt/epoch/input-fingerprint, validated per sub-scope with kind+taint, not root-only and not value-alone) makes it **recomputable** — resume still-valid scopes, re-open boundaries/changed inputs/⊥, and let only a fully-closed result block re-opening by default. What it buys is **partial-work avoidance, correct re-opening (no stale reuse), auditable partial state, correct outside handling, and memory** (H 4.44×) — **not** wall-time on a full re-walk (C dense ~1.11×, D ~3× slower/row, H 0.05× at k=N); fingerprinting is real cost that amortizes only under partial observation/reuse. Best first builds: sparse incremental recompute with stigma (C/F, 19.85× sparse, 0 mismatches) and partial/lazy observation (H, 70.3×/12.2×, 4.44× less memory); open-systems observation (I) and fault/taint tracking (F) are the strongest non-speed capabilities. Recommended first experiment: a small incremental evaluator with per-scope kind+taint stigma on a sparse DAG, including one boundary and one ⊥, vs full recompute and vs a value-only key.
