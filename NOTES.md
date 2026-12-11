@@ -38,6 +38,17 @@ formalization. Best-supported reading for now (a blend, leaning on the 1/0 case)
 Confirm which sense is primary before formalizing; this is a reading, not a
 definition.
 
+### Partially-closed results and the stigma (marker) for recomputation
+Under non-closure a result is not simply open or closed — it can be PARTIALLY
+CLOSED: resolved/closed at some sub-scope or boundary, but open elsewhere. A
+"stigma" (a marker/tag) captures that partial closure — which scope/sub-result is
+closed, to what value/receipt, at what time/epoch — so recomputation can resume,
+re-open, or recompute from the partial state correctly: keep the partial progress,
+don't mistake it for fully closed (which would wrongly block re-opening), and
+don't lose it as fully open. The stigma is what makes a partially-closed result
+recomputable. (Working seed: how is the stigma represented — in `e`, in `π`, or a
+separate field? what scope does it cover? how does recomputation use it?)
+
 ## The actual math already in koppa-0.1.1 (anchors — NOT the hashing)
 Source: `/mnt/c/Users/ccoulter/Koppa_Libraries/koppa-0.1.1/koppa/`
 
