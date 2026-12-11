@@ -1,0 +1,572 @@
+{
+  "application": "ML numerical stability for deferred ratios and zero-bearing probabilities: normalization and softmax kept as deferred (a,b)=b/a pairs with a kappa boundary, so a zero denominator becomes the anchored 0dx state (quotient 0, remainder n retained, kappa recorded) instead of nan/inf, a time shift is O(1) on the anchor, and every zero carries provenance (impossible / underflow / 0dx) so cross-entropy stays finite or is explicitly skipped rather than silently wrong.",
+  "end_user": "ML engineer training or serving a classifier whose logits/weights can be unnormalized, shifted by a bias or calibration constant, or contain masked/impossible classes; owns the loss and normalization code and needs finite, auditable numbers instead of nan.",
+  "use_cases": [
+    "Softmax/CE on unnormalized or rescaled logits where a naive float32 softmax overflows to inf/nan",
+    "Logit/bias time shift (checkpoint offset, temperature or calibration constant) that must not change probabilities",
+    "Fully masked rows/padding where the normalization total is zero (0dx) and the sample must be skipped, not averaged in as nan",
+    "Underflowed true-class probabilities where the float32 tensor has 0.0 but the log-score is recoverable",
+    "Masked impossible classes where a dropped mask would add a spurious log(K) term",
+    "Exact rational normalization of weights/scores that float64 would round"
+  ],
+  "baseline": "Correct baselines, not strawmen: (1) exact Fraction arithmetic for rational scores; (2) logsumexp in float64 for softmax/CE, the standard stable baseline; (3) 60-digit Decimal softmax as an independent high-precision reference for error numbers; (4) naive recompute-from-scratch for the shift case (recompute logsumexp from the shifted logits) and a float32 naive softmax with no max subtraction as the fast-but-wrong path. The deferred arm is also checked against exact equality on 2000 random rational cases.",
+  "measured": {
+    "d1_deferred_exact_normalization": {
+      "what": "Normalize exact rational scores through deferred pairs (a,b)=b/a; resolve once. Compared with exact Fraction (correct baseline) and a float32 naive sum+divide.",
+      "cases": {
+        "rational_scores": {
+          "deferred_state": "exact",
+          "deferred_max_abs_err_vs_exact": 0.0,
+          "f32_max_abs_err_vs_exact": 1.1920928966180355e-08,
+          "f32_nonfinite_count": 0
+        },
+        "mixed_denominators": {
+          "deferred_state": "exact",
+          "deferred_max_abs_err_vs_exact": 0.0,
+          "f32_max_abs_err_vs_exact": 9.934107481068821e-09,
+          "f32_nonfinite_count": 0
+        },
+        "large_scale": {
+          "deferred_state": "exact",
+          "deferred_max_abs_err_vs_exact": 0.0,
+          "f32_max_abs_err_vs_exact": 2.2906852447100355e-26,
+          "f32_nonfinite_count": 0
+        },
+        "zero_total_masked": {
+          "deferred_state": "0dx",
+          "deferred_max_abs_err_vs_exact": null,
+          "f32_max_abs_err_vs_exact": null,
+          "f32_nonfinite_count": 3,
+          "boundary": {
+            "quotient": 0,
+            "remainder_kept": [
+              "0",
+              "0",
+              "0"
+            ],
+            "kappa_retained": [
+              "zero_denominator",
+              "zero_denominator",
+              "zero_denominator"
+            ],
+            "value_at_boundary": [
+              null,
+              null,
+              null
+            ]
+          }
+        },
+        "zero_total_cancellation": {
+          "deferred_state": "0dx",
+          "deferred_max_abs_err_vs_exact": null,
+          "f32_max_abs_err_vs_exact": null,
+          "f32_nonfinite_count": 2,
+          "boundary": {
+            "quotient": 0,
+            "remainder_kept": [
+              "1",
+              "-1"
+            ],
+            "kappa_retained": [
+              "zero_denominator",
+              "zero_denominator"
+            ],
+            "value_at_boundary": [
+              null,
+              null
+            ]
+          }
+        },
+        "negative_scores_nonzero_total": {
+          "deferred_state": "exact",
+          "deferred_max_abs_err_vs_exact": 0.0,
+          "f32_max_abs_err_vs_exact": 0.0,
+          "f32_nonfinite_count": 0
+        }
+      },
+      "summary": {
+        "resolvable_cases": 4,
+        "deferred_max_abs_err_vs_exact": 0.0,
+        "f32_max_abs_err_vs_exact_max": 1.1920928966180355e-08,
+        "zero_total_cases": 2,
+        "zero_total_deferred_state": "0dx with quotient 0 and retained remainder",
+        "zero_total_f32_nonfinite": 5
+      }
+    },
+    "d2_softmax_shift_stability": {
+      "what": "Deferred softmax anchor (m, w) with O(1) shift m+=c vs float32 naive softmax (no max subtraction) vs logsumexp recomputed from the shifted logits. Reference: 60-digit Decimal softmax.",
+      "cases": {
+        "normal": {
+          "reference": "60-digit Decimal softmax",
+          "shifts": {
+            "0": {
+              "deferred_max_abs_err": 0.0,
+              "deferred_shift_invariance_err": 0.0,
+              "f32_naive_max_abs_err": 1.2645442026837372e-08,
+              "f32_naive_nonfinite": 0,
+              "logsumexp_recompute_max_abs_err": 0.0,
+              "logsumexp_nonfinite": 0,
+              "logsumexp_shift_invariance_err": 0.0,
+              "uniform_drift": 0.6747461294774253
+            },
+            "500": {
+              "deferred_max_abs_err": 0.0,
+              "deferred_shift_invariance_err": 0.0,
+              "f32_naive_max_abs_err": null,
+              "f32_naive_nonfinite": 4,
+              "logsumexp_recompute_max_abs_err": 0.0,
+              "logsumexp_nonfinite": 0,
+              "logsumexp_shift_invariance_err": 0.0,
+              "uniform_drift": 0.6747461294774253
+            },
+            "1e+06": {
+              "deferred_max_abs_err": 0.0,
+              "deferred_shift_invariance_err": 0.0,
+              "f32_naive_max_abs_err": null,
+              "f32_naive_nonfinite": 4,
+              "logsumexp_recompute_max_abs_err": 0.0,
+              "logsumexp_nonfinite": 0,
+              "logsumexp_shift_invariance_err": 0.0,
+              "uniform_drift": 0.6747461294774253
+            },
+            "1e+30": {
+              "deferred_max_abs_err": 0.0,
+              "deferred_shift_invariance_err": 0.0,
+              "f32_naive_max_abs_err": null,
+              "f32_naive_nonfinite": 4,
+              "logsumexp_recompute_max_abs_err": 0.4600999228861742,
+              "logsumexp_nonfinite": 0,
+              "logsumexp_shift_invariance_err": 0.4600999228861742,
+              "uniform_drift": 0.0
+            }
+          },
+          "cost_K64": {
+            "K": 64,
+            "anchor_shift_ns": 66.9485,
+            "full_recompute_ns": 45271.22,
+            "speedup": 676.2096238153208
+          }
+        },
+        "large_logits": {
+          "reference": "60-digit Decimal softmax",
+          "shifts": {
+            "0": {
+              "deferred_max_abs_err": 0.0,
+              "deferred_shift_invariance_err": 0.0,
+              "f32_naive_max_abs_err": null,
+              "f32_naive_nonfinite": 2,
+              "logsumexp_recompute_max_abs_err": 0.0,
+              "logsumexp_nonfinite": 0,
+              "logsumexp_shift_invariance_err": 0.0,
+              "uniform_drift": 1.0
+            },
+            "500": {
+              "deferred_max_abs_err": 0.0,
+              "deferred_shift_invariance_err": 0.0,
+              "f32_naive_max_abs_err": null,
+              "f32_naive_nonfinite": 3,
+              "logsumexp_recompute_max_abs_err": 0.0,
+              "logsumexp_nonfinite": 0,
+              "logsumexp_shift_invariance_err": 0.0,
+              "uniform_drift": 1.0
+            },
+            "1e+06": {
+              "deferred_max_abs_err": 0.0,
+              "deferred_shift_invariance_err": 0.0,
+              "f32_naive_max_abs_err": null,
+              "f32_naive_nonfinite": 4,
+              "logsumexp_recompute_max_abs_err": 0.0,
+              "logsumexp_nonfinite": 0,
+              "logsumexp_shift_invariance_err": 0.0,
+              "uniform_drift": 1.0
+            },
+            "1e+30": {
+              "deferred_max_abs_err": 0.0,
+              "deferred_shift_invariance_err": 0.0,
+              "f32_naive_max_abs_err": null,
+              "f32_naive_nonfinite": 4,
+              "logsumexp_recompute_max_abs_err": 0.75,
+              "logsumexp_nonfinite": 0,
+              "logsumexp_shift_invariance_err": 0.75,
+              "uniform_drift": 0.0
+            }
+          },
+          "cost_K64": {
+            "K": 64,
+            "anchor_shift_ns": 88.547,
+            "full_recompute_ns": 62856.58,
+            "speedup": 709.8668503732481
+          }
+        },
+        "huge_shift_target": {
+          "reference": "60-digit Decimal softmax",
+          "shifts": {
+            "0": {
+              "deferred_max_abs_err": 0.0,
+              "deferred_shift_invariance_err": 0.0,
+              "f32_naive_max_abs_err": null,
+              "f32_naive_nonfinite": 1,
+              "logsumexp_recompute_max_abs_err": 0.0,
+              "logsumexp_nonfinite": 0,
+              "logsumexp_shift_invariance_err": 0.0,
+              "uniform_drift": 1.0
+            },
+            "500": {
+              "deferred_max_abs_err": 0.0,
+              "deferred_shift_invariance_err": 0.0,
+              "f32_naive_max_abs_err": null,
+              "f32_naive_nonfinite": 3,
+              "logsumexp_recompute_max_abs_err": 0.0,
+              "logsumexp_nonfinite": 0,
+              "logsumexp_shift_invariance_err": 0.0,
+              "uniform_drift": 1.0
+            },
+            "1e+06": {
+              "deferred_max_abs_err": 0.0,
+              "deferred_shift_invariance_err": 0.0,
+              "f32_naive_max_abs_err": null,
+              "f32_naive_nonfinite": 4,
+              "logsumexp_recompute_max_abs_err": 0.0,
+              "logsumexp_nonfinite": 0,
+              "logsumexp_shift_invariance_err": 0.0,
+              "uniform_drift": 1.0
+            },
+            "1e+30": {
+              "deferred_max_abs_err": 0.0,
+              "deferred_shift_invariance_err": 0.0,
+              "f32_naive_max_abs_err": null,
+              "f32_naive_nonfinite": 4,
+              "logsumexp_recompute_max_abs_err": 0.75,
+              "logsumexp_nonfinite": 0,
+              "logsumexp_shift_invariance_err": 0.75,
+              "uniform_drift": 0.0
+            }
+          },
+          "cost_K64": {
+            "K": 64,
+            "anchor_shift_ns": 197.0008,
+            "full_recompute_ns": 42618.025,
+            "speedup": 216.33427376944664
+          }
+        }
+      },
+      "summary": {
+        "deferred_max_abs_err_all_shifts": 0.0,
+        "deferred_shift_invariance_err_all_shifts": 0.0,
+        "f32_naive_nonfinite_at_shift_500": 4,
+        "logsumexp_recompute_err_at_1e30": 0.4600999228861742,
+        "logsumexp_recompute_uniform_at_1e30": true,
+        "anchor_shift_ns_K64": 65.6065,
+        "full_recompute_ns_K64": 29084.39,
+        "speedup": 443.31567756243663
+      }
+    },
+    "d3_cross_entropy_zero_provenance": {
+      "what": "Softmax CE with a true class that underflows, masked impossible classes, and a fully-masked row (T=0). Deferred arm records kappa per class and retains the log-score for underflow; float32 keeps only 0.0.",
+      "cases": {
+        "normal": {
+          "logits": [
+            0.5,
+            -1.0,
+            2.0
+          ],
+          "true_class": 2,
+          "mask": null,
+          "f32_naive_masked_loss": 0.241311307147474,
+          "f32_naive_unmasked_loss": 0.241311307147474,
+          "f32_nonfinite_grad": 0,
+          "logsumexp_loss": 0.24131129665715711,
+          "logsumexp_state": "ok",
+          "deferred_loss": 0.24131129665715711,
+          "deferred_state": "ok",
+          "deferred_kappa": [
+            "ok",
+            "ok",
+            "ok"
+          ],
+          "deferred_per_class": [
+            {
+              "kappa": "ok",
+              "log_score": -1.7413112966571571,
+              "deferred_pair": "Deferred(a=0.9999999999999999, b=0.1752903921400367, kappa=None)"
+            },
+            {
+              "kappa": "ok",
+              "log_score": -3.241311296657157,
+              "deferred_pair": "Deferred(a=0.9999999999999999, b=0.03911257327068745, kappa=None)"
+            },
+            {
+              "kappa": "ok",
+              "log_score": -0.24131129665715711,
+              "deferred_pair": "Deferred(a=0.9999999999999999, b=0.7855970345892758, kappa=None)"
+            }
+          ],
+          "deferred_grad_finite": true
+        },
+        "true_class_underflows": {
+          "logits": [
+            -10000.0,
+            0.0,
+            0.0
+          ],
+          "true_class": 0,
+          "mask": null,
+          "f32_naive_masked_loss": "inf",
+          "f32_naive_unmasked_loss": "inf",
+          "f32_nonfinite_grad": 0,
+          "logsumexp_loss": 10000.69314718056,
+          "logsumexp_state": "ok",
+          "deferred_loss": 10000.69314718056,
+          "deferred_state": "ok",
+          "deferred_kappa": [
+            "underflow",
+            "ok",
+            "ok"
+          ],
+          "deferred_per_class": [
+            {
+              "kappa": "underflow",
+              "log_score": -10000.69314718056,
+              "deferred_pair": "Deferred(a=1.0, b=0.0, kappa=underflow)"
+            },
+            {
+              "kappa": "ok",
+              "log_score": -0.6931471805599453,
+              "deferred_pair": "Deferred(a=1.0, b=0.5, kappa=None)"
+            },
+            {
+              "kappa": "ok",
+              "log_score": -0.6931471805599453,
+              "deferred_pair": "Deferred(a=1.0, b=0.5, kappa=None)"
+            }
+          ],
+          "deferred_grad_finite": true
+        },
+        "impossible_masked": {
+          "logits": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "true_class": 0,
+          "mask": [
+            true,
+            false,
+            false
+          ],
+          "f32_naive_masked_loss": -0.0,
+          "f32_naive_unmasked_loss": 1.0986122588657878,
+          "f32_nonfinite_grad": 0,
+          "logsumexp_loss": 0.0,
+          "logsumexp_state": "ok",
+          "deferred_loss": 0.0,
+          "deferred_state": "ok",
+          "deferred_kappa": [
+            "ok",
+            "impossible",
+            "impossible"
+          ],
+          "deferred_per_class": [
+            {
+              "kappa": "ok",
+              "log_score": 0.0,
+              "deferred_pair": "Deferred(a=1.0, b=1.0, kappa=None)"
+            },
+            {
+              "kappa": "impossible",
+              "log_score": null,
+              "deferred_pair": "Deferred(a=1, b=0, kappa=impossible)"
+            },
+            {
+              "kappa": "impossible",
+              "log_score": null,
+              "deferred_pair": "Deferred(a=1, b=0, kappa=impossible)"
+            }
+          ],
+          "deferred_grad_finite": true
+        },
+        "fully_masked_row": {
+          "logits": [
+            null,
+            null,
+            null
+          ],
+          "true_class": 0,
+          "mask": [
+            false,
+            false,
+            false
+          ],
+          "f32_naive_masked_loss": "nan",
+          "f32_naive_unmasked_loss": "nan",
+          "f32_nonfinite_grad": 3,
+          "logsumexp_loss": null,
+          "logsumexp_state": "0dx",
+          "deferred_loss": null,
+          "deferred_state": "0dx",
+          "deferred_kappa": [
+            "zero_denominator",
+            "zero_denominator",
+            "zero_denominator"
+          ],
+          "deferred_per_class": [],
+          "deferred_grad_finite": null
+        },
+        "huge_true_logit": {
+          "logits": [
+            1000.0,
+            0.0,
+            0.0
+          ],
+          "true_class": 0,
+          "mask": null,
+          "f32_naive_masked_loss": "nan",
+          "f32_naive_unmasked_loss": "nan",
+          "f32_nonfinite_grad": 1,
+          "logsumexp_loss": 0.0,
+          "logsumexp_state": "ok",
+          "deferred_loss": 0.0,
+          "deferred_state": "ok",
+          "deferred_kappa": [
+            "ok",
+            "underflow",
+            "underflow"
+          ],
+          "deferred_per_class": [
+            {
+              "kappa": "ok",
+              "log_score": 0.0,
+              "deferred_pair": "Deferred(a=1.0, b=1.0, kappa=None)"
+            },
+            {
+              "kappa": "underflow",
+              "log_score": -1000.0,
+              "deferred_pair": "Deferred(a=1.0, b=0.0, kappa=underflow)"
+            },
+            {
+              "kappa": "underflow",
+              "log_score": -1000.0,
+              "deferred_pair": "Deferred(a=1.0, b=0.0, kappa=underflow)"
+            }
+          ],
+          "deferred_grad_finite": true
+        }
+      },
+      "summary": {
+        "true_class_underflows": {
+          "f32_loss": "inf",
+          "logsumexp_loss": 10000.69314718056,
+          "deferred_loss": 10000.69314718056,
+          "deferred_kappa_true_class": "underflow",
+          "deferred_retained_log_score": -10000.69314718056
+        },
+        "fully_masked_row": {
+          "f32_loss": "nan",
+          "logsumexp_state": "0dx",
+          "deferred_state": "0dx",
+          "deferred_kappa": "zero_denominator"
+        },
+        "impossible_masked": {
+          "f32_unmasked_loss": 1.0986122588657878,
+          "logsumexp_loss": 0.0,
+          "deferred_loss": 0.0,
+          "deferred_kappa_masked": [
+            "impossible",
+            "impossible"
+          ]
+        }
+      }
+    },
+    "d4_tiny_training_loop": {
+      "what": "180 standardized samples, 4 classes, 120 epochs, full-batch GD. Arms: float32 naive CE (every op rounded to float32, naive softmax), float64 logsumexp CE (correct baseline), deferred log-domain loss with deferred (total, w) pairs. Then a 14-sample unnormalized inference stress batch.",
+      "arms": {
+        "f32_naive": {
+          "final_loss": 0.7031091327260247,
+          "last_10_mean": 0.7031091282885585,
+          "nan_batches": 0,
+          "epochs_run": 120,
+          "stopped_early": false,
+          "weights_finite": true,
+          "train_accuracy": 0.8,
+          "train_s": 0.7042599329724908
+        },
+        "logsumexp": {
+          "final_loss": 0.7031091212655225,
+          "last_10_mean": 0.7031091212655226,
+          "nan_batches": 0,
+          "epochs_run": 120,
+          "stopped_early": false,
+          "weights_finite": true,
+          "train_accuracy": 0.8,
+          "train_s": 0.2133190950844437
+        },
+        "deferred": {
+          "final_loss": 0.7031091212655227,
+          "last_10_mean": 0.7031091212655226,
+          "nan_batches": 0,
+          "epochs_run": 120,
+          "stopped_early": false,
+          "weights_finite": true,
+          "train_accuracy": 0.8,
+          "train_s": 0.2716376301832497
+        },
+        "_stress_unnormalized_batch": {
+          "f32_naive": {
+            "mean_loss": "inf",
+            "nonfinite": 14
+          },
+          "logsumexp": {
+            "mean_loss": 1061.9849487180406,
+            "nonfinite": 0
+          },
+          "deferred": {
+            "mean_loss": 1061.9849487180409,
+            "nonfinite": 0
+          }
+        }
+      },
+      "summary": {
+        "train_loss_spread_max_minus_min": 1.146050221390027e-08,
+        "train_accuracy_all_arms": 0.8,
+        "stress_unnormalized_f32_mean_loss": "inf",
+        "stress_unnormalized_f32_nonfinite": 14,
+        "stress_unnormalized_logsumexp_mean_loss": 1061.9849487180406,
+        "stress_unnormalized_deferred_mean_loss": 1061.9849487180409
+      }
+    },
+    "controls": {
+      "F1_no_value_at_zero_denominator": true,
+      "F2_deferred_matches_exact_2000": true,
+      "F3_control_injected_float32_path_is_flagged": true,
+      "F4_anchor_shift_bit_exact": true,
+      "F5_zero_total_is_0dx_with_kappa": true,
+      "F6_control_logsumexp_breaks_under_1e30_shift": true
+    },
+    "controls_all_pass": true,
+    "how_measured": "Single run of python3 ml_deferred_ml.py; all numbers printed by that run. float32 simulated with ctypes.c_float rounding (binary32), IEEE division semantics for 0/0 and x/0. Decimal reference uses 60-digit precision."
+  },
+  "demo_path": "/home/ccoulter/.hermes/cache/scratch/koppa-panel/seats/D/ml_deferred_ml.py (run: python3 ml_deferred_ml.py; exits 0)",
+  "bottom_line": "Deferred/anchor arithmetic matches the exact baseline to 0.0 error on all resolvable normalization cases and on all softmax shifts (max abs err 0.0 vs a 60-digit Decimal reference, including a 1e30 logit shift), stays bit-exact under that shift where logsumexp recomputed from the shifted logits drifts 0.460 and goes uniform, and turns a zero total into an explicit 0dx (quotient 0, remainder retained, kappa set) where float32 gives nan. In CE, a true class that underflows gives float32 inf vs a finite 10000.69314718056 with kappa='underflow' and the log-score -10000.69314718056 retained; a fully masked row gives nan vs an explicit 0dx with a skip policy. On a tiny 180-sample training run all three arms converge to the same loss (spread 1.1e-8) and 0.8 accuracy, but on a 14-sample unnormalized inference batch the float32 naive arm is inf on all 14 while logsumexp and deferred stay finite at ~1061.98. Controls: 6/6 pass, including a bug-injection control where substituting the float32 path into the deferred pipeline is flagged.",
+  "falsifier": {
+    "what_could_fail": "If deferred normalization ever returned a number at a zero denominator, if it disagreed with exact Fraction on any of 2000 random rational cases, if an anchor shift changed a single probability bit, if a zero total lost its kappa/remainder, or if the logsumexp recompute control did NOT break under a 1e30 shift (in which case the claimed differential would be vacuous).",
+    "control_that_must_fire": "F3 injects the float32 naive resolver into the deferred pipeline and requires the differential checker to flag it; F6 requires logsumexp recomputed from 1e30-shifted logits to be non-invariant; F5 requires a zero total to be 0dx with kappa and quotient 0. All three must fire/pass as stated; if F3 does not flag the poisoned path, or F6 shows invariance, the measured differential is void.",
+    "result": {
+      "checks": {
+        "F1_no_value_at_zero_denominator": true,
+        "F2_deferred_matches_exact_2000": true,
+        "F3_control_injected_float32_path_is_flagged": true,
+        "F4_anchor_shift_bit_exact": true,
+        "F5_zero_total_is_0dx_with_kappa": true,
+        "F6_control_logsumexp_breaks_under_1e30_shift": true
+      },
+      "all_pass": true,
+      "note": "Lightweight validation, not a gate; a failure means the demo semantics are wrong, not that the idea is dead."
+    }
+  },
+  "artifacts": [
+    "ml_deferred_ml.py (runnable, exit 0, prints the report and --json dump)",
+    "APPLICATION_NOTE.md (application note)",
+    "measured.json (this file)"
+  ],
+  "speculative": "None required for this seat; the deferred anchor is demonstrated, not hypothesized. A larger claim (deferred normalization inside a distributed/grad-accumulation kernel with exact rational accumulators) would need a future instrument: a float64/f32 reference implementation and a shift/underflow regression suite at production scale."
+}

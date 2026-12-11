@@ -1,0 +1,115 @@
+{
+  "application": "Map the koppa anchoring state A=(R,\u03ba,\u03c4,\u03c0,e) to runtime primitives: deferred pair recompute under time shifts, and an A10 closure/reopen engine with immutable receipts, epochs, and append-only provenance. Simulation in Python; no hardware claim.",
+  "end_user": "Data-pipeline / reactive-systems engineer maintaining cached derived results that must stay correct when inputs, evidence, or rule profiles change, and must be able to prove what was closed, when, and on what basis.",
+  "use_cases": [
+    "Incremental recompute of cached rational/derived results when a time shift or context change arrives as a pair-level delta",
+    "Closure receipts for cached results that must be auditable: which epoch, which first-terminal horizon, which rule profile, which provenance snapshot",
+    "Reopen/reclose on material evidence correction with epoch+1 and retention of superseded receipts",
+    "Stale-reject and illegal-transition rejection in a reactive pipeline (no silent bypass of an active closure)",
+    "Monotone provenance for replay/audit after a reclosed result differs only by epoch, not by value"
+  ],
+  "baseline": {
+    "naive": "Naive recompute-from-scratch: re-run the full derivation DAG (all nodes) after every change, then resolve.",
+    "memo": "Simple memo: global cache keyed by the full leaf fingerprint; any leaf change invalidates the whole entry and forces a full rebuild.",
+    "ledger_note": "Neither baseline maintains A10 receipts/epochs/provenance; they only produce values."
+  },
+  "measured": {
+    "time_shift": {
+      "cases": 2000,
+      "boundary_cases": 50,
+      "finite_change_mismatches": 0,
+      "common_scale_mismatches": 0,
+      "zero_anchors_distinct_and_retained": true,
+      "ok": true
+    },
+    "dag_verification": {
+      "updates": 300,
+      "mismatches": 0,
+      "nodes": 364,
+      "leaves": 200,
+      "engine_state_matches_full_rebuild": true,
+      "memo_matches_full_rebuild": true
+    },
+    "benchmarks": {
+      "nodes": 364,
+      "leaves": 200,
+      "sparse_updates": 150,
+      "dense_updates": 80,
+      "sparse": {
+        "incremental_engine_ns_per_update": 7608,
+        "naive_rebuild_ns_per_update": 140794,
+        "simple_memo_ns_per_update": 243419,
+        "engine_vs_naive": 18.5,
+        "engine_vs_memo": 31.99,
+        "avg_nodes_recomputed_per_update": 6.0,
+        "dirty_fraction_of_nodes": 0.0165
+      },
+      "dense": {
+        "incremental_engine_ns_per_update": 40760,
+        "naive_rebuild_ns_per_update": 198960,
+        "simple_memo_ns_per_update": 257718,
+        "engine_vs_naive": 4.88,
+        "engine_vs_memo": 6.32,
+        "avg_nodes_recomputed_per_update": 364.0,
+        "dirty_fraction_of_nodes": 1.0
+      },
+      "engine_state_matches_full_rebuild": true,
+      "memo_matches_full_rebuild": true
+    },
+    "closure_demo": {
+      "ok": true,
+      "n_checks": 49,
+      "n_pass": 49,
+      "final_state": {
+        "epoch": 1,
+        "phase": "CLOSED",
+        "active": "C1@7",
+        "receipts": [
+          "C0@3",
+          "C1@7"
+        ],
+        "superseded": [
+          "C0@3"
+        ]
+      },
+      "pathA_final": {
+        "rid": "C0@3",
+        "epoch": 0,
+        "horizon": 3,
+        "value": "3",
+        "pair": [
+          2,
+          6
+        ]
+      },
+      "pathB_final": {
+        "rid": "C1@7",
+        "epoch": 1,
+        "horizon": 7,
+        "value": "3",
+        "pair": [
+          4,
+          12
+        ]
+      }
+    },
+    "rejection_count": 9,
+    "sparse_speedup_vs_naive": 18.5,
+    "sparse_speedup_vs_memo": 31.99,
+    "dense_speedup_vs_naive": 4.88,
+    "dense_speedup_vs_memo": 6.32,
+    "sparse_avg_nodes_recomputed": 6.0,
+    "sparse_dirty_fraction": 0.0165
+  },
+  "demo_path": "seats/C/koppa_runtime_engine.py (run: python3 koppa_runtime_engine.py --json measured.json)",
+  "bottom_line": "The anchor is usable as a runtime representation: a deferred pair (R) plus a time-shift delta (\u03c4) re-resolves in O(1) integer ops, and a dependency-tracked incremental engine recomputes only the dirty ancestors. On a sparse single-leaf shift it recomputed 6.0 of 364 nodes per update at 7608 ns, vs 140794 ns naive and 243419 ns simple memo (18.5x / 32.0x). The A10 layer ran 49/49 checks: EXTEND kept the receipt, duplicate CLOSE emitted none, REOPEN went to epoch+1 with C0 superseded but retained, RECLOSE emitted a fresh C1 with the same extensional value but a different receipt/epoch/horizon, stale and illegal transitions were rejected without state change, and provenance was append-only throughout. On dense all-leaf shifts the engine is 4.88x vs naive \u2014 the win is sparsity/dependency tracking, not a universal free lunch.",
+  "falsifier": "Falsifier: if any of the 300 DAG updates produced engine pairs != full-rebuild pairs, or the memo != full rebuild, or any A10 check failed, or a stale/illegal transition succeeded and mutated state, the incremental rule or the ledger legality is wrong. Control that must fire: the same 300-update cross-check and the A10 suite must show 0 mismatches and all checks passing; if the control fails (mismatch or a check that should pass fails), the measured differential is void. This is a lightweight self-check, not a release gate.",
+  "artifacts": {
+    "script": "seats/C/koppa_runtime_engine.py",
+    "note": "seats/C/APP_NOTE.md",
+    "json": "seats/C/measured.json"
+  },
+  "speculative": [
+    "SPECULATIVE: a runtime that treats a closure receipt as a durable capability (only holders of C_k can recompile epoch k+1) \u2014 not exercised here; first instrument: a persistence/replay harness with crash injection between REOPEN and RECLOSE."
+  ]
+}

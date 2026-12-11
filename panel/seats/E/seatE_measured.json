@@ -1,0 +1,112 @@
+{
+  "application": "Zero-state resolution, coherence, and recompute-under-shift in Q-Minsky deferred-pair registers (simulation)",
+  "end_user": "Quantum/algorithm researcher working with deferred or undefined ratios in register-based state",
+  "use_cases": [
+    "Deferred ratio r=b/a where a can hit 0: keep the boundary as kappa instead of collapsing to 0/inf",
+    "Recompute a stored ratio after a time shift (da, db) exactly, including when the shift lands on a == 0",
+    "Superpose candidate shifts and mask the zero-denominator branch in one pass (tag or mask+renormalize)",
+    "Coherence/error checks: norm preservation and single-branch phase error via interferometer P(0)"
+  ],
+  "baseline": "Naive recompute-from-scratch: serial Fraction division per branch with try/except ZeroDivisionError (correct), plus float division as the lossy path",
+  "measured": {
+    "zero_state": {
+      "trials": 3000,
+      "anchor_kappa_retained": 3000,
+      "anchor_kappa_retention_pct": 100.0,
+      "float_numerator_lost": 3000,
+      "float_lost_pct": 100.0,
+      "boundary_quotient_convention_zero": 3000
+    },
+    "recompute_under_shift": {
+      "off_boundary_cases": 8841,
+      "off_boundary_skipped_zero_target": 84,
+      "formula_exact_matches": 8841,
+      "formula_exact_pct": 100.0,
+      "boundary_a0_cases": 3000,
+      "boundary_a0_direct_exact": 3000,
+      "boundary_a0_formula_defined": 0,
+      "boundary_a0_formula_degenerate": 3000
+    },
+    "branch_masking": {
+      "branches": 13,
+      "boundary_branches": 1,
+      "valid_branches": 12,
+      "tag_boundary_prob": 0.076923076923,
+      "tag_norm": 1.0,
+      "mask_boundary_prob": 0.0,
+      "mask_valid_prob": 1.0,
+      "mask_norm": 1.0,
+      "mask_qft_iqft_residual": 0.0,
+      "mask_interferometer_p0": 0.923076923077,
+      "baseline_serial_attempts": 13,
+      "baseline_exceptions": 1,
+      "baseline_skipped_branches": 1,
+      "baseline_valid_values": 12,
+      "baseline_seconds": 6.127e-05,
+      "register_seconds": 0.00021882,
+      "seconds_ratio_register_vs_baseline": 3.572
+    },
+    "coherence_and_error": {
+      "n_levels": 13,
+      "interferometer_p0_clean": 1.0,
+      "interferometer_p0_single_branch_pi_error": 0.715976331361,
+      "interferometer_drop": 0.284023668639,
+      "masked_norm": 1.0,
+      "qft_iqft_residual": 0.0
+    },
+    "zero_boundary_decrement": {
+      "n_levels": 256,
+      "decrement_steps": 50,
+      "naive_modular_wraps_to_n_minus_1": 50,
+      "exact_to_zero_stops": 50,
+      "note": "crate qminsky_dec_branch wraps 0->N-1; corrected path stops and flags kappa"
+    },
+    "rust_crosscheck": {
+      "dec_branch_from_zero": "after dec_branch from zero: level=255 (N-1=255 == wrap: true)",
+      "dec_branch_wraps_to_n_minus_1": true,
+      "dec_branch_peak_level": 255,
+      "qft_zero_total_prob": 1.0,
+      "iqft_after_qft_amp0_sq": 1.0,
+      "qft_one_iqft_amp1_sq": 1.0,
+      "cinc_nonzero_levels": 64,
+      "cinc_total_prob": 1.0,
+      "raw_tail": [
+        "after dec_branch from zero: level=255 (N-1=255 == wrap: true)",
+        "inc->1 dec->0 roundtrip_ok=false",
+        "QFT|0>: total_prob=1.000000 max_prob=0.015625 expected_each=0.015625",
+        "IQFT after QFT: |amp0|^2=1.000000 expected 1.0",
+        "QFT|1>IQFT: |amp1|^2=1.000000 expected 1.0",
+        "cinc |+>|0>: total_prob=1.000000 nonzero_levels=64 (coherent would be 64, incoherent 1)"
+      ]
+    },
+    "controls": {
+      "zero_state_kappa_retained_100": true,
+      "float_baseline_loses_numerator": true,
+      "formula_exact_off_boundary": true,
+      "formula_degenerate_at_a0": true,
+      "boundary_direct_exact": true,
+      "tag_retains_boundary_prob_1_over_n": true,
+      "tag_norm_is_one": true,
+      "mask_zeroes_boundary": true,
+      "mask_renormalizes_valid_to_one": true,
+      "mask_norm_is_one": true,
+      "qft_iqft_residual_zero": true,
+      "baseline_raises_one_exception": true,
+      "baseline_skips_one_branch": true,
+      "coherence_norm_one": true,
+      "qft_iqft_residual_zero_coherence": true,
+      "error_visible_in_interferometer": true,
+      "crate_wraps_at_zero": true,
+      "corrected_never_wraps": true,
+      "crate_dec_branch_wraps_at_zero": true,
+      "crate_qft_preserves_norm": true
+    },
+    "all_controls_fire": true
+  },
+  "demo_path": "seatE_zero_state_demo.py",
+  "bottom_line": "The register keeps the zero-state as kappa (3000/3000) where float division loses the numerator (3000/3000); the anchor difference formula is exact on 8841/8841 off-boundary shifts but undefined on 3000/3000 boundary shifts where direct pair re-resolution is exact (3000/3000); one masked pass zeroes exactly the 1/13 zero-denominator branch (boundary prob 0.0, valid prob 1.0, norm 1.0) while the baseline raises 1 exception(s) and skips 1 branch(es); a single-branch pi phase shows as P(0) 1.0 -> 0.715976331361. No runtime advantage is claimed: the register path is 3.572x the serial baseline at N=13 in Python because QFT is O(N^2).",
+  "falsifier": "Fails if any control does not fire, e.g. if kappa retention drops below 100%, if the off-boundary formula match falls below 100%, if the mask leaves nonzero boundary probability or drops valid probability below 1.0, if the interferometer drop is 0, or if the corrected decrement still wraps. This is a lightweight validation check, not a gate.",
+  "speculative": "Using this branch-masking as a genuine algorithmic speedup (superposition over many shifts) is SPECULATIVE: this simulation has N=13 branches and no quantum-advantage claim. A future instrument to test it would be a real processor with N >> 13 shifts and a clock/operation-count comparison against an exact serial baseline.",
+  "simulation_only": true,
+  "hardware_claim": false
+}

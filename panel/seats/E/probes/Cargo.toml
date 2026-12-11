@@ -1,0 +1,8 @@
+[package]
+name = "qminsky-probe"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+photonic-qminsky = { path = "/mnt/c/Users/ccoulter/Photonic-research/photonic-core/crates/photonic-qminsky" }
+num-complex = "0.4"

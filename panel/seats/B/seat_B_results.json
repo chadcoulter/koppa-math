@@ -1,0 +1,209 @@
+{
+  "application": "Deferred exact rational arithmetic with remainder retention: ratios are held as integer pairs (a,b) standing for b/a, a zero denominator becomes the anchored 0dx state that retains its numerator instead of collapsing or raising, and a time/dynamics shift is O(1) because the new pair is the anchor plus deltas (r' - r = (a*db - da*b) / (a*(a+da))). Values are reduced (gcd) only on demand.",
+  "end_user": "Numerical/scientific computing engineer building streaming normalizers, gains and scale factors whose denominator can hit zero (sensor counts, calibration divisors, running averages).",
+  "use_cases": [
+    "Streaming normalization where a running denominator (counts, exposure time) can reach 0 and must not raise or produce NaN/Inf",
+    "Incremental recomputation of a ratio under a time shift or parameter change without re-resolving the whole chain",
+    "Exact ordering/comparison of deferred ratios in scientific selection or thresholding, where float64 ties or reverses near-equal values",
+    "Checkpoint/resume and replay after a reopen: resume from the last pair in O(1) or replay the change log from the anchor"
+  ],
+  "baseline": "Correct exact baselines, not strawmen: (1) recompute-from-scratch integer pairs with a single gcd per query (same reduction policy, isolates incremental accumulation); (2) Fraction recompute-from-scratch which reduces at every multiply; (3) float64 for the ordering comparison as an incorrect-but-fast contrast. The delta identity is checked against direct from-pair recomputation on 2000 exact random cases.",
+  "measured": {
+    "delta_identity": {
+      "cases": 2000,
+      "skipped_boundary": 34,
+      "mismatches": 0,
+      "division_bad": 0,
+      "retention_violations": 0
+    },
+    "accumulation_vs_scratch": [
+      {
+        "k": 20,
+        "queries": 200,
+        "operand_digits": 30,
+        "deferred_build_s": 3.8e-05,
+        "deferred_query_s": 0.012395,
+        "scratch_query_s": 0.011142,
+        "fraction_query_s": 0.025863,
+        "scratch_fold_only_s": 0.001761,
+        "fold_mults_per_query": {
+          "deferred": 1,
+          "scratch": 20,
+          "fraction": 20
+        },
+        "fold_speedup_vs_scratch": 46.9,
+        "total_speedup_vs_scratch": 0.9,
+        "total_speedup_vs_fraction": 2.08,
+        "answers_agree": true
+      },
+      {
+        "k": 50,
+        "queries": 200,
+        "operand_digits": 30,
+        "deferred_build_s": 7.9e-05,
+        "deferred_query_s": 0.04467,
+        "scratch_query_s": 0.068884,
+        "fraction_query_s": 0.14802,
+        "scratch_fold_only_s": 0.014851,
+        "fold_mults_per_query": {
+          "deferred": 1,
+          "scratch": 50,
+          "fraction": 50
+        },
+        "fold_speedup_vs_scratch": 187.6,
+        "total_speedup_vs_scratch": 1.54,
+        "total_speedup_vs_fraction": 3.31,
+        "answers_agree": true
+      },
+      {
+        "k": 100,
+        "queries": 200,
+        "operand_digits": 30,
+        "deferred_build_s": 0.00024,
+        "deferred_query_s": 0.139376,
+        "scratch_query_s": 0.170742,
+        "fraction_query_s": 0.420458,
+        "scratch_fold_only_s": 0.045796,
+        "fold_mults_per_query": {
+          "deferred": 1,
+          "scratch": 100,
+          "fraction": 100
+        },
+        "fold_speedup_vs_scratch": 190.7,
+        "total_speedup_vs_scratch": 1.22,
+        "total_speedup_vs_fraction": 3.01,
+        "answers_agree": true
+      },
+      {
+        "k": 200,
+        "queries": 200,
+        "operand_digits": 30,
+        "deferred_build_s": 0.001023,
+        "deferred_query_s": 0.486119,
+        "scratch_query_s": 0.651947,
+        "fraction_query_s": 1.600331,
+        "scratch_fold_only_s": 0.148246,
+        "fold_mults_per_query": {
+          "deferred": 1,
+          "scratch": 200,
+          "fraction": 200
+        },
+        "fold_speedup_vs_scratch": 144.9,
+        "total_speedup_vs_scratch": 1.34,
+        "total_speedup_vs_fraction": 3.29,
+        "answers_agree": true
+      }
+    ],
+    "ordering_vs_float64": {
+      "values": 60,
+      "float64_displaced_positions": 17,
+      "antisymmetry_violations": 0,
+      "transitivity_violations": 0,
+      "exact_compare_ns": 613.3,
+      "float_compare_ns": 286.8
+    },
+    "shift_vs_replay": [
+      {
+        "k": 50,
+        "step_s": 1e-05,
+        "replay_s": 0.00013,
+        "per_step_ns": {
+          "step": 203.9,
+          "replay": 2606.3
+        },
+        "total_ratio": 12.78
+      },
+      {
+        "k": 200,
+        "step_s": 4e-05,
+        "replay_s": 0.001595,
+        "per_step_ns": {
+          "step": 197.9,
+          "replay": 7976.5
+        },
+        "total_ratio": 40.3
+      },
+      {
+        "k": 800,
+        "step_s": 0.000158,
+        "replay_s": 0.030048,
+        "per_step_ns": {
+          "step": 197.5,
+          "replay": 37560.3
+        },
+        "total_ratio": 190.13
+      }
+    ],
+    "controls": [
+      {
+        "name": "C2_float64_order_differs_from_exact",
+        "fired": true,
+        "detail": "float64 sort displaces 17/60 positions vs exact order"
+      },
+      {
+        "name": "C1_wrong_delta_formula_is_live",
+        "fired": true,
+        "detail": "omitted-term formula differs on 492/500 cases"
+      },
+      {
+        "name": "C5_remainder_retention_is_live",
+        "fired": true,
+        "detail": "no-retention mul gives Deferred(0,0,DIV0), correct is Deferred(0,21,DIV0)"
+      },
+      {
+        "name": "C3_zero_division_totality_is_live",
+        "fired": true,
+        "detail": "Fraction(1,0) raises; deferred n/0 returns the anchor with remainder 1"
+      },
+      {
+        "name": "C4_shift_delta_matters_is_live",
+        "fired": true,
+        "detail": "ignoring db changes the value on 494/500 cases"
+      }
+    ]
+  },
+  "demo_path": "/home/ccoulter/.hermes/cache/scratch/koppa-panel/seats/B/deferred_exact.py",
+  "bottom_line": "Deferred exact ratios are total at division by zero (0 exceptions in 2000 cases, remainder always retained), recompute under a time shift in O(1) per step vs O(k) replay (190.13x at k=800), and beat recompute-from-scratch on the fold phase by 144.9x at k=200 (q*k vs 1 big-int multiplications per query; end-to-end 1.34x once the gcd both paths pay per query is included) with identical answers; exact cross-multiplied ordering displaces 17/60 positions that a float64 sort gets wrong. Cost is linear bit growth in the chain length (unreduced pair), which is the price of deferring reduction.",
+  "falsifier": {
+    "checks_that_can_fail": [
+      "B3_delta_identity_2000_exact",
+      "B3_division_totality_and_remainder_retention",
+      "B3_zero_anchor_not_absorbing_retention",
+      "B1_answers_agree_k20",
+      "B1_answers_agree_k50",
+      "B1_answers_agree_k100",
+      "B1_answers_agree_k200",
+      "B2_order_antisymmetric_and_transitive",
+      "B3_shift_chain_matches_replay_k50",
+      "B3_shift_chain_matches_replay_k200",
+      "B3_shift_chain_matches_replay_k800"
+    ],
+    "controls_that_must_fire": [
+      "C2_float64_order_differs_from_exact",
+      "C1_wrong_delta_formula_is_live",
+      "C5_remainder_retention_is_live",
+      "C3_zero_division_totality_is_live",
+      "C4_shift_delta_matters_is_live"
+    ],
+    "controls_fired": 5,
+    "note": "Each check is a property that could fail; each control is a known-bad variant that must violate the same property, so a check that passes vacuously is caught. Exit code is nonzero if any check fails or any control fails to fire."
+  },
+  "proven": {
+    "lean_file": "DeferredAnchor.lean",
+    "lean_theorems": [
+      "fraceq_zero_collapses",
+      "zero_anchor_injective",
+      "compose_total",
+      "retention_mul",
+      "shift_after_zero_mul",
+      "add_zero_anchor_finite",
+      "delta_num",
+      "delta_cross",
+      "shift_determines",
+      "gauge_nonzero"
+    ],
+    "lean_axioms": "no sorryAx; depends only on core propext/Quot.sound",
+    "gap": "kappa has no formal type yet (Int-level laws only); the fractional identity is verified exhaustively in Python, not in Lean"
+  },
+  "runtime_seconds": 17.816
+}

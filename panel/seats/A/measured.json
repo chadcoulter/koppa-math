@@ -1,0 +1,294 @@
+{
+  "application": "koppa deferred/zero-provenance/1-0dx semantics on the photonic-core primitives: a deferred ratio (a,b) with retained boundary datum \u03ba, append-only provenance \u03c0, and the total division anchor 1/0dx = (0,n,\u03ba), recomputed under a time shift without ever dividing by zero.",
+  "end_user": "photonic/kernel integrator (register/ALU owner wiring a deferred numeric kernel)",
+  "use_cases": [
+    "deferred ratio in a kernel where the denominator can hit zero at a time shift",
+    "retaining \u03ba and \u03c0 through CLOSE/REOPEN-style epochs and re-resolution",
+    "register-driven boundary detection (DEC-JZ) with bigint pair carry",
+    "exact recombination of a retained datum over the VRE modulus set"
+  ],
+  "baseline": "naive recompute-from-scratch: replay all deltas from the original anchor every step, rebuild pair/\u03ba/chain, then resolve (exact Fraction/bigint). Also the plain numeric path (1/0 raises ZeroDivisionError) and bigint for exactness.",
+  "measured": {
+    "one_over_0dx": {
+      "table": [
+        {
+          "n": 0,
+          "anchor_q_r": [
+            0,
+            0
+          ],
+          "kappa": 0,
+          "boundary": true,
+          "value": null,
+          "collapsed": 0
+        },
+        {
+          "n": 1,
+          "anchor_q_r": [
+            0,
+            1
+          ],
+          "kappa": 1,
+          "boundary": true,
+          "value": null,
+          "collapsed": 0
+        },
+        {
+          "n": 2,
+          "anchor_q_r": [
+            0,
+            2
+          ],
+          "kappa": 2,
+          "boundary": true,
+          "value": null,
+          "collapsed": 0
+        },
+        {
+          "n": 3,
+          "anchor_q_r": [
+            0,
+            3
+          ],
+          "kappa": 3,
+          "boundary": true,
+          "value": null,
+          "collapsed": 0
+        },
+        {
+          "n": 4,
+          "anchor_q_r": [
+            0,
+            4
+          ],
+          "kappa": 4,
+          "boundary": true,
+          "value": null,
+          "collapsed": 0
+        },
+        {
+          "n": 5,
+          "anchor_q_r": [
+            0,
+            5
+          ],
+          "kappa": 5,
+          "boundary": true,
+          "value": null,
+          "collapsed": 0
+        }
+      ],
+      "injective_in_n_at_zero": true,
+      "zero_over_zero_distinct": true,
+      "zero_over_zero_anchor": [
+        0,
+        0
+      ],
+      "numerator_recoverable_from_anchor": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "numerators_lost_by_collapsed_zero": 5,
+      "plain_eval_refuses_1_over_zero": true,
+      "note": "quotient 0 is the algorithmic quotient at a zero divisor; the remainder n is the retained dividend; \u03ba is the datum."
+    },
+    "shift_vs_naive": {
+      "k_shifts": 2000,
+      "anchor0": {
+        "a": 2,
+        "b": 6,
+        "value": "3",
+        "kappa": null,
+        "provenance_len": 0
+      },
+      "forced_crossing_indices": [],
+      "n_forced_crossings": 0,
+      "boundary_steps_deferred": 4,
+      "boundary_steps_naive": 4,
+      "mismatches_vs_naive": 0,
+      "timing": {
+        "deferred_total_s": 0.001598,
+        "naive_rebuild_total_s": 0.973219,
+        "naive_over_deferred_total": 609.08,
+        "naive_per_shift_us": 486.609,
+        "deferred_per_shift_us": 0.799,
+        "naive_at_half_k_s": 0.243963,
+        "naive_at_full_k_s": 0.973219,
+        "naive_scaling_half_to_full": 3.99,
+        "deferred_at_half_k_s": 0.000753,
+        "deferred_at_full_k_s": 0.001598,
+        "deferred_scaling_half_to_full": 2.12
+      },
+      "final_state": {
+        "value": "278/111",
+        "kappa": null,
+        "provenance_len": 2000
+      },
+      "note": "deferred is O(1)/shift (carry anchor+delta, append \u03c0); naive rebuild replays all deltas from the origin each step (O(k)/step). Both are exact; mismatches must be 0."
+    },
+    "registers": {
+      "sweep": [
+        {
+          "initial": 0,
+          "iterations": 0,
+          "final_counter": 0,
+          "loop_terminated": true,
+          "exact_to_zero": true
+        },
+        {
+          "initial": 1,
+          "iterations": 1,
+          "final_counter": 0,
+          "loop_terminated": true,
+          "exact_to_zero": true
+        },
+        {
+          "initial": 2,
+          "iterations": 2,
+          "final_counter": 0,
+          "loop_terminated": true,
+          "exact_to_zero": true
+        },
+        {
+          "initial": 3,
+          "iterations": 3,
+          "final_counter": 0,
+          "loop_terminated": true,
+          "exact_to_zero": true
+        },
+        {
+          "initial": 5,
+          "iterations": 5,
+          "final_counter": 0,
+          "loop_terminated": true,
+          "exact_to_zero": true
+        },
+        {
+          "initial": 8,
+          "iterations": 8,
+          "final_counter": 0,
+          "loop_terminated": true,
+          "exact_to_zero": true
+        },
+        {
+          "initial": 17,
+          "iterations": 17,
+          "final_counter": 0,
+          "loop_terminated": true,
+          "exact_to_zero": true
+        },
+        {
+          "initial": 63,
+          "iterations": 63,
+          "final_counter": 0,
+          "loop_terminated": true,
+          "exact_to_zero": true
+        }
+      ],
+      "all_exact_to_zero": true,
+      "fixed_width_limit": {
+        "n_levels": 8,
+        "initial": 100,
+        "iterations": 4,
+        "final_counter": 0,
+        "loop_terminated": true,
+        "register_aliases_to": 4,
+        "bigint_handles_it": true
+      },
+      "kernel_boundary_anchors": [
+        {
+          "register_final": 0,
+          "kernel_boundary_anchor": {
+            "a": 0,
+            "b": 4,
+            "kappa": 4,
+            "value": null
+          }
+        },
+        {
+          "register_final": 0,
+          "kernel_boundary_anchor": {
+            "a": 0,
+            "b": 9,
+            "kappa": 9,
+            "value": null
+          }
+        },
+        {
+          "register_final": 0,
+          "kernel_boundary_anchor": {
+            "a": 0,
+            "b": 40,
+            "kappa": 40,
+            "value": null
+          }
+        }
+      ],
+      "note": "DEC-JZ decrements exactly to zero and counts iterations; when final_counter == 0 the kernel takes the boundary branch (no division). The register is fixed-width: at 8 levels the value 100 is not representable and aliases to 4 (100 % 8), terminating in 4 iterations \u2014 so the register is the trigger only for values its width can hold, while the deferred pair carries the bigint."
+    },
+    "dynamic_crt": {
+      "kappa": 4000000000,
+      "n_moduli": 14,
+      "moduli": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29,
+        31,
+        37,
+        41,
+        43,
+        47
+      ],
+      "product_bits": 59,
+      "product": 307444891294245705,
+      "full_recovers_kappa": true,
+      "truncated_moduli": 9,
+      "truncated_product": 3234846615,
+      "truncated_recovers": 765153385,
+      "truncated_equals_kappa_mod_product": true,
+      "kappa_fits_u32": true,
+      "note": "\u03ba is carried as residues over the VRE modulus set and recombined exactly iff the modulus product exceeds \u03ba; truncation yields \u03ba mod product, not \u03ba."
+    },
+    "falsifier": {
+      "checks": {
+        "F1_no_value_at_zero_denominator": true,
+        "F2_provenance_append_only": true,
+        "F3_kappa_retained_across_boundary": true,
+        "F4_control_0_over_0_distinct": true,
+        "F5_control_decjz_trigger_specific": true,
+        "F6_control_crt_truncation_loses_kappa": true
+      },
+      "all_pass": true,
+      "failures": [],
+      "note": "lightweight validation, not a gate; a failure here means the demo's semantics are wrong, not that the idea is dead."
+    }
+  },
+  "demo_path": "/home/ccoulter/.hermes/cache/scratch/koppa-panel/seats/A/koppa_zero_anchor.py",
+  "bottom_line": "1/0dx is representable without division: the total anchor gives (q,r)=(0,n) with \u03ba=n retained, injective in n, and 0/0 distinct (True, True); deferred recompute matches the from-scratch rebuild on 2000 shifts with 0 mismatches and 4 boundary steps, at 0.80 \u00b5s/shift vs 486.61 \u00b5s/shift naive (609.08x total), and when k doubles the naive cost scales 3.99x (quadratic) while deferred scales 2.12x (linear). DEC-JZ reaches zero in exactly `a` iterations for every swept value (True), and the VRE 14-moduli set recovers \u03ba exactly (True) while truncation does not (True). Simulation only \u2014 no photonic hardware claim.",
+  "falsifier": {
+    "what_could_fail": "if the deferred path ever returned a numeric value at a == 0, if provenance length ever decreased or the chain failed to rehash, if \u03ba were lost across a boundary crossing, if 0/0 collapsed into 1/0, if DEC-JZ were triggered non-specifically, or if CRT truncation still recovered \u03ba.",
+    "control_that_must_fire": "F4 (0/0 distinct from 1/0 and 2/0), F5 (DEC-JZ reaches zero in exactly `a` steps and a non-zero target still terminates), F6 (CRT truncation must NOT recover \u03ba).",
+    "result": {
+      "checks": {
+        "F1_no_value_at_zero_denominator": true,
+        "F2_provenance_append_only": true,
+        "F3_kappa_retained_across_boundary": true,
+        "F4_control_0_over_0_distinct": true,
+        "F5_control_decjz_trigger_specific": true,
+        "F6_control_crt_truncation_loses_kappa": true
+      },
+      "all_pass": true,
+      "failures": [],
+      "note": "lightweight validation, not a gate; a failure here means the demo's semantics are wrong, not that the idea is dead."
+    }
+  }
+}

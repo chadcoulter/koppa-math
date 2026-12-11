@@ -1,0 +1,8 @@
+[package]
+name = "photic-helper"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+nhf-core = { path = "/mnt/c/Users/ccoulter/Photonic-research/photonic-core/crates/nhf-core" }
+photonic-vre = { path = "/mnt/c/Users/ccoulter/Photonic-research/photonic-core/crates/photonic-vre" }

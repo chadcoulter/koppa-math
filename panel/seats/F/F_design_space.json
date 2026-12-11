@@ -1,0 +1,237 @@
+{
+  "seat": "F",
+  "lane": "speculative design space (cross-domain/wild applications of the koppa anchor x photonic compute)",
+  "status_note": "Three ideas are demoed with real measured numbers (scripts exit 0). Five are SPECULATIVE, have measured=null, and name a future instrument and a first experiment; they are not rejected for lacking a present control. Nothing here is photonic hardware; all photonic references are simulation-level.",
+  "application": "Hardware/DFT: separating a computed zero from a zero with no computed provenance (stuck-at-zero / unwritten register) in a simulated datapath, using the koppa rule that a zero boundary retains kappa instead of collapsing.",
+  "end_user": "DFT/verification engineer authoring test benches and coverage checks; a verifier who must argue 'this zero is real' in a diagnostic report.",
+  "use_cases": [
+    "SA0 on a zero-valued signal that a final-value/golden-output check cannot see",
+    "zero with retained kappa on the division path (computed boundary is not flagged)",
+    "clean-run false-positive control before the checker is trusted",
+    "extending the same provenance rule to scan/repair diagnostics"
+  ],
+  "baseline": "Value-only final-output comparison against the clean run (the standard golden-output checker); the comparison is a correct baseline, not a strawman, and it is blind exactly when the faulty signal is truly zero.",
+  "measured": {
+    "jobs": 40,
+    "injected_faults": 20,
+    "faults_on_zero_signals": 13,
+    "faults_on_nonzero_signals": 7,
+    "masked_by_value_only": 14,
+    "masked_among_zero_targets": "13/13",
+    "caught_by_value_only_among_nonzero": "6/7",
+    "flagged_by_provenance": 20,
+    "clean_run_false_positives": 0,
+    "provenance_records_per_job": 12,
+    "bytes_per_job_of_provenance": 1076,
+    "example_boundary": {
+      "cyc": 4,
+      "dst": "r4",
+      "value": 0,
+      "tag": "computed_boundary",
+      "tainted_by": [],
+      "kappa": 0
+    },
+    "naive_division": "1//0 raises ZeroDivisionError; nothing retained",
+    "note": "14/20 faults were invisible to the final-value check; all 13 zero-signal faults were among them, plus one nonzero fault masked by cancellation. Provenance flagged 20/20 with 0 clean-run false positives."
+  },
+  "demo_path": "F1_hw_zero_provenance.py (run via F_run_all.py; F_measured_run.json)",
+  "bottom_line": "20/20 injected SA0 faults were caught by provenance, 13/13 faults on zero-valued signals were invisible to a final-value check, and the clean run produced 0 false positives at ~1.1 kB of bookkeeping per job.",
+  "falsifier": "Fail if clean_run_false_positives > 0 (a computed zero got flagged), if flagged != injected faults (a forced zero escaped), or if masked_among_zero == 0 (no masking exists, so the comparison is vacuous).",
+  "ranked_ideas": [
+    {
+      "rank": 1,
+      "id": "F1_hw_zero_provenance",
+      "title": "Hardware/DFT: zero provenance vs value-only checking",
+      "speculative": false,
+      "application": "Separating a computed zero from a zero with no computed provenance in a verified datapath; a stuck-at-zero or unwritten register yields a zero that is indistinguishable from a real one when only the final value is inspected.",
+      "end_user": "DFT/verification engineer authoring test benches and coverage checks",
+      "use_cases": [
+        "masked SA0 faults on zero-valued signals",
+        "zero with retained kappa on the division path",
+        "clean-run false-positive control"
+      ],
+      "baseline": "Value-only final-output comparison against the clean run (golden-output checker).",
+      "measured": {
+        "injected_faults": 20,
+        "flagged_by_provenance": 20,
+        "masked_among_zero_targets": "13/13",
+        "caught_by_value_only_among_nonzero": "6/7",
+        "clean_run_false_positives": 0,
+        "provenance_records_per_job": 12,
+        "bytes_per_job_of_provenance": 1076
+      },
+      "demo_path": "F1_hw_zero_provenance.py",
+      "bottom_line": "20/20 caught by provenance, 13/13 zero-signal faults invisible to the final-value check, 0 false positives.",
+      "falsifier": "Clean run flags a computed zero, a forced zero escapes unfagged, or there is no masking among zero targets.",
+      "first_experiment": "40 jobs, 20 injected SA0 faults from the cycle after each register's write; compare final-output equality vs provenance flagging.",
+      "instrument": "Present (simulation harness); a real campaign would need scan/diagnostic access to the target chip, which this demo does not have."
+    },
+    {
+      "rank": 2,
+      "id": "F2_control_sensor_dropout",
+      "title": "Control: a zero-gain sensor is absence of information",
+      "speculative": false,
+      "application": "A sensor with gain 0 (calibration fault / silent dropout) sends a legitimate 0; treating it as p=0 drags the estimate, while treating it as no measurement and retaining the last valid sample keeps the loop bounded.",
+      "end_user": "Controls engineer / embedded dynamics team owning a sensor-fusion loop",
+      "use_cases": [
+        "zero-gain calibration fault that reads 0 but carries no information",
+        "channel dropout in position/velocity fusion",
+        "bounded degradation and re-acquisition after recovery"
+      ],
+      "baseline": "Naive gain inversion (divides by g, NaN at g=0) and reset-on-recovery (reinit); pinv/Kalman is the correct no-reset baseline.",
+      "measured": {
+        "steps": 600,
+        "dropout_steps": 200,
+        "naive_nan_steps": 200,
+        "pinv_max_err": 0.611225,
+        "pinv_max_err_dropout": 0.039066,
+        "anchor_max_err": 0.611225,
+        "anchor_vs_pinv_max_abs_diff": 0.0,
+        "reinit_max_err_recovery_window": 0.629190,
+        "anchor_max_err_recovery_window": 0.047689,
+        "retained_kappa": [-0.176205, 5.99]
+      },
+      "demo_path": "F2_control_sensor_dropout.py",
+      "bottom_line": "naive NaNs on 200/600 steps; pinv and anchor stay bounded (0.6112) and agree exactly; reinit-on-recovery peaks at 0.6292 in the recovery window vs 0.0477 for no reset.",
+      "falsifier": "anchor vs pinv diff > 1e-9, no NaN under naive, or reinit not worse than anchor in the recovery window.",
+      "first_experiment": "6 s double integrator, gain 0 for 2.0-4.0 s, four paired estimators on one plant/noise stream.",
+      "instrument": "Present (simulation). A real test needs a hardware channel with a controllable gain or an injected fault; not claimed here."
+    },
+    {
+      "rank": 3,
+      "id": "F3_batch_evidence",
+      "title": "Quality/regulatory: a zero denominator is no evidence",
+      "speculative": false,
+      "application": "Yield/pass-rate records with total=0: 0% and 100% defaults are guesses; the anchor keeps (good, total) with kappa=good so 'no evidence' stays distinct from a real 0% batch.",
+      "end_user": "Quality/regulatory analyst or batch-release owner",
+      "use_cases": [
+        "yield or pass-rate records with a zero denominator",
+        "missing retest / missing sample counts",
+        "keeping no-evidence separate from zero and perfect"
+      ],
+      "baseline": "Two common defaults for total=0: yield 0 (reject) and yield 1 (accept); the anchor quarantines and resolves via retest.",
+      "measured": {
+        "records": 240,
+        "zero_total_records": 40,
+        "zero_total_with_retest": 25,
+        "zero_total_without_retest": 15,
+        "true_zero_batches_with_total": 22,
+        "naive_zero_pct": {"false_accepts": 0, "false_rejects": 6, "silent_guesses": 15},
+        "naive_pass": {"false_accepts": 19, "false_rejects": 0, "silent_guesses": 15},
+        "anchor": {"false_accepts": 0, "false_rejects": 0, "silent_guesses": 0, "no_evidence": 15, "resolved_correctly": 225},
+        "naive_zero_pct_bucket_size": 62,
+        "anchor_bucket_split": {"no_evidence": 15, "resolved_by_retest": 25, "true_zero_with_total": 22}
+      },
+      "demo_path": "F3_batch_evidence.py",
+      "bottom_line": "naive 0% gives 6 false rejects + 15 silent guesses; naive 100% gives 19 false accepts + 15 silent guesses; the anchor gives 0/0 among resolved, 0 silent guesses, 15 explicit no-evidence.",
+      "falsifier": "Anchor produces a false accept/reject on a resolved record, or silently accepts a no-retest zero-total record instead of NO_EVIDENCE.",
+      "first_experiment": "240 synthetic records, 40 with total=0 (25 retested), three policies compared.",
+      "instrument": "Present (synthetic dataset); a real deployment needs an actual batch/retest data feed and a regulatory decision policy, which this demo does not have."
+    },
+    {
+      "rank": 4,
+      "id": "F4_photonics_lo_dropout",
+      "title": "Photonic link: LO dropout / homodyne 0÷0",
+      "speculative": true,
+      "application": "A homodyne amplitude ratio signal/LO is 0/0 when the local oscillator drops out; naive gives inf/NaN and the link is misread as dead. A kappa-retained LO reference and time-shifted re-resolution separate 'LO off' from 'signal null' from 'link dead'.",
+      "end_user": "Photonic link / beamformer owner diagnosing link health",
+      "use_cases": [
+        "LO power drop during operation",
+        "blind beamforming calibration with a missing reference",
+        "link-health classification under reference loss"
+      ],
+      "baseline": "Naive ratio evaluation (inf/NaN) and dropping the sample; a correct baseline treats a zero reference as no measurement, but needs the reference metadata.",
+      "measured": null,
+      "demo_path": null,
+      "bottom_line": "SPECULATIVE: the hypothesis is that a retained LO reference turns an unrecoverable 0/0 into a classified event; not tested.",
+      "falsifier": "If LO-drop and signal-null cases cannot be separated with a retained reference, the idea has no purchase.",
+      "first_experiment": "Simulate an LO power drop (1 to 0) in a homodyne model; compare classification under naive 0/0 vs a kappa-retained reference with time-shifted re-resolution.",
+      "instrument": "A monitored-LO link with a reference-power tap and a blind calibration sweep (real hardware campaign); the simulation here would only be a pre-test.",
+      "photonic_fit": "The cos² primitive supplies the I/Q two-coefficient projection; division/kappa is wide-ALU work. No hardware or speed claim."
+    },
+    {
+      "rank": 5,
+      "id": "F5_astronomy_non_detection",
+      "title": "Astronomy: non-detection 0÷0 in a variability index",
+      "speculative": true,
+      "application": "Flux/variability ratios with a non-detection (0 flux, finite error) produce 0/0 or inf; dropping the point biases variability classification. An upper-limit-aware kappa keeps the non-detection as evidence with a bound.",
+      "end_user": "Time-domain survey analyst",
+      "use_cases": [
+        "variability classification with non-detections",
+        "color ratios when one band is non-detected",
+        "light-curve gaps and upper limits"
+      ],
+      "baseline": "Naive inf/NaN and dropping the point; a correct baseline uses the published upper limit, but requires the limit to be present in the data model.",
+      "measured": null,
+      "demo_path": null,
+      "bottom_line": "SPECULATIVE: the hypothesis is that an upper-limit-aware kappa changes variability calls on informative non-detections; not tested.",
+      "falsifier": "If classification agreement with the upper-limit-aware baseline does not improve on objects whose non-detection is informative, drop the idea.",
+      "first_experiment": "Inject synthetic non-detections into real light curves; compare variable/non-variable classification under inf/NaN-drop vs upper-limit-aware kappa.",
+      "instrument": "A time-domain survey with a simultaneous flux-standard field and a Bayes-factor non-detection pipeline (real survey campaign).",
+      "photonic_fit": "None directly; this is statistics plus a photometric zero-point."
+    },
+    {
+      "rank": 6,
+      "id": "F6_biology_zero_baseline",
+      "title": "Biology: zero-baseline fold change",
+      "speculative": true,
+      "application": "Fold change with a zero count in the control condition is 1/0 or 0/0; naive gives inf/NaN and the gene is dropped or called induced. An explicit 'indeterminate, needs more reads' kappa keeps the count and the zero boundary.",
+      "end_user": "Computational biologist / assay analyst",
+      "use_cases": [
+        "differential expression with zero control counts",
+        "proteomics with missing zero intensities",
+        "replicate zero handling"
+      ],
+      "baseline": "Naive inf/NaN and gene dropping; a correct baseline models zeros with a count/observation model, which requires replicate structure.",
+      "measured": null,
+      "demo_path": null,
+      "bottom_line": "SPECULATIVE: the hypothesis is that an explicit indeterminate bucket changes DE calls and reduces false discoveries; not tested.",
+      "falsifier": "If the indeterminate bucket changes no DE call and reduces no false discoveries, it is bookkeeping only.",
+      "first_experiment": "Synthetic count matrix with zeros in the control condition; measure DE calls and false-discovery cost under inf vs an explicit indeterminate kappa.",
+      "instrument": "A spike-in calibrated absolute quantification with replicate-based zero modeling (isotope-labeled standards plus a zero-count model).",
+      "photonic_fit": "None; counting and statistics."
+    },
+    {
+      "rank": 7,
+      "id": "F7_physics_resting_contact",
+      "title": "Physics/game: resting contact with zero relative velocity",
+      "speculative": true,
+      "application": "At rest on a high-friction plane the contact constraint's mass/impulse denominator degenerates; naive solvers give NaN, jitter, or impulse overshoot. The anchor keeps the normal direction and impulse bound (kappa) and re-resolves after a time shift.",
+      "end_user": "Physics/game engine or robotics simulator owner",
+      "use_cases": [
+        "resting contact under high friction",
+        "stack stability and jitter",
+        "constraint degeneracy after a time step"
+      ],
+      "baseline": "Naive solver (NaN/jitter/overshoot) and a correct projected/bound solver; the correct baseline needs the constraint structure, which the anchor would retain explicitly.",
+      "measured": null,
+      "demo_path": null,
+      "bottom_line": "SPECULATIVE: the hypothesis is that an explicit impulse bound and normal direction make the degenerate resting case stable and cheaply re-resolvable; not tested.",
+      "falsifier": "If the anchored solve is neither more stable nor cheaper than the correct projected solver at the degeneracy, the representation is not worth it.",
+      "first_experiment": "Sweep friction coefficient at rest; count solver iterations, NaN rate, and impulse overshoot for naive vs an impulse-bound anchor.",
+      "instrument": "A rigid-body engine with a high-friction planar contact sweep and a torque sensor.",
+      "photonic_fit": "None for the solver; a photonic force/torque sensor could supply the contact readout."
+    },
+    {
+      "rank": 8,
+      "id": "F8_compiler_div_triage",
+      "title": "Compilers: division-by-zero triage with the numerator witness",
+      "speculative": true,
+      "application": "Static analysis must distinguish 'denominator provably nonzero' from 'zero denominator possible'; the numerator is a witness a naive abort discards. The anchor keeps the witness and the zero boundary.",
+      "end_user": "Compiler/verification engineer",
+      "use_cases": [
+        "integer division by a possibly-zero value",
+        "optimized code with invariant denominators",
+        "triage of static alerts"
+      ],
+      "baseline": "Naive 'assume zero -> abort' and a correct value-analysis/symbolic executor; the correct baseline needs path sensitivity, which the witness is meant to approximate cheaply.",
+      "measured": null,
+      "demo_path": null,
+      "bottom_line": "SPECULATIVE: the hypothesis is that a numerator witness improves triage precision over aborting at low cost; not tested.",
+      "falsifier": "If triage precision is no better than aborting, the witness is not paying for itself.",
+      "first_experiment": "Fuzzed division-heavy corpus; triage precision/recall for provably-nonzero vs unknown with the numerator retained, vs naive abort.",
+      "instrument": "A UBSan/ASan fuzzer plus a symbolic executor over the corpus.",
+      "photonic_fit": "None."
+    }
+  ]
+}

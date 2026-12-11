@@ -1,0 +1,231 @@
+{
+  "seat": "F",
+  "demos": {
+    "F1_hw_zero_provenance.py": {
+      "exit": 0,
+      "result": {
+        "application": "Hardware/DFT: separating a computed zero from a zero with no computed provenance (stuck-at-zero / unwritten register) in a simulated datapath.",
+        "end_user": "DFT/verification engineer authoring test benches and coverage",
+        "use_cases": [
+          "SA0 on a zero-valued signal invisible to a final-value check",
+          "zero with retained kappa on the division path",
+          "clean-run false-positive control"
+        ],
+        "baseline": "value-only final-output comparison against the clean run (standard golden-output checker).",
+        "measured": {
+          "jobs": 40,
+          "injected_faults": 20,
+          "faults_on_zero_signals": 13,
+          "faults_on_nonzero_signals": 7,
+          "masked_by_value_only": 14,
+          "masked_among_zero_targets": "13/13",
+          "caught_by_value_only_among_nonzero": "6/7",
+          "flagged_by_provenance": 20,
+          "clean_run_false_positives": 0,
+          "provenance_records_per_job": 12,
+          "bytes_per_job_of_provenance": 1076,
+          "example_boundary": {
+            "cyc": 4,
+            "dst": "r4",
+            "value": 0,
+            "tag": "computed_boundary",
+            "tainted_by": [],
+            "kappa": 0
+          },
+          "naive_division": "1//0 raises ZeroDivisionError; nothing retained",
+          "per_fault": [
+            {
+              "job": 29,
+              "fault_reg": "r4",
+              "fault_from_cycle": 5,
+              "true_value_at_injection": 0,
+              "masked_by_value_only": true,
+              "flagged_by_provenance": true,
+              "zeros_uncomputed": [
+                "r4"
+              ]
+            },
+            {
+              "job": 4,
+              "fault_reg": "r8",
+              "fault_from_cycle": 9,
+              "true_value_at_injection": 23130,
+              "masked_by_value_only": false,
+              "flagged_by_provenance": true,
+              "zeros_uncomputed": [
+                "r10",
+                "r11",
+                "r8"
+              ]
+            },
+            {
+              "job": 21,
+              "fault_reg": "r7",
+              "fault_from_cycle": 8,
+              "true_value_at_injection": 0,
+              "masked_by_value_only": true,
+              "flagged_by_provenance": true,
+              "zeros_uncomputed": [
+                "r7",
+                "r9"
+              ]
+            },
+            {
+              "job": 26,
+              "fault_reg": "r9",
+              "fault_from_cycle": 10,
+              "true_value_at_injection": 0,
+              "masked_by_value_only": true,
+              "flagged_by_provenance": true,
+              "zeros_uncomputed": [
+                "r9"
+              ]
+            },
+            {
+              "job": 38,
+              "fault_reg": "r11",
+              "fault_from_cycle": 12,
+              "true_value_at_injection": 23130,
+              "masked_by_value_only": false,
+              "flagged_by_provenance": true,
+              "zeros_uncomputed": [
+                "r11"
+              ]
+            },
+            {
+              "job": 8,
+              "fault_reg": "r6",
+              "fault_from_cycle": 7,
+              "true_value_at_injection": 0,
+              "masked_by_value_only": true,
+              "flagged_by_provenance": true,
+              "zeros_uncomputed": [
+                "r6",
+                "r7",
+                "r9"
+              ]
+            },
+            {
+              "job": 37,
+              "fault_reg": "r2",
+              "fault_from_cycle": 3,
+              "true_value_at_injection": 155,
+              "masked_by_value_only": true,
+              "flagged_by_provenance": true,
+              "zeros_uncomputed": [
+                "r2",
+                "r4",
+                "r9"
+              ]
+            },
+            {
+              "job": 34,
+              "fault_reg": "r3",
+              "fault_from_cycle": 4,
+              "true_value_at_injection": 0,
+              "masked_by_value_only": true,
+              "flagged_by_provenance": true,
+              "zeros_uncomputed": [
+                "r3",
+                "r4",
+                "r6"
+              ]
+            }
+          ]
+        },
+        "demo_path": "F1_hw_zero_provenance.py",
+        "bottom_line": "20/20 SA0 faults caught by provenance; 13/13 faults on zero-valued signals are invisible to a final-value check; 0 clean-run false positives.",
+        "falsifier": "Fail if clean_run_false_positives > 0 (a computed zero got flagged), if flagged != injected faults (a forced zero escaped), or if masked_among_zero == 0 (no masking exists, so the comparison is vacuous)."
+      }
+    },
+    "F2_control_sensor_dropout.py": {
+      "exit": 0,
+      "result": {
+        "application": "Control/dynamical systems: a zero-gain sensor is absence of information, not a measurement of zero; the anchor keeps the retained last valid measurement instead of collapsing the zero or resetting on recovery.",
+        "end_user": "controls engineer / embedded dynamics team owning a sensor fusion loop with dropout or zero-gain faults",
+        "use_cases": [
+          "sensor gain calibration fault that reads 0 but carries no information",
+          "channel dropout in a position/velocity fusion loop",
+          "bounded degradation and re-acquisition after the channel returns"
+        ],
+        "baseline": "value-only fusion that trusts the 0 reading (naive gain inversion, divides by g) and a reset-on-recovery policy (reinit); pinv/Kalman is the correct no-reset baseline.",
+        "measured": {
+          "steps": 600,
+          "dropout_steps": 200,
+          "naive_nan_steps": 200,
+          "pinv_max_err": 0.6112249354192862,
+          "pinv_max_err_dropout": 0.03906640110270465,
+          "anchor_max_err": 0.6112249354192862,
+          "anchor_max_err_dropout": 0.03906640110270465,
+          "anchor_vs_pinv_max_abs_diff": 0.0,
+          "reinit_max_err": 0.6291901543198352,
+          "reinit_max_err_recovery_window": 0.6291901543198352,
+          "anchor_max_err_recovery_window": 0.047688757322736086,
+          "gain_transitions": 2,
+          "retained_kappa": [
+            -0.17620457502937598,
+            5.99
+          ],
+          "note": "anchor and pinv share the same update; the measured difference is against naive (NaN) and reinit (reset on recovery)."
+        },
+        "demo_path": "F2_control_sensor_dropout.py",
+        "bottom_line": "naive produces NaN on 200/600 steps and the deployed loop loses the estimate; pinv and anchor stay bounded (max err 0.611 / 0.611) and agree to 0.00e+00; reinit-on-recovery peaks at 0.629 in the recovery window.",
+        "falsifier": "Fail if anchor vs pinv max abs diff > 1e-9 (the anchor is not the same estimator), if naive produces no NaN (the dropout is not zero-gain), or if reinit is not worse than anchor in the recovery window (then the claim is vacuous)."
+      }
+    },
+    "F3_batch_evidence.py": {
+      "exit": 0,
+      "result": {
+        "application": "Quality/regulatory provenance: a zero denominator is no evidence, not 0% and not 100%; the anchor retains the numerator and total so an unevidenced record stays distinct from a real zero-yield batch.",
+        "end_user": "quality/regulatory analyst or batch-release owner deciding accept/reject/quarantine on production records",
+        "use_cases": [
+          "yield or pass-rate records with a zero denominator",
+          "missing retest / missing sample counts",
+          "keeping 'no evidence' separate from 'zero' and 'perfect'"
+        ],
+        "baseline": "two common defaults for total == 0: yield 0 (reject) and yield 1 (accept); the anchor quarantines and resolves via retest.",
+        "measured": {
+          "records": 240,
+          "zero_total_records": 40,
+          "zero_total_with_retest": 25,
+          "zero_total_without_retest": 15,
+          "true_zero_batches_with_total": 22,
+          "policies": {
+            "naive_zero_pct": {
+              "false_accepts": 0,
+              "false_rejects": 6,
+              "resolved_correctly": 219,
+              "silent_guesses": 15,
+              "no_evidence": 0
+            },
+            "naive_pass": {
+              "false_accepts": 19,
+              "false_rejects": 0,
+              "resolved_correctly": 206,
+              "silent_guesses": 15,
+              "no_evidence": 0
+            },
+            "anchor": {
+              "false_accepts": 0,
+              "false_rejects": 0,
+              "resolved_correctly": 225,
+              "silent_guesses": 0,
+              "no_evidence": 15
+            }
+          },
+          "naive_zero_pct_bucket_size": 62,
+          "anchor_bucket_split": {
+            "no_evidence": 15,
+            "resolved_by_retest": 25,
+            "true_zero_with_total": 22
+          },
+          "conflation": "naive 0% default merges 62 records into one bucket; anchor splits them into 15 no-evidence + 25 resolved + 22 true zero."
+        },
+        "demo_path": "F3_batch_evidence.py",
+        "bottom_line": "naive 0% default makes 6 false rejects and 0 false accepts on zero-total records; naive 100% makes 19 false accepts; the anchor makes 0/0 among resolved and quarantines 15 explicitly.",
+        "falsifier": "Fail if the anchor produces a false accept or false reject on a resolved zero-total record, or if it silently accepts a zero-total record without a retest (it must say NO_EVIDENCE)."
+      }
+    }
+  },
+  "all_exit_zero_and_parse": true
+}
