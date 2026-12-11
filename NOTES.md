@@ -5,9 +5,38 @@ Koppa is an **anchoring state** for deferred computation **and** for recomputati
 as dynamics change — including **time shifting**. It is **not just a hashing
 algorithm**. Intended uses include **division by zero via the remainder**.
 
+**The core idea is non-closure mathematics.** The object of interest is the
+open, deferred, anchored relationship — it is **not required to resolve/close
+into a scalar**. `1/0` is the canonical non-closure: division leaves the closed
+domain (the field is not closed under division by zero), and the anchor
+represents the open boundary (`κ`) rather than excluding it or collapsing it to
+0/inf/nan. "Resolve only what must be resolved" is a non-closure discipline:
+keep the relationship open; resolve on demand. Recomputation under
+dynamics/time-shift = the open state persists and re-resolves; it is not
+"closed" at an epoch. Closure/reopening (set-calculus A10, the `e` receipt) is
+at most a local/optional event — the global stance is non-closure.
+
 The hashing / `FunctionToken` / "Koppa swap" (`seal`/`verify`, fixed handle) is a
 side mechanism. Prior packaging over-emphasized it and the actual math got lost
 in it. This project is about the math.
+
+## Non-closure reading (working seed — not a claimed equivalence)
+"Non-closure" has several formal neighbourhoods; which is primary sets the
+formalization. Best-supported reading for now (a blend, leaning on the 1/0 case):
+- **Partiality / domain theory**: partial functions, ⊥ (bottom / non-termination),
+  continuous domains. 1/0 lies outside the total domain; the anchor represents
+  the boundary/outside instead of excluding it. Non-closure = the structure is
+  not closed under the operation.
+- **Co-induction / productive fixed points / lazy thunks**: structures that do
+  not "finish" — productive/infinite/co-recursive objects; you observe the
+  ongoing relationship, not a final value. Non-closure = no terminal close;
+  productive.
+- **Universal-algebra non-closure**: a set/structure not closed under an
+  operation; the anchor is a representation of the "outside."
+- **Open/transition systems**: states with transitions, no required terminal or
+  closed state; the state remains open.
+Confirm which sense is primary before formalizing; this is a reading, not a
+definition.
 
 ## The actual math already in koppa-0.1.1 (anchors — NOT the hashing)
 Source: `/mnt/c/Users/ccoulter/Koppa_Libraries/koppa-0.1.1/koppa/`
@@ -38,12 +67,16 @@ Source: `/mnt/c/Users/ccoulter/Koppa_Libraries/koppa-0.1.1/koppa/`
 2. Recomputation as dynamics change: when the dynamics/parameters shift (or time
    shifts), how does the anchor re-resolve without losing the originating state?
    Formalize the time-shift / recomputation relation.
-3. Division by zero **via the remainder**: worked case (e.g. `1/0`) as an anchored
+3. Non-closure: what does "open" mean operationally (never forced to a scalar)?
+   Is closure ever required, or only local/optional? Which sense of non-closure
+   is primary — partiality/leaving a closed domain (1/0), productive/never-closing
+   structures (co-induction/lazy), or rejecting the closure operator itself?
+4. Division by zero **via the remainder**: worked case (e.g. `1/0`) as an anchored
    deferred state resolved through the remainder / zero-provenance, not as
    undefined/infinity. Relate to `ProjPair` zero provenance and `Ϙ = dx|_{t=0}`.
-4. Falsifiable claims: state what would prove the structure wrong; prefer Lean
+5. Falsifiable claims: state what would prove the structure wrong; prefer Lean
    proofs for core claims where feasible.
-5. Ground in the real 0.1.1 code/math; do not invent a new calculus unless
+6. Ground in the real 0.1.1 code/math; do not invent a new calculus unless
    justified. Report what is known, what is missing, and the best-supported
    reading.
 
