@@ -1,0 +1,8 @@
+# Build artifacts
+**/target/
+*.o
+*.test
+*.out
+
+# Editor / OS
+.DS_Store
