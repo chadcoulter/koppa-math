@@ -33,8 +33,9 @@ whole initiative: the core math, the stigma/non-closure model, the panels, and t
   the same core and passes 36/36 deterministic checks (8-key JSON).
 - **Worked/falsification checks:** `tools/worked_examples.py`, exit 0, 20/20 (division, quotient
   rule, time shift, recomputation, closure laws).
-- **Remaining spec-level (Lean pending):** recomputation/time-shift semantics, the formal type of
-  `κ`, A7 executable recomputation, and the full A9 public-state transition matrix (12 off-diagonal
+- **Remaining spec-level (Lean pending):** recomputation/time-shift semantics, the full origin-indexed
+  `κ` type and algebra (a structure + core properties are in `lean/KappaCore.lean`), A7 executable
+  recomputation, and the full A9 public-state transition matrix (12 off-diagonal
   transitions). (R-03 was "TO ATTACH"; the anchored-state and A10 derivations are now attached.)
 - **Prose contracts (Lean formalization pending):** the structural rules (A8) and
   RTP NP-completeness + PO-1..PO-12 (set-calculus proof artifacts).
@@ -188,6 +189,56 @@ status**; none is defined by contrasting it with the surrounding general case. S
   SPECULATIVE until the fusion/estimation stack exposes them; cost here is representational, not
   wall-time (no throughput claim).
 
+## Landscape survey (2026-12-11) — themes, seams, gaps, and other experiments
+
+Read-only survey of both repos + the four briefs (`LANDSCAPE.md`, `LANDSCAPE_MATH.md`,
+`LANDSCAPE_APPLIED.md` in `scratch/koppa-noise/`). Its execution claims were re-verified here:
+`tools/worked_examples.py` 20/20 exit 0, all five `lean/*.lean` (incl. `KappaCore.lean`) compile clean,
+`panel/seats/B/*.lean` compile, N1 and N4 deterministic, `N4_verify` 13/13.
+
+Themes: retention-as-default in four guises; typed provenance over value keys (a value-only or
+root-only fingerprint is a job-keyed cache in disguise); honest open reporting over min-norm
+over-correction; the estimator is not the contribution (N2 is OLS+intercept; N4's min-norm is
+correct on the identifiable projection); stigma is cost, not speed, except under partial reuse
+(C dense ~1.11×, D ~3×/row, H 0.05× at k=N); each thread names a closure assumption it refuses.
+
+Deepest shared seam — identifiability from the collapse: N2 (differencing annihilates the level),
+N3 (a gain error is exactly absorbable into a zero), N5 C7 (an unmodeled actor fully in the span
+leaves no residual signature; K and the baseline both fabricate; K's 2SE excludes truth 3/9), and
+S2 (the consistent set is not injective, so cause is not identifiable). Any new statistic that
+doesn't confront this boundary reproduces C7.
+
+Gaps by area: core (full origin-indexed κ algebra, anchor arithmetic, order field, discrete↔continuous
+anchor law, integrated A5→A9→A10 interpreter); stigma (durable across restart, receipt-as-capability,
+DAG propagation, calibrated χ²); transform (full CLSCT, T1 P2/P3/M2/M3/S3, closed-limit equality
+measured not proved); set (continuous exactness, Galois connection, scaling); integration (no
+end-to-end runtime; mid-term item 7 unbuilt). κ now has a formal structure and core properties in
+`lean/KappaCore.lean` (built after this survey); E1 below (origin-indexed typed datum / full algebra)
+remains.
+
+Other potential experiments (beyond N1–N5), ranked. Math/formalization (E1–E12):
+E1 κ origin-indexed typed datum + anchor arithmetic (closes the biggest core gap); E2 retention
+theorem schema (collapse non-injectivity vs anchor separation; verified seed); E3 discrete↔continuous
+anchor translation; E4 A9 as a 12-transition inductive with a total step; E5 A7 recomputation as a
+Lean function + delta cocycle; E6 substantive A8 (independence from provenance/receipt); E7 RTP as an
+anchor trajectory with verifier soundness; E8 set-resolution as a Galois connection/closure operator;
+E9 CLSCT (affine constraint families + monotone closure) + partial Plancherel; E10 projective-line /
+blow-up structure of the pair; E11 stigma as a first-class calculus field with reuse-soundness and a
+stigma lattice; E12 the in-span/out-of-span identifiability theorem (N5 C6/C7 boundary).
+Applied (E1–E8): E1 provenance-audited set resolution (certificate: minimal inconsistent core with
+provenance, or a projection frontier / minimal resolving set); E2 existential projection in an
+incremental estimator; E3 durable stigma / restart-replay runtime engine (persist scope journals with
+receipts/epochs/parent hashes, replay after arbitrary kill); E4 full CLSCT + T1 defect fixes
+(highest novelty, highest risk); E5 differential/increment sensor with retained remainder and typed
+zero provenance; E6 in-span unmodeled actor detection (prior-driven or model-class change; a negative
+result is valid); E7 co-inductive partial observation in a streaming loop; E8 3D/continuous
+set-resolution hardening.
+
+Ranked cheap first moves: E2 retention schema (verified seed, generalizes the panel's retention claim);
+E12 in-span/out-of-span theorem (concrete Lean reflection + prototype seed); E1 κ full algebra (extends
+KappaCore's structure); then E3 translation and E5 A7+cocycle (small); E4/E7/E11/E9 are larger or
+riskier.
+
 ## Phased research plan
 **Near-term — harden and close gaps**
 1. **Lean-formalized** — `lean/AnchoredState.lean` (0dx/1/0dx theorems, 8 A10 laws, epoch
@@ -223,6 +274,7 @@ status**; none is defined by contrasting it with the surrounding general case. S
 - **N-panel first experiment** (retention-by-default `(q,r,κ)` estimator + typed-provenance attribution + honest open reporting, built on N1–N5): run on the N5 C1/C2/C6/C8 conditions plus a deliberate in-span unmodeled actor (C7), against collapsed-scalar and min-norm baselines, measuring erased/attributed quantities (not wall-time). The in-span boundary (C7) is the known falsifier.
 - Keep the N-panel falsifiers honest: no SNR win single-actor noise-dominated (N1); estimator is OLS+intercept (N2); in-span unmodeled invisible to residual tests (N5 C7); gain/zero aliasing (N3); Fourier–Motzkin exponential (N4).
 - Core kappa library is built (`kappa_core/` 36/36 deterministic checks + `lean/KappaCore.lean` 27 kernel-checked theorems); wire it into the N-panel first experiment (near-term item 5) so the seats/runtime import the shared anchor/provenance/non-closure core instead of re-deriving it.
+- Survey cheap first moves (beyond N1–N5): E2 retention theorem schema (verified seed); E12 in-span/out-of-span identifiability theorem (Lean reflection + prototype seed); E1 κ full algebra (extends KappaCore); then E3 translation and E5 A7+cocycle. (E4/E7/E11/E9 larger or riskier.)
 - A9 public-state transition matrix + remaining spec/prose (`κ` type, A7, structural rules); R-03 attached (anchored state + A10 already Lean-proven).
 - Complete CLSCT; fix T1 defects.
 - Continuous exactness for "determined" (S3 is complete) + CLSCT/T1 defects.
