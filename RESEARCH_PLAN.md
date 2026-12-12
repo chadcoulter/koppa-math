@@ -144,7 +144,7 @@ status**; none is defined by contrasting it with the surrounding general case. S
 ## Recommended next experiments
 - Lean formalization of `0dx`/`1/0dx` + A8/A10 (attach R-03).
 - Complete CLSCT; fix T1 defects.
-- S3 extension (building) + continuous exactness for "determined."
+- Continuous exactness for "determined" (S3 is complete) + CLSCT/T1 defects.
 - Durable stigma / restart-replay prototype.
 
 ## Parent summary
