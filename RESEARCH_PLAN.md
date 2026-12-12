@@ -76,14 +76,20 @@ status**; none is defined by contrasting it with the surrounding general case. S
   - ⊥ (bottom/non-termination) is a valid open state that stays open and never closes — G keeps
     ⊥ open; I works with open systems.
 - **Circular-arc edge (Box×Range):** box ∩ disk is the part of the box inside the disk — a circular
-  segment/arc, not a rectangle. S3 grid-cross-checks it (in progress).
+  segment/arc, not a rectangle. S3: strip×disk 133/133, small box×disk 43/43 (tangent splits arcs,
+  5 endpoints/4 arcs), full disk 625/625, full box 25/25, disjoint 0/0, rim 4/4; 16/16 lattice,
+  0 skipped — exact endpoints `(p+q√d)/r` (prototype-verified).
 - **Minimal-conflicting-subset / unsat-core:** from an empty intersection, the smallest subset of
-  observations still inconsistent. S2 names [1,5]; S3 implements and checks minimality (in progress).
+  observations still inconsistent. S2 names [1,5]; S3: the 6-observation case has four minimal cores
+  [O2,O6],[O3,O6],[O4,O6],[O5,O6] with unique minimum deletion {O6}, and a Helly size-3 core where
+  every pair is consistent — core (smallest inconsistent subset) and repair (minimum drop) are
+  different questions (prototype-verified).
 - **Existential projection for occluded strips:** a pose is consistent if some hidden value works;
-  internally quantify out the hidden dimension (keeps the valid strip poses, e.g. 1281 vs 21 for a
-  naive fixed-y=0). S2; S3.
+  internally quantify out the hidden dimension (keeps the valid strip poses). S2; S3: hidden-y strip
+  1281 vs fix-y=0 21 (1260 discarded), 3D free-z 163→21 vs 1 at z=0, plane-determined-z 134 vs 17
+  (prototype-verified).
 - **Disjunction for disconnected brackets:** a disjunctive observation is a union — S=64 vs a single
-  bbox=351, with 32+32=64 exact. S2; S3.
+  bbox=351, with 32+32=64 exact; conjunction empty; narrowing 1681→64. S2; S3 (prototype-verified).
 - **Set-not-injective:** two observations can yield the same consistent set, so attribution/cause is
   a separate question from the set (S2: [O] vs [O,tautology]). Prototype-verified.
 - **Tolerance as part of the observation:** the consistent-set size depends on tolerance (1/5/13/29/49
@@ -116,8 +122,7 @@ status**; none is defined by contrasting it with the surrounding general case. S
    transition matrix; attach R-03 and move proposal/prose to kernel-checked.
 2. Fix T1 defects (P2/P3/M2/M3/S3); complete **CLSCT/P7** (affine constraint families + monotone
    closure) and verify its monotonicity/injectivity behavior.
-3. Finish **S3** (Box×Range, minimal-conflicting-subset, existential projection, disjunction) and
-   replace grid-relative "determined" with continuous exactness.
+3. **S3 is complete** (27/27 checks; the four capabilities are measured in the Edges section) — next, replace grid-relative "determined" with continuous exactness.
 4. Re-run every seat/script; apply the verification ladder (artifacts exist, exit 0, 8-key JSON,
    re-run, compare to ground truth); consolidate.
 
