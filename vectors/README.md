@@ -131,11 +131,16 @@ ruby vectors/runner_ruby/run.rb
 
 # Rust (cargo; serde_json + num-rational):
 cd vectors/runner_rust && cargo run -- ../   # pass the vectors directory
+
+# Python (checks kappa_core directly; stdlib only):
+python3 vectors/runner_python/run.py
 ```
 
 Exit 0 iff every case passes (exact or within tolerance). `go test ./...` runs
-the Go unit tests that mirror the Python `verify_core.py` checks. All three
-reference runners (Go/Ruby/Rust) must pass the same vectors.
+the Go unit tests that mirror the Python `verify_core.py` checks. All four
+reference runners (Go/Ruby/Rust/Python) must pass the same 1031 vectors; the
+Python runner delegates to `kappa_core` (anchor/zeros/nonclosure/retention),
+with thin adapters that render its outputs in the vector shape.
 
 Regenerating the vectors (after changing the Python core):
 
