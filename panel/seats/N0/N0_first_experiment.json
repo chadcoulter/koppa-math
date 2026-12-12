@@ -1,0 +1,2144 @@
+{
+  "application": "Retention-by-default multi-actor estimator that keeps the anchored (q, r, kappa) triple of every differential measurement, attributes residuals/zeros by typed provenance, and reports bracket / inconsistent or an explicit in-span disclosure instead of collapsing to a fabricated point. Built on N1-N5; measured on N5 C1/C2/C6/C8 plus a deliberate in-span unmodeled actor (C7), against collapsed-scalar (B1) and min-norm (B2) baselines, quantifying erased and attributed quantities (not wall-time).",
+  "baseline": {
+    "B1_coarse_only": "Keeps only the anchor quotient q*L and discards the remainder; quantized to the anchor grid. The erasure of r is the point of the comparison, stated not hidden.",
+    "B2_value_only_point": "Full-precision OLS on [1, S, u] per actor, min-norm when rank deficient, no provenance and no non-closure. Matches K whenever the design is identifiable; not a strawman.",
+    "stated_caveat": "B1 discards r by construction; B2 has the same information as K in the full-precision case."
+  },
+  "bottom_line": "The retention-by-default estimator keeps the anchored (q,r,kappa) triple and measures what collapsing to q*L (B1) erases -- the sub-anchor remainder r (RMS r and mean r^2, with collapse_error == RMS r) -- while typed provenance attributes residuals/zeros by actor kind, zero source, and sign instead of letting a value key conflate equal values or zeros. It reports brackets that cover the truth when the design is rank deficient (C2), flags and brackets a detectable outside-basis influence (C6), reports inconsistent and withholds a point on prior/data conflict (C8), and -- the falsifier -- discloses that an in-span unmodeled actor (C7) is invisible to any residual test: K does not flag and reports confident wrong points exactly as B2 does, both misattributing the gain. It does not beat B2 on accuracy when the design is identifiable (C1), and it cannot resolve an in-span actor (C7). The added value is retention of the remainder on the coarse path, typed attribution, and honest non-closure with explicit disclosure of the limit -- not a better point estimate.",
+  "demo_path": "python3 n0_first_experiment.py            # writes N0_first_experiment.json, exits 0; python3 n0_first_experiment.py --verify    # runs claim checks, exits nonzero on failure; python3 n0_first_experiment.py --out x.json  # redirect. Deterministic: re-runs byte-identical.",
+  "end_user": "Multi-actor estimation/fusion engineer who fuses several sensors or actuators sharing a common signal and disturbance, needs per-actor offsets and scale/leak properties, and must know when the data cannot separate them -- and when an unmodeled actor shares a signature with a modeled regressor (invisible to any residual test).",
+  "falsifier": "The experiment fails its claim if, inside its stated conditions: (a) C1 shows K point error materially worse than B2 beyond the noise floor (it should match); (b) a bracket excludes the truth in a case the design identifies; (c) B1 matches K on a sub-anchor property where the remainder is the only carrier; (d) a detectable outside-basis actor (C6) goes unflagged; or (e) C7 is NOT disclosed as undetectable -- e.g., the experiment claims universal isolation, fails to report that K and B2 both fabricate the gain in C7, or omits the in-span disclosure. The known limit: an unmodeled actor in the span of X (C7) is undetectable by any residual test; that is the boundary of the claim, not a defect. Any claim of universal isolation would be falsified by C7.",
+  "measured": {
+    "conditions": [
+      {
+        "B1_coarse_only": {
+          "leak_err": 0.065867632151,
+          "offset_err": 0.010155098155,
+          "scale_err": 0.085072105623
+        },
+        "B2_fabrication_points": [],
+        "B2_value_point": {
+          "leak_err": 0.000583750576,
+          "offset_err": 0.000200616112,
+          "scale_err": 0.000512590722
+        },
+        "K_detail": [
+          {
+            "actor": "A1",
+            "all_truth_in_bracket": true,
+            "b": {
+              "bracket": [
+                0.029436280576,
+                0.031060580769
+              ],
+              "point": 0.030248430673,
+              "truth": 0.03,
+              "truth_in_bracket": true
+            },
+            "d": {
+              "bracket": [
+                0.245614018493,
+                0.253501686431
+              ],
+              "point": 0.249557852462,
+              "truth": 0.25,
+              "truth_in_bracket": true
+            },
+            "g": {
+              "bracket": [
+                0.0772510658,
+                0.081251289317
+              ],
+              "point": 0.079251177559,
+              "truth": 0.08,
+              "truth_in_bracket": true
+            },
+            "point": [
+              0.030248430673,
+              0.079251177559,
+              0.249557852462
+            ],
+            "resid_rms": 0.006139921398,
+            "status": "point",
+            "unmodeled": false
+          },
+          {
+            "actor": "A2",
+            "all_truth_in_bracket": true,
+            "b": {
+              "bracket": [
+                -0.050927035064,
+                -0.049332125373
+              ],
+              "point": -0.050129580218,
+              "truth": -0.05,
+              "truth_in_bracket": true
+            },
+            "d": {
+              "bracket": [
+                -0.154035089266,
+                -0.1462901428
+              ],
+              "point": -0.150162616033,
+              "truth": -0.15,
+              "truth_in_bracket": true
+            },
+            "g": {
+              "bracket": [
+                -0.121844506917,
+                -0.117916664463
+              ],
+              "point": -0.11988058569,
+              "truth": -0.12,
+              "truth_in_bracket": true
+            },
+            "point": [
+              -0.050129580218,
+              -0.11988058569,
+              -0.150162616033
+            ],
+            "resid_rms": 0.006028824098,
+            "status": "point",
+            "unmodeled": false
+          },
+          {
+            "actor": "A3",
+            "all_truth_in_bracket": true,
+            "b": {
+              "bracket": [
+                0.011517064447,
+                0.012893942324
+              ],
+              "point": 0.012205503386,
+              "truth": 0.012,
+              "truth_in_bracket": true
+            },
+            "d": {
+              "bracket": [
+                0.075762286396,
+                0.082448461486
+              ],
+              "point": 0.079105373941,
+              "truth": 0.08,
+              "truth_in_bracket": true
+            },
+            "g": {
+              "bracket": [
+                0.028766349394,
+                0.032157236921
+              ],
+              "point": 0.030461793157,
+              "truth": 0.03,
+              "truth_in_bracket": true
+            },
+            "point": [
+              0.012205503386,
+              0.030461793157,
+              0.079105373941
+            ],
+            "resid_rms": 0.00520465489,
+            "status": "point",
+            "unmodeled": false
+          }
+        ],
+        "K_koppa": {
+          "design_rank": 3,
+          "resid_rms": [
+            0.006139921398,
+            0.006028824098,
+            0.00520465489
+          ],
+          "statuses": [
+            "point",
+            "point",
+            "point"
+          ],
+          "unmodeled_flags": [
+            false,
+            false,
+            false
+          ]
+        },
+        "K_point_max_err": 0.000894626059,
+        "K_point_n": 9,
+        "K_point_rms": {
+          "b": 0.000200616112,
+          "d": 0.000583750576,
+          "g": 0.000512590722
+        },
+        "T": 240,
+        "attributed": {
+          "actor_kind_attribution": [
+            {
+              "B2_attribution": "point only (no provenance)",
+              "B2_has_provenance": false,
+              "K_attribution": "identified point (no non-closure)",
+              "K_status": "point",
+              "actor": "A1"
+            },
+            {
+              "B2_attribution": "point only (no provenance)",
+              "B2_has_provenance": false,
+              "K_attribution": "identified point (no non-closure)",
+              "K_status": "point",
+              "actor": "A2"
+            },
+            {
+              "B2_attribution": "point only (no provenance)",
+              "B2_has_provenance": false,
+              "K_attribution": "identified point (no non-closure)",
+              "K_status": "point",
+              "actor": "A3"
+            }
+          ],
+          "identical_residual_conflation": {
+            "note": "value key collapses A1/A2; provenance keeps both",
+            "typed_keyed_len": 3,
+            "value_keyed_len": 2
+          },
+          "misattributed_gain_note": null,
+          "resolve_typed_independent": [
+            "indeterminate"
+          ],
+          "resolve_typed_shared": [
+            "ratio",
+            2,
+            3
+          ],
+          "signed_zero_distinct": true,
+          "zero_provenance": {
+            "core_keys_distinct_intrinsic_vs_inherited_shared": true,
+            "groups": {
+              "A1|intrinsic_zero|+1": 0.0,
+              "A2|inherited_shared_zero|+1": 0.0,
+              "A3|inherited_shared_zero|+1": 0.0
+            },
+            "note": "one intrinsic zero + one shared realization across A2/A3; a value key collapses to one, a typed key keeps both",
+            "typed_keyed_len": 3,
+            "value_keyed_len": 1
+          }
+        },
+        "condition": "C1_well_conditioned",
+        "erased": {
+          "b1_collapses_to_qL_only": true,
+          "min_norm_erasure": {
+            "erased": true,
+            "invisible_to_residual": true,
+            "min_norm_repr": [
+              0,
+              0
+            ],
+            "note": "min-norm returns (0,0), erasing the true null (2,-2); both observation 0, so a residual/min-norm test cannot distinguish them -- the C7 / N4-E4 limit",
+            "same_observation": true,
+            "true_null": [
+              2,
+              -2
+            ]
+          },
+          "null_direction_invisible": {
+            "indistinguishable_by_observation": true,
+            "null": [
+              1,
+              -1
+            ]
+          },
+          "per_actor": [
+            {
+              "actor": "A1",
+              "anchored_reconstructs_exactly": true,
+              "collapse_cost_mean_r2": 0.186772021901,
+              "collapse_error_equals_remainder_rms": true,
+              "quotient_q_range": [
+                -1,
+                0
+              ],
+              "remainder_rms_r": 0.432171287687
+            },
+            {
+              "actor": "A2",
+              "anchored_reconstructs_exactly": true,
+              "collapse_cost_mean_r2": 0.722134484723,
+              "collapse_error_equals_remainder_rms": true,
+              "quotient_q_range": [
+                -1,
+                0
+              ],
+              "remainder_rms_r": 0.849784963813
+            },
+            {
+              "actor": "A3",
+              "anchored_reconstructs_exactly": true,
+              "collapse_cost_mean_r2": 0.191064446854,
+              "collapse_error_equals_remainder_rms": true,
+              "quotient_q_range": [
+                -1,
+                0
+              ],
+              "remainder_rms_r": 0.437109193284
+            }
+          ]
+        },
+        "noise_elimination": {
+          "differential_resid_rms": 0.006139921398,
+          "ratio": 7.236898013077,
+          "single_channel_resid_rms": 0.044433984967
+        },
+        "open_reporting": {
+          "B2_has_nonclosure": false,
+          "B2_statuses": [
+            "point",
+            "point",
+            "point"
+          ],
+          "K_statuses": [
+            "point",
+            "point",
+            "point"
+          ],
+          "K_withholds_point": false,
+          "bracket_coverage": {
+            "covered": 9,
+            "total": 9
+          },
+          "c7_falsifier_disclosure": null,
+          "inconsistent_detected": false,
+          "unmodeled_flags": [
+            false,
+            false,
+            false
+          ]
+        },
+        "truth": {
+          "b": [
+            0.03,
+            -0.05,
+            0.012
+          ],
+          "d": [
+            0.25,
+            -0.15,
+            0.08
+          ],
+          "g": [
+            0.08,
+            -0.12,
+            0.03
+          ]
+        }
+      },
+      {
+        "B1_coarse_only": {
+          "leak_err": 0.173974135374,
+          "offset_err": 0.016362151563,
+          "scale_err": 0.084917946015
+        },
+        "B2_fabrication_points": [
+          {
+            "B2_error": 0.085222587131,
+            "B2_point": 0.165222587131,
+            "actor": "A1",
+            "property": "g",
+            "truth": 0.08
+          },
+          {
+            "B2_error": -0.084777412869,
+            "B2_point": 0.165222587131,
+            "actor": "A1",
+            "property": "d",
+            "truth": 0.25
+          },
+          {
+            "B2_error": -0.014858072532,
+            "B2_point": -0.134858072532,
+            "actor": "A2",
+            "property": "g",
+            "truth": -0.12
+          },
+          {
+            "B2_error": 0.015141927468,
+            "B2_point": -0.134858072532,
+            "actor": "A2",
+            "property": "d",
+            "truth": -0.15
+          },
+          {
+            "B2_error": 0.025319978605,
+            "B2_point": 0.055319978605,
+            "actor": "A3",
+            "property": "g",
+            "truth": 0.03
+          },
+          {
+            "B2_error": -0.024680021395,
+            "B2_point": 0.055319978605,
+            "actor": "A3",
+            "property": "d",
+            "truth": 0.08
+          }
+        ],
+        "B2_value_point": {
+          "leak_err": 0.051722307104,
+          "offset_err": 0.000373071423,
+          "scale_err": 0.052040858926
+        },
+        "K_detail": [
+          {
+            "actor": "A1",
+            "all_truth_in_bracket": true,
+            "b": {
+              "bracket": [
+                0.029560536032,
+                0.031094549472
+              ],
+              "point": 0.030327542752,
+              "truth": 0.03,
+              "truth_in_bracket": true
+            },
+            "d": {
+              "bracket": [
+                0.030445174261,
+                0.5
+              ],
+              "point": 0.165222587131,
+              "truth": 0.25,
+              "truth_in_bracket": true
+            },
+            "g": {
+              "bracket": [
+                -0.169554825739,
+                0.3
+              ],
+              "point": 0.165222587131,
+              "truth": 0.08,
+              "truth_in_bracket": true
+            },
+            "point": [
+              0.030327542752,
+              0.165222587131,
+              0.165222587131
+            ],
+            "resid_rms": 0.005899850635,
+            "status": "bracket",
+            "unmodeled": false
+          },
+          {
+            "actor": "A2",
+            "all_truth_in_bracket": true,
+            "b": {
+              "bracket": [
+                -0.051165437176,
+                -0.049672404947
+              ],
+              "point": -0.050418921061,
+              "truth": -0.05,
+              "truth_in_bracket": true
+            },
+            "d": {
+              "bracket": [
+                -0.5,
+                0.030283854937
+              ],
+              "point": -0.134858072532,
+              "truth": -0.15,
+              "truth_in_bracket": true
+            },
+            "g": {
+              "bracket": [
+                -0.3,
+                0.230283854937
+              ],
+              "point": -0.134858072532,
+              "truth": -0.12,
+              "truth_in_bracket": true
+            },
+            "point": [
+              -0.050418921061,
+              -0.134858072532,
+              -0.134858072532
+            ],
+            "resid_rms": 0.005742235963,
+            "status": "bracket",
+            "unmodeled": false
+          },
+          {
+            "actor": "A3",
+            "all_truth_in_bracket": true,
+            "b": {
+              "bracket": [
+                0.01160361181,
+                0.013130602735
+              ],
+              "point": 0.012367107273,
+              "truth": 0.012,
+              "truth_in_bracket": true
+            },
+            "d": {
+              "bracket": [
+                -0.189360042791,
+                0.410639957209
+              ],
+              "point": 0.055319978605,
+              "truth": 0.08,
+              "truth_in_bracket": true
+            },
+            "g": {
+              "bracket": [
+                -0.3,
+                0.3
+              ],
+              "point": 0.055319978605,
+              "truth": 0.03,
+              "truth_in_bracket": true
+            },
+            "point": [
+              0.012367107273,
+              0.055319978605,
+              0.055319978605
+            ],
+            "resid_rms": 0.005872841879,
+            "status": "bracket",
+            "unmodeled": false
+          }
+        ],
+        "K_koppa": {
+          "design_rank": 2,
+          "resid_rms": [
+            0.005899850635,
+            0.005742235963,
+            0.005872841879
+          ],
+          "statuses": [
+            "bracket",
+            "bracket",
+            "bracket"
+          ],
+          "unmodeled_flags": [
+            false,
+            false,
+            false
+          ]
+        },
+        "K_point_max_err": null,
+        "K_point_n": 0,
+        "K_point_rms": {
+          "b": null,
+          "d": null,
+          "g": null
+        },
+        "T": 240,
+        "attributed": {
+          "actor_kind_attribution": [
+            {
+              "B2_attribution": "point only (no provenance)",
+              "B2_has_provenance": false,
+              "K_attribution": "bracket: split not identifiable within prior box",
+              "K_status": "bracket",
+              "actor": "A1"
+            },
+            {
+              "B2_attribution": "point only (no provenance)",
+              "B2_has_provenance": false,
+              "K_attribution": "bracket: split not identifiable within prior box",
+              "K_status": "bracket",
+              "actor": "A2"
+            },
+            {
+              "B2_attribution": "point only (no provenance)",
+              "B2_has_provenance": false,
+              "K_attribution": "bracket: split not identifiable within prior box",
+              "K_status": "bracket",
+              "actor": "A3"
+            }
+          ],
+          "identical_residual_conflation": {
+            "note": "value key collapses A1/A2; provenance keeps both",
+            "typed_keyed_len": 3,
+            "value_keyed_len": 2
+          },
+          "misattributed_gain_note": null,
+          "resolve_typed_independent": [
+            "indeterminate"
+          ],
+          "resolve_typed_shared": [
+            "ratio",
+            2,
+            3
+          ],
+          "signed_zero_distinct": true,
+          "zero_provenance": {
+            "core_keys_distinct_intrinsic_vs_inherited_shared": true,
+            "groups": {
+              "A1|intrinsic_zero|+1": 0.0,
+              "A2|inherited_shared_zero|+1": 0.0,
+              "A3|inherited_shared_zero|+1": 0.0
+            },
+            "note": "one intrinsic zero + one shared realization across A2/A3; a value key collapses to one, a typed key keeps both",
+            "typed_keyed_len": 3,
+            "value_keyed_len": 1
+          }
+        },
+        "condition": "C2_collinear_u_eq_S",
+        "erased": {
+          "b1_collapses_to_qL_only": true,
+          "min_norm_erasure": {
+            "erased": true,
+            "invisible_to_residual": true,
+            "min_norm_repr": [
+              0,
+              0
+            ],
+            "note": "min-norm returns (0,0), erasing the true null (2,-2); both observation 0, so a residual/min-norm test cannot distinguish them -- the C7 / N4-E4 limit",
+            "same_observation": true,
+            "true_null": [
+              2,
+              -2
+            ]
+          },
+          "null_direction_invisible": {
+            "indistinguishable_by_observation": true,
+            "null": [
+              1,
+              -1
+            ]
+          },
+          "per_actor": [
+            {
+              "actor": "A1",
+              "anchored_reconstructs_exactly": true,
+              "collapse_cost_mean_r2": 0.367325126643,
+              "collapse_error_equals_remainder_rms": true,
+              "quotient_q_range": [
+                -1,
+                0
+              ],
+              "remainder_rms_r": 0.606073532373
+            },
+            {
+              "actor": "A2",
+              "anchored_reconstructs_exactly": true,
+              "collapse_cost_mean_r2": 0.490344104148,
+              "collapse_error_equals_remainder_rms": true,
+              "quotient_q_range": [
+                -1,
+                0
+              ],
+              "remainder_rms_r": 0.700245745541
+            },
+            {
+              "actor": "A3",
+              "anchored_reconstructs_exactly": true,
+              "collapse_cost_mean_r2": 0.406001101083,
+              "collapse_error_equals_remainder_rms": true,
+              "quotient_q_range": [
+                -1,
+                0
+              ],
+              "remainder_rms_r": 0.637182156909
+            }
+          ]
+        },
+        "noise_elimination": {
+          "differential_resid_rms": 0.005899850635,
+          "ratio": 8.812066491028,
+          "single_channel_resid_rms": 0.051989876084
+        },
+        "open_reporting": {
+          "B2_has_nonclosure": false,
+          "B2_statuses": [
+            "point",
+            "point",
+            "point"
+          ],
+          "K_statuses": [
+            "bracket",
+            "bracket",
+            "bracket"
+          ],
+          "K_withholds_point": false,
+          "bracket_coverage": {
+            "covered": 9,
+            "total": 9
+          },
+          "c7_falsifier_disclosure": null,
+          "inconsistent_detected": false,
+          "unmodeled_flags": [
+            false,
+            false,
+            false
+          ]
+        },
+        "truth": {
+          "b": [
+            0.03,
+            -0.05,
+            0.012
+          ],
+          "d": [
+            0.25,
+            -0.15,
+            0.08
+          ],
+          "g": [
+            0.08,
+            -0.12,
+            0.03
+          ]
+        }
+      },
+      {
+        "B1_coarse_only": {
+          "leak_err": 0.355435053133,
+          "offset_err": 0.045986895337,
+          "scale_err": 0.417719789978
+        },
+        "B2_fabrication_points": [
+          {
+            "B2_error": 0.801908414481,
+            "B2_point": 0.881908414481,
+            "actor": "A1",
+            "property": "g",
+            "truth": 0.08
+          },
+          {
+            "B2_error": -0.016320006171,
+            "B2_point": 0.233679993829,
+            "actor": "A1",
+            "property": "d",
+            "truth": 0.25
+          },
+          {
+            "B2_error": -0.641314765986,
+            "B2_point": -0.761314765986,
+            "actor": "A2",
+            "property": "g",
+            "truth": -0.12
+          },
+          {
+            "B2_error": 0.011235276492,
+            "B2_point": -0.138764723508,
+            "actor": "A2",
+            "property": "d",
+            "truth": -0.15
+          },
+          {
+            "B2_error": 0.482033048519,
+            "B2_point": 0.512033048519,
+            "actor": "A3",
+            "property": "g",
+            "truth": 0.03
+          }
+        ],
+        "B2_value_point": {
+          "leak_err": 0.012586656241,
+          "offset_err": 0.00055848933,
+          "scale_err": 0.654903960937
+        },
+        "K_detail": [
+          {
+            "actor": "A1",
+            "all_truth_in_bracket": true,
+            "b": {
+              "bracket": [
+                -0.2,
+                0.2
+              ],
+              "point": 0.030547336257,
+              "truth": 0.03,
+              "truth_in_bracket": true
+            },
+            "d": {
+              "bracket": [
+                -0.5,
+                0.5
+              ],
+              "point": 0.233679993829,
+              "truth": 0.25,
+              "truth_in_bracket": true
+            },
+            "g": {
+              "bracket": [
+                -0.3,
+                0.3
+              ],
+              "point": 0.881908414481,
+              "truth": 0.08,
+              "truth_in_bracket": true
+            },
+            "point": [
+              0.030547336257,
+              0.881908414481,
+              0.233679993829
+            ],
+            "resid_rms": 0.142056192738,
+            "status": "bracket",
+            "unmodeled": true
+          },
+          {
+            "actor": "A2",
+            "all_truth_in_bracket": true,
+            "b": {
+              "bracket": [
+                -0.2,
+                0.2
+              ],
+              "point": -0.050553599494,
+              "truth": -0.05,
+              "truth_in_bracket": true
+            },
+            "d": {
+              "bracket": [
+                -0.5,
+                0.5
+              ],
+              "point": -0.138764723508,
+              "truth": -0.15,
+              "truth_in_bracket": true
+            },
+            "g": {
+              "bracket": [
+                -0.3,
+                0.3
+              ],
+              "point": -0.761314765986,
+              "truth": -0.12,
+              "truth_in_bracket": true
+            },
+            "point": [
+              -0.050553599494,
+              -0.761314765986,
+              -0.138764723508
+            ],
+            "resid_rms": 0.112996965662,
+            "status": "bracket",
+            "unmodeled": true
+          },
+          {
+            "actor": "A3",
+            "all_truth_in_bracket": true,
+            "b": {
+              "bracket": [
+                -0.2,
+                0.2
+              ],
+              "point": 0.012574179081,
+              "truth": 0.012,
+              "truth_in_bracket": true
+            },
+            "d": {
+              "bracket": [
+                -0.5,
+                0.5
+              ],
+              "point": 0.070906172053,
+              "truth": 0.08,
+              "truth_in_bracket": true
+            },
+            "g": {
+              "bracket": [
+                -0.3,
+                0.3
+              ],
+              "point": 0.512033048519,
+              "truth": 0.03,
+              "truth_in_bracket": true
+            },
+            "point": [
+              0.012574179081,
+              0.512033048519,
+              0.070906172053
+            ],
+            "resid_rms": 0.085108571196,
+            "status": "bracket",
+            "unmodeled": true
+          }
+        ],
+        "K_koppa": {
+          "design_rank": 3,
+          "resid_rms": [
+            0.142056192738,
+            0.112996965662,
+            0.085108571196
+          ],
+          "statuses": [
+            "bracket",
+            "bracket",
+            "bracket"
+          ],
+          "unmodeled_flags": [
+            true,
+            true,
+            true
+          ]
+        },
+        "K_point_max_err": null,
+        "K_point_n": 0,
+        "K_point_rms": {
+          "b": null,
+          "d": null,
+          "g": null
+        },
+        "T": 240,
+        "attributed": {
+          "actor_kind_attribution": [
+            {
+              "B2_attribution": "point only (no provenance)",
+              "B2_has_provenance": false,
+              "K_attribution": "bracket: split not identifiable within prior box; unmodeled influence flagged",
+              "K_status": "bracket",
+              "actor": "A1"
+            },
+            {
+              "B2_attribution": "point only (no provenance)",
+              "B2_has_provenance": false,
+              "K_attribution": "bracket: split not identifiable within prior box; unmodeled influence flagged",
+              "K_status": "bracket",
+              "actor": "A2"
+            },
+            {
+              "B2_attribution": "point only (no provenance)",
+              "B2_has_provenance": false,
+              "K_attribution": "bracket: split not identifiable within prior box; unmodeled influence flagged",
+              "K_status": "bracket",
+              "actor": "A3"
+            }
+          ],
+          "identical_residual_conflation": {
+            "note": "value key collapses A1/A2; provenance keeps both",
+            "typed_keyed_len": 3,
+            "value_keyed_len": 2
+          },
+          "misattributed_gain_note": {
+            "note": "B2 attributes the unmodeled influence to gain (no provenance); in C7 both K and B2 misattribute it to gain because w == S is in span"
+          },
+          "resolve_typed_independent": [
+            "indeterminate"
+          ],
+          "resolve_typed_shared": [
+            "ratio",
+            2,
+            3
+          ],
+          "signed_zero_distinct": true,
+          "zero_provenance": {
+            "core_keys_distinct_intrinsic_vs_inherited_shared": true,
+            "groups": {
+              "A1|intrinsic_zero|+1": 0.0,
+              "A2|inherited_shared_zero|+1": 0.0,
+              "A3|inherited_shared_zero|+1": 0.0
+            },
+            "note": "one intrinsic zero + one shared realization across A2/A3; a value key collapses to one, a typed key keeps both",
+            "typed_keyed_len": 3,
+            "value_keyed_len": 1
+          }
+        },
+        "condition": "C6_unmodeled_actor",
+        "erased": {
+          "b1_collapses_to_qL_only": true,
+          "min_norm_erasure": {
+            "erased": true,
+            "invisible_to_residual": true,
+            "min_norm_repr": [
+              0,
+              0
+            ],
+            "note": "min-norm returns (0,0), erasing the true null (2,-2); both observation 0, so a residual/min-norm test cannot distinguish them -- the C7 / N4-E4 limit",
+            "same_observation": true,
+            "true_null": [
+              2,
+              -2
+            ]
+          },
+          "null_direction_invisible": {
+            "indistinguishable_by_observation": true,
+            "null": [
+              1,
+              -1
+            ]
+          },
+          "per_actor": [
+            {
+              "actor": "A1",
+              "anchored_reconstructs_exactly": true,
+              "collapse_cost_mean_r2": 0.34758102249,
+              "collapse_error_equals_remainder_rms": true,
+              "quotient_q_range": [
+                -1,
+                0
+              ],
+              "remainder_rms_r": 0.589560024502
+            },
+            {
+              "actor": "A2",
+              "anchored_reconstructs_exactly": true,
+              "collapse_cost_mean_r2": 0.310703180029,
+              "collapse_error_equals_remainder_rms": true,
+              "quotient_q_range": [
+                -1,
+                0
+              ],
+              "remainder_rms_r": 0.557407552899
+            },
+            {
+              "actor": "A3",
+              "anchored_reconstructs_exactly": true,
+              "collapse_cost_mean_r2": 0.359574527645,
+              "collapse_error_equals_remainder_rms": true,
+              "quotient_q_range": [
+                -1,
+                0
+              ],
+              "remainder_rms_r": 0.599645334882
+            }
+          ]
+        },
+        "noise_elimination": {
+          "differential_resid_rms": 0.142056192738,
+          "ratio": 1.055964735502,
+          "single_channel_resid_rms": 0.150006329991
+        },
+        "open_reporting": {
+          "B2_has_nonclosure": false,
+          "B2_statuses": [
+            "point",
+            "point",
+            "point"
+          ],
+          "K_statuses": [
+            "bracket",
+            "bracket",
+            "bracket"
+          ],
+          "K_withholds_point": false,
+          "bracket_coverage": {
+            "covered": 9,
+            "total": 9
+          },
+          "c7_falsifier_disclosure": null,
+          "inconsistent_detected": false,
+          "unmodeled_flags": [
+            true,
+            true,
+            true
+          ]
+        },
+        "truth": {
+          "b": [
+            0.03,
+            -0.05,
+            0.012
+          ],
+          "d": [
+            0.25,
+            -0.15,
+            0.08
+          ],
+          "g": [
+            0.08,
+            -0.12,
+            0.03
+          ]
+        }
+      },
+      {
+        "B1_coarse_only": {
+          "leak_err": 0.065867632151,
+          "offset_err": 0.010155098155,
+          "scale_err": 0.085072105623
+        },
+        "B2_fabrication_points": [],
+        "B2_value_point": {
+          "leak_err": 0.000583750576,
+          "offset_err": 0.000200616112,
+          "scale_err": 0.000512590722
+        },
+        "K_detail": [
+          {
+            "actor": "A1",
+            "point": [
+              0.030248430673,
+              0.079251177559,
+              0.249557852462
+            ],
+            "resid_rms": 0.006139921398,
+            "status": "inconsistent",
+            "unmodeled": false
+          },
+          {
+            "actor": "A2",
+            "point": [
+              -0.050129580218,
+              -0.11988058569,
+              -0.150162616033
+            ],
+            "resid_rms": 0.006028824098,
+            "status": "inconsistent",
+            "unmodeled": false
+          },
+          {
+            "actor": "A3",
+            "point": [
+              0.012205503386,
+              0.030461793157,
+              0.079105373941
+            ],
+            "resid_rms": 0.00520465489,
+            "status": "inconsistent",
+            "unmodeled": false
+          }
+        ],
+        "K_koppa": {
+          "design_rank": 3,
+          "resid_rms": [
+            0.006139921398,
+            0.006028824098,
+            0.00520465489
+          ],
+          "statuses": [
+            "inconsistent",
+            "inconsistent",
+            "inconsistent"
+          ],
+          "unmodeled_flags": [
+            false,
+            false,
+            false
+          ]
+        },
+        "K_point_max_err": null,
+        "K_point_n": 0,
+        "K_point_rms": {
+          "b": null,
+          "d": null,
+          "g": null
+        },
+        "T": 240,
+        "attributed": {
+          "actor_kind_attribution": [
+            {
+              "B2_attribution": "point only (no provenance)",
+              "B2_has_provenance": false,
+              "K_attribution": "inconsistent: prior/data conflict (withholds point)",
+              "K_status": "inconsistent",
+              "actor": "A1"
+            },
+            {
+              "B2_attribution": "point only (no provenance)",
+              "B2_has_provenance": false,
+              "K_attribution": "inconsistent: prior/data conflict (withholds point)",
+              "K_status": "inconsistent",
+              "actor": "A2"
+            },
+            {
+              "B2_attribution": "point only (no provenance)",
+              "B2_has_provenance": false,
+              "K_attribution": "inconsistent: prior/data conflict (withholds point)",
+              "K_status": "inconsistent",
+              "actor": "A3"
+            }
+          ],
+          "identical_residual_conflation": {
+            "note": "value key collapses A1/A2; provenance keeps both",
+            "typed_keyed_len": 3,
+            "value_keyed_len": 2
+          },
+          "misattributed_gain_note": null,
+          "resolve_typed_independent": [
+            "indeterminate"
+          ],
+          "resolve_typed_shared": [
+            "ratio",
+            2,
+            3
+          ],
+          "signed_zero_distinct": true,
+          "zero_provenance": {
+            "core_keys_distinct_intrinsic_vs_inherited_shared": true,
+            "groups": {
+              "A1|intrinsic_zero|+1": 0.0,
+              "A2|inherited_shared_zero|+1": 0.0,
+              "A3|inherited_shared_zero|+1": 0.0
+            },
+            "note": "one intrinsic zero + one shared realization across A2/A3; a value key collapses to one, a typed key keeps both",
+            "typed_keyed_len": 3,
+            "value_keyed_len": 1
+          }
+        },
+        "condition": "C8_prior_data_conflict",
+        "erased": {
+          "b1_collapses_to_qL_only": true,
+          "min_norm_erasure": {
+            "erased": true,
+            "invisible_to_residual": true,
+            "min_norm_repr": [
+              0,
+              0
+            ],
+            "note": "min-norm returns (0,0), erasing the true null (2,-2); both observation 0, so a residual/min-norm test cannot distinguish them -- the C7 / N4-E4 limit",
+            "same_observation": true,
+            "true_null": [
+              2,
+              -2
+            ]
+          },
+          "null_direction_invisible": {
+            "indistinguishable_by_observation": true,
+            "null": [
+              1,
+              -1
+            ]
+          },
+          "per_actor": [
+            {
+              "actor": "A1",
+              "anchored_reconstructs_exactly": true,
+              "collapse_cost_mean_r2": 0.186772021901,
+              "collapse_error_equals_remainder_rms": true,
+              "quotient_q_range": [
+                -1,
+                0
+              ],
+              "remainder_rms_r": 0.432171287687
+            },
+            {
+              "actor": "A2",
+              "anchored_reconstructs_exactly": true,
+              "collapse_cost_mean_r2": 0.722134484723,
+              "collapse_error_equals_remainder_rms": true,
+              "quotient_q_range": [
+                -1,
+                0
+              ],
+              "remainder_rms_r": 0.849784963813
+            },
+            {
+              "actor": "A3",
+              "anchored_reconstructs_exactly": true,
+              "collapse_cost_mean_r2": 0.191064446854,
+              "collapse_error_equals_remainder_rms": true,
+              "quotient_q_range": [
+                -1,
+                0
+              ],
+              "remainder_rms_r": 0.437109193284
+            }
+          ]
+        },
+        "noise_elimination": {
+          "differential_resid_rms": 0.006139921398,
+          "ratio": 7.236898013077,
+          "single_channel_resid_rms": 0.044433984967
+        },
+        "open_reporting": {
+          "B2_has_nonclosure": false,
+          "B2_statuses": [
+            "point",
+            "point",
+            "point"
+          ],
+          "K_statuses": [
+            "inconsistent",
+            "inconsistent",
+            "inconsistent"
+          ],
+          "K_withholds_point": true,
+          "bracket_coverage": {
+            "covered": 0,
+            "total": 9
+          },
+          "c7_falsifier_disclosure": null,
+          "inconsistent_detected": true,
+          "unmodeled_flags": [
+            false,
+            false,
+            false
+          ]
+        },
+        "truth": {
+          "b": [
+            0.03,
+            -0.05,
+            0.012
+          ],
+          "d": [
+            0.25,
+            -0.15,
+            0.08
+          ],
+          "g": [
+            0.08,
+            -0.12,
+            0.03
+          ]
+        }
+      },
+      {
+        "B1_coarse_only": {
+          "leak_err": 0.207850421013,
+          "offset_err": 0.140727979897,
+          "scale_err": 0.657682346271
+        },
+        "B2_fabrication_points": [],
+        "B2_value_point": {
+          "leak_err": 0.000724860389,
+          "offset_err": 0.000370683727,
+          "scale_err": 0.816477793285
+        },
+        "K_detail": [
+          {
+            "actor": "A1",
+            "all_truth_in_bracket": false,
+            "b": {
+              "bracket": [
+                0.029273817309,
+                0.03070926657
+              ],
+              "point": 0.02999154194,
+              "truth": 0.03,
+              "truth_in_bracket": true
+            },
+            "d": {
+              "bracket": [
+                0.246599454974,
+                0.25357005509
+              ],
+              "point": 0.250084755032,
+              "truth": 0.25,
+              "truth_in_bracket": true
+            },
+            "g": {
+              "bracket": [
+                1.078584771679,
+                1.082119905096
+              ],
+              "point": 1.080352338388,
+              "truth": 0.08,
+              "truth_in_bracket": false
+            },
+            "point": [
+              0.02999154194,
+              1.080352338388,
+              0.250084755032
+            ],
+            "resid_rms": 0.005426057125,
+            "status": "point",
+            "unmodeled": false
+          },
+          {
+            "actor": "A2",
+            "all_truth_in_bracket": false,
+            "b": {
+              "bracket": [
+                -0.051053127214,
+                -0.049612120928
+              ],
+              "point": -0.050332624071,
+              "truth": -0.05,
+              "truth_in_bracket": true
+            },
+            "d": {
+              "bracket": [
+                -0.152798362687,
+                -0.145800777428
+              ],
+              "point": -0.149299570058,
+              "truth": -0.15,
+              "truth_in_bracket": true
+            },
+            "g": {
+              "bracket": [
+                -0.92141180916,
+                -0.917862990252
+              ],
+              "point": -0.919637399706,
+              "truth": -0.12,
+              "truth_in_bracket": false
+            },
+            "point": [
+              -0.050332624071,
+              -0.919637399706,
+              -0.149299570058
+            ],
+            "resid_rms": 0.00544706291,
+            "status": "point",
+            "unmodeled": false
+          },
+          {
+            "actor": "A3",
+            "all_truth_in_bracket": false,
+            "b": {
+              "bracket": [
+                0.010688883058,
+                0.012212920302
+              ],
+              "point": 0.01145090168,
+              "truth": 0.012,
+              "truth_in_bracket": true
+            },
+            "d": {
+              "bracket": [
+                0.077338106504,
+                0.084738893477
+              ],
+              "point": 0.08103849999,
+              "truth": 0.08,
+              "truth_in_bracket": true
+            },
+            "g": {
+              "bracket": [
+                0.627942645692,
+                0.631695947977
+              ],
+              "point": 0.629819296834,
+              "truth": 0.03,
+              "truth_in_bracket": false
+            },
+            "point": [
+              0.01145090168,
+              0.629819296834,
+              0.08103849999
+            ],
+            "resid_rms": 0.005760923337,
+            "status": "point",
+            "unmodeled": false
+          }
+        ],
+        "K_koppa": {
+          "design_rank": 3,
+          "resid_rms": [
+            0.005426057125,
+            0.00544706291,
+            0.005760923337
+          ],
+          "statuses": [
+            "point",
+            "point",
+            "point"
+          ],
+          "unmodeled_flags": [
+            false,
+            false,
+            false
+          ]
+        },
+        "K_point_max_err": 1.000352338388,
+        "K_point_n": 9,
+        "K_point_rms": {
+          "b": 0.000370683727,
+          "d": 0.000724860389,
+          "g": 0.816477793285
+        },
+        "T": 240,
+        "attributed": {
+          "actor_kind_attribution": [
+            {
+              "B2_attribution": "point only (no provenance)",
+              "B2_has_provenance": false,
+              "K_attribution": "identified point (no non-closure)",
+              "K_status": "point",
+              "actor": "A1"
+            },
+            {
+              "B2_attribution": "point only (no provenance)",
+              "B2_has_provenance": false,
+              "K_attribution": "identified point (no non-closure)",
+              "K_status": "point",
+              "actor": "A2"
+            },
+            {
+              "B2_attribution": "point only (no provenance)",
+              "B2_has_provenance": false,
+              "K_attribution": "identified point (no non-closure)",
+              "K_status": "point",
+              "actor": "A3"
+            }
+          ],
+          "identical_residual_conflation": {
+            "note": "value key collapses A1/A2; provenance keeps both",
+            "typed_keyed_len": 3,
+            "value_keyed_len": 2
+          },
+          "misattributed_gain_note": {
+            "note": "B2 attributes the unmodeled influence to gain (no provenance); in C7 both K and B2 misattribute it to gain because w == S is in span"
+          },
+          "resolve_typed_independent": [
+            "indeterminate"
+          ],
+          "resolve_typed_shared": [
+            "ratio",
+            2,
+            3
+          ],
+          "signed_zero_distinct": true,
+          "zero_provenance": {
+            "core_keys_distinct_intrinsic_vs_inherited_shared": true,
+            "groups": {
+              "A1|intrinsic_zero|+1": 0.0,
+              "A2|inherited_shared_zero|+1": 0.0,
+              "A3|inherited_shared_zero|+1": 0.0
+            },
+            "note": "one intrinsic zero + one shared realization across A2/A3; a value key collapses to one, a typed key keeps both",
+            "typed_keyed_len": 3,
+            "value_keyed_len": 1
+          }
+        },
+        "condition": "C7_unmodeled_in_span",
+        "erased": {
+          "b1_collapses_to_qL_only": true,
+          "min_norm_erasure": {
+            "erased": true,
+            "invisible_to_residual": true,
+            "min_norm_repr": [
+              0,
+              0
+            ],
+            "note": "min-norm returns (0,0), erasing the true null (2,-2); both observation 0, so a residual/min-norm test cannot distinguish them -- the C7 / N4-E4 limit",
+            "same_observation": true,
+            "true_null": [
+              2,
+              -2
+            ]
+          },
+          "null_direction_invisible": {
+            "indistinguishable_by_observation": true,
+            "null": [
+              1,
+              -1
+            ]
+          },
+          "per_actor": [
+            {
+              "actor": "A1",
+              "anchored_reconstructs_exactly": true,
+              "collapse_cost_mean_r2": 0.336101076269,
+              "collapse_error_equals_remainder_rms": true,
+              "quotient_q_range": [
+                -1,
+                0
+              ],
+              "remainder_rms_r": 0.579742249857
+            },
+            {
+              "actor": "A2",
+              "anchored_reconstructs_exactly": true,
+              "collapse_cost_mean_r2": 0.275888643877,
+              "collapse_error_equals_remainder_rms": true,
+              "quotient_q_range": [
+                -1,
+                0
+              ],
+              "remainder_rms_r": 0.525251029391
+            },
+            {
+              "actor": "A3",
+              "anchored_reconstructs_exactly": true,
+              "collapse_cost_mean_r2": 0.342204818774,
+              "collapse_error_equals_remainder_rms": true,
+              "quotient_q_range": [
+                -1,
+                0
+              ],
+              "remainder_rms_r": 0.584982750835
+            }
+          ]
+        },
+        "noise_elimination": {
+          "differential_resid_rms": 0.005426057125,
+          "ratio": 8.891280613392,
+          "single_channel_resid_rms": 0.04824459652
+        },
+        "open_reporting": {
+          "B2_has_nonclosure": false,
+          "B2_statuses": [
+            "point",
+            "point",
+            "point"
+          ],
+          "K_statuses": [
+            "point",
+            "point",
+            "point"
+          ],
+          "K_withholds_point": false,
+          "bracket_coverage": {
+            "covered": 6,
+            "total": 9
+          },
+          "c7_falsifier_disclosure": {
+            "B2_max_abs_gain_error": 1.000352338388,
+            "K_flagged_any": false,
+            "K_max_abs_gain_error": 1.000352338388,
+            "K_reports_confident_points": true,
+            "both_misattribute_to_gain": true,
+            "c7_is_in_span_unmodeled": true,
+            "disclosure": "C7: w == S lies in the span of X, so no residual test sees the unmodeled actor; K does not flag and reports confident wrong points exactly as B2 does. The open reporting discloses this limit rather than claiming universal isolation. This is the falsifier.",
+            "undetectable_by_residual_test": true
+          },
+          "inconsistent_detected": false,
+          "unmodeled_flags": [
+            false,
+            false,
+            false
+          ]
+        },
+        "truth": {
+          "b": [
+            0.03,
+            -0.05,
+            0.012
+          ],
+          "d": [
+            0.25,
+            -0.15,
+            0.08
+          ],
+          "g": [
+            0.08,
+            -0.12,
+            0.03
+          ]
+        }
+      }
+    ],
+    "core": {
+      "erasure": {
+        "b1_collapses_to_qL_only": true,
+        "min_norm_erasure": {
+          "erased": true,
+          "invisible_to_residual": true,
+          "min_norm_repr": [
+            0,
+            0
+          ],
+          "note": "min-norm returns (0,0), erasing the true null (2,-2); both observation 0, so a residual/min-norm test cannot distinguish them -- the C7 / N4-E4 limit",
+          "same_observation": true,
+          "true_null": [
+            2,
+            -2
+          ]
+        },
+        "null_direction_invisible": {
+          "indistinguishable_by_observation": true,
+          "null": [
+            1,
+            -1
+          ]
+        },
+        "per_actor": [
+          {
+            "actor": "A1",
+            "anchored_reconstructs_exactly": true,
+            "collapse_cost_mean_r2": 0.336101076269,
+            "collapse_error_equals_remainder_rms": true,
+            "quotient_q_range": [
+              -1,
+              0
+            ],
+            "remainder_rms_r": 0.579742249857
+          },
+          {
+            "actor": "A2",
+            "anchored_reconstructs_exactly": true,
+            "collapse_cost_mean_r2": 0.275888643877,
+            "collapse_error_equals_remainder_rms": true,
+            "quotient_q_range": [
+              -1,
+              0
+            ],
+            "remainder_rms_r": 0.525251029391
+          },
+          {
+            "actor": "A3",
+            "anchored_reconstructs_exactly": true,
+            "collapse_cost_mean_r2": 0.342204818774,
+            "collapse_error_equals_remainder_rms": true,
+            "quotient_q_range": [
+              -1,
+              0
+            ],
+            "remainder_rms_r": 0.584982750835
+          }
+        ]
+      },
+      "min_norm_erasure": {
+        "erased": true,
+        "erasure_per_component": [
+          2,
+          -2
+        ],
+        "invisible_to_residual": true,
+        "min_norm_norm": 0,
+        "min_norm_obs": 0,
+        "min_norm_repr": [
+          0,
+          0
+        ],
+        "same_observation": true,
+        "true": [
+          2,
+          -2
+        ],
+        "true_norm": 4,
+        "true_obs": 0
+      },
+      "null_direction_invisible": {
+        "indistinguishable_by_observation": true,
+        "null_direction": [
+          1,
+          -1
+        ],
+        "null_nonzero": true,
+        "null_obs": 0,
+        "zero_obs": 0
+      }
+    },
+    "core_integration": {
+      "imported_from_kappa_core": [
+        "kappa_core.retention.anchor_split (anchored triple q,r,kappa)",
+        "kappa_core.retention.collapse_vs_anchor / cost_of_discarding (erasure)",
+        "kappa_core.zeros.typed_key_zero / signed_zero_typed_distinct / resolve_typed (typed provenance)",
+        "kappa_core.nonclosure.min_norm_zero_fiber / null_direction_invisible / classify_2x2 (non-closure + erasure)"
+      ],
+      "note": "the experiment's anchor/provenance/non-closure measurements import kappa_core instead of re-deriving them; the N5 estimation model (scenario/OLS/bracket) is the model it is built on"
+    },
+    "edges": {
+      "E1_signed_zero_anchor": {
+        "dict_keyed_by_provenance_len": 2,
+        "dict_keyed_by_value_len": 1,
+        "division_by_signed_zero_numpy": [
+          "-inf",
+          "inf"
+        ],
+        "minus_zero": {
+          "kappa": 0.0,
+          "q": 0,
+          "r": 0.0,
+          "r_sign": -1.0,
+          "zero_kind": "negative_zero"
+        },
+        "plus_zero": {
+          "kappa": 0.0,
+          "q": 0,
+          "r": 0.0,
+          "r_sign": 1.0,
+          "zero_kind": "positive_zero"
+        },
+        "signed_zero_typed_distinct": true,
+        "value_equal": true
+      },
+      "E2_zero_provenance": {
+        "core_typed_keys_distinct": true,
+        "groups": {
+          "A1|intrinsic_zero|+1": 0.0,
+          "A2|inherited_shared_zero|+1": 0.0,
+          "A3|inherited_shared_zero|+1": 0.0
+        },
+        "note": "one intrinsic zero + one shared realization across A2/A3",
+        "provenance_keyed_len": 3,
+        "resolve_independent": [
+          "indeterminate"
+        ],
+        "resolve_shared": [
+          "ratio",
+          2,
+          3
+        ],
+        "value_keyed_len": 1
+      },
+      "E3_identical_residual_conflation": {
+        "note": "value key collapses A1/A2; provenance keeps both",
+        "provenance_keyed_len": 3,
+        "value_keyed_len": 2
+      },
+      "E4_signed_zero_division": {
+        "ieee754_numpy": {
+          "minus": "-inf",
+          "plus": "inf"
+        },
+        "note": "stdlib raises for both signs; the IEEE-754 result is +/-inf, and the sign is the observable a signed-zero-aware path must keep",
+        "stdlib": {
+          "minus": "ZeroDivisionError",
+          "plus": "ZeroDivisionError"
+        }
+      },
+      "E5_core_nonclosure_four_states": {
+        "bracket": "bracket",
+        "determined": "determined",
+        "inconsistent": "inconsistent",
+        "min_norm_erasure": true,
+        "null_direction_invisible": true,
+        "unconstrained": "unconstrained"
+      }
+    },
+    "falsifier": "Fails if: (a) C1 K materially worse than B2; (b) a bracket excludes truth in an identified case; (c) B1 matches K on a sub-anchor property where the remainder is the carrier; (d) a detectable outside-basis actor (C6) goes unflagged; or (e) C7 is NOT disclosed as undetectable (claiming universal isolation, or failing to report that K and B2 both fabricate the gain in C7). Known limit: an in-span unmodeled actor (C7) is undetectable by any residual test -- the boundary, not a defect; any claim of universal isolation is falsified by C7.",
+    "scenario": {
+      "T": 240,
+      "actors": [
+        "A1",
+        "A2",
+        "A3"
+      ],
+      "anchor": "dx = q*L + r, L = 1.0 span; kappa = signed nearest-anchor residual (kappa_core.retention.anchor_split)",
+      "conditions_run": [
+        "C1_well_conditioned",
+        "C2_collinear_u_eq_S",
+        "C6_unmodeled_actor",
+        "C8_prior_data_conflict",
+        "C7_unmodeled_in_span"
+      ],
+      "differential": "dx_i = b_i + g_i*S + d_i*u + (e_0 - e_i)",
+      "measures": "erased / attributed / open-reporting quantities (not wall-time)",
+      "model": "raw_i = S + b_i + g_i*S + d_i*u + n_c + e_i; reference b0=g0=d0=0",
+      "n_actors": 3,
+      "simulation_only": true
+    },
+    "summary": {
+      "C1_well_conditioned": {
+        "B2_max_err": 0.000583750576,
+        "K_point_max_err": 0.000894626059,
+        "K_statuses": [
+          "point",
+          "point",
+          "point"
+        ],
+        "attributed": {
+          "signed_zero_distinct": true,
+          "zero_provenance_typed_vs_value": 3
+        },
+        "erased": {
+          "b1_remainder_rms_per_actor": [
+            0.432171287687,
+            0.849784963813,
+            0.437109193284
+          ],
+          "min_norm_erasure": true
+        },
+        "noise_elimination": {
+          "differential_resid_rms": 0.006139921398,
+          "ratio": 7.236898013077,
+          "single_channel_resid_rms": 0.044433984967
+        },
+        "note": "full rank: K reports points and matches B2 to within noise; koppa adds retention/attribution/honesty, not accuracy, when identifiable",
+        "open_reporting": {
+          "bracket_coverage": {
+            "covered": 9,
+            "total": 9
+          },
+          "inconsistent_detected": false
+        }
+      },
+      "C2_collinear_u_eq_S": {
+        "B2_fabrication_count": 6,
+        "K_point_max_err": null,
+        "K_statuses": [
+          "bracket",
+          "bracket",
+          "bracket"
+        ],
+        "attributed": {
+          "zero_provenance_typed_vs_value": 3
+        },
+        "bracket_coverage": {
+          "covered": 9,
+          "total": 9
+        },
+        "erased": {
+          "b1_remainder_rms_per_actor": [
+            0.606073532373,
+            0.700245745541,
+            0.637182156909
+          ],
+          "min_norm_erasure": true
+        },
+        "note": "rank deficient: K brackets and covers the truth 9/9; B2 min-norm fabricates the g/d split",
+        "open_reporting": {
+          "bracket_coverage": {
+            "covered": 9,
+            "total": 9
+          },
+          "inconsistent_detected": false
+        }
+      },
+      "C6_unmodeled_actor": {
+        "B2_fabrication_count": 5,
+        "K_statuses": [
+          "bracket",
+          "bracket",
+          "bracket"
+        ],
+        "K_unmodeled_flags": [
+          true,
+          true,
+          true
+        ],
+        "attributed": {
+          "misattributed_gain_note": true
+        },
+        "bracket_coverage": {
+          "covered": 9,
+          "total": 9
+        },
+        "erased": {
+          "min_norm_erasure": true
+        },
+        "note": "outside-basis influence: K flags all 3 and brackets 9/9; B2 stays confident and fabricates",
+        "open_reporting": {
+          "bracket_coverage": {
+            "covered": 9,
+            "total": 9
+          },
+          "unmodeled_flags": [
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "C7_unmodeled_in_span": {
+        "B2_max_err": 0.816477793285,
+        "K_point_max_err": 1.000352338388,
+        "K_statuses": [
+          "point",
+          "point",
+          "point"
+        ],
+        "K_unmodeled_flags": [
+          false,
+          false,
+          false
+        ],
+        "attributed": {
+          "misattributed_gain_note": true
+        },
+        "bracket_coverage": {
+          "covered": 6,
+          "total": 9
+        },
+        "c7_falsifier_disclosure": {
+          "B2_max_abs_gain_error": 1.000352338388,
+          "K_flagged_any": false,
+          "K_max_abs_gain_error": 1.000352338388,
+          "K_reports_confident_points": true,
+          "both_misattribute_to_gain": true,
+          "c7_is_in_span_unmodeled": true,
+          "disclosure": "C7: w == S lies in the span of X, so no residual test sees the unmodeled actor; K does not flag and reports confident wrong points exactly as B2 does. The open reporting discloses this limit rather than claiming universal isolation. This is the falsifier.",
+          "undetectable_by_residual_test": true
+        },
+        "erased": {
+          "min_norm_erasure": true,
+          "note": "in-span influence erased from the residual; min-norm erases the true null"
+        },
+        "note": "in-span unmodeled (w == S): no residual signature, K does not flag and reports confident wrong points exactly as B2 does, both misattributing the gain. The open reporting discloses this limit (the falsifier).",
+        "open_reporting": {
+          "c7_falsifier_disclosure": true,
+          "unmodeled_flags": [
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "C8_prior_data_conflict": {
+        "B2_reports_point": true,
+        "K_point_n": 0,
+        "K_statuses": [
+          "inconsistent",
+          "inconsistent",
+          "inconsistent"
+        ],
+        "note": "full-rank data with a stale b prior: K reports inconsistent and withholds a point; B2 reports the data point (third non-closure status)",
+        "open_reporting": {
+          "K_withholds_point": true,
+          "inconsistent_detected": true
+        }
+      },
+      "core": {
+        "erasure_example": {
+          "b1_collapses_to_qL_only": true,
+          "min_norm_erasure": {
+            "erased": true,
+            "invisible_to_residual": true,
+            "min_norm_repr": [
+              0,
+              0
+            ],
+            "note": "min-norm returns (0,0), erasing the true null (2,-2); both observation 0, so a residual/min-norm test cannot distinguish them -- the C7 / N4-E4 limit",
+            "same_observation": true,
+            "true_null": [
+              2,
+              -2
+            ]
+          },
+          "null_direction_invisible": {
+            "indistinguishable_by_observation": true,
+            "null": [
+              1,
+              -1
+            ]
+          },
+          "per_actor": [
+            {
+              "actor": "A1",
+              "anchored_reconstructs_exactly": true,
+              "collapse_cost_mean_r2": 0.336101076269,
+              "collapse_error_equals_remainder_rms": true,
+              "quotient_q_range": [
+                -1,
+                0
+              ],
+              "remainder_rms_r": 0.579742249857
+            },
+            {
+              "actor": "A2",
+              "anchored_reconstructs_exactly": true,
+              "collapse_cost_mean_r2": 0.275888643877,
+              "collapse_error_equals_remainder_rms": true,
+              "quotient_q_range": [
+                -1,
+                0
+              ],
+              "remainder_rms_r": 0.525251029391
+            },
+            {
+              "actor": "A3",
+              "anchored_reconstructs_exactly": true,
+              "collapse_cost_mean_r2": 0.342204818774,
+              "collapse_error_equals_remainder_rms": true,
+              "quotient_q_range": [
+                -1,
+                0
+              ],
+              "remainder_rms_r": 0.584982750835
+            }
+          ]
+        },
+        "min_norm_erasure": {
+          "erased": true,
+          "erasure_per_component": [
+            2,
+            -2
+          ],
+          "invisible_to_residual": true,
+          "min_norm_norm": 0,
+          "min_norm_obs": 0,
+          "min_norm_repr": [
+            0,
+            0
+          ],
+          "same_observation": true,
+          "true": [
+            2,
+            -2
+          ],
+          "true_norm": 4,
+          "true_obs": 0
+        },
+        "null_direction_invisible": {
+          "indistinguishable_by_observation": true,
+          "null_direction": [
+            1,
+            -1
+          ],
+          "null_nonzero": true,
+          "null_obs": 0,
+          "zero_obs": 0
+        }
+      },
+      "edges": {
+        "E1_signed_zero_anchor": {
+          "dict_keyed_by_provenance_len": 2,
+          "dict_keyed_by_value_len": 1,
+          "division_by_signed_zero_numpy": [
+            "-inf",
+            "inf"
+          ],
+          "minus_zero": {
+            "kappa": 0.0,
+            "q": 0,
+            "r": 0.0,
+            "r_sign": -1.0,
+            "zero_kind": "negative_zero"
+          },
+          "plus_zero": {
+            "kappa": 0.0,
+            "q": 0,
+            "r": 0.0,
+            "r_sign": 1.0,
+            "zero_kind": "positive_zero"
+          },
+          "signed_zero_typed_distinct": true,
+          "value_equal": true
+        },
+        "E2_zero_provenance": {
+          "core_typed_keys_distinct": true,
+          "groups": {
+            "A1|intrinsic_zero|+1": 0.0,
+            "A2|inherited_shared_zero|+1": 0.0,
+            "A3|inherited_shared_zero|+1": 0.0
+          },
+          "note": "one intrinsic zero + one shared realization across A2/A3",
+          "provenance_keyed_len": 3,
+          "resolve_independent": [
+            "indeterminate"
+          ],
+          "resolve_shared": [
+            "ratio",
+            2,
+            3
+          ],
+          "value_keyed_len": 1
+        },
+        "E3_identical_residual_conflation": {
+          "note": "value key collapses A1/A2; provenance keeps both",
+          "provenance_keyed_len": 3,
+          "value_keyed_len": 2
+        },
+        "E4_signed_zero_division": {
+          "ieee754_numpy": {
+            "minus": "-inf",
+            "plus": "inf"
+          },
+          "note": "stdlib raises for both signs; the IEEE-754 result is +/-inf, and the sign is the observable a signed-zero-aware path must keep",
+          "stdlib": {
+            "minus": "ZeroDivisionError",
+            "plus": "ZeroDivisionError"
+          }
+        },
+        "E5_core_nonclosure_four_states": {
+          "bracket": "bracket",
+          "determined": "determined",
+          "inconsistent": "inconsistent",
+          "min_norm_erasure": true,
+          "null_direction_invisible": true,
+          "unconstrained": "unconstrained"
+        }
+      }
+    }
+  },
+  "use_cases": [
+    {
+      "condition": "C1 (identifiable) and every condition; B1 erasure per actor",
+      "formula": "dx = q*L + r; B1 keeps q*L; cost_of_discarding = MSE(q*L)-MSE(q*L+r) = mean(r^2)",
+      "id": "UC1 retention-by-default (q,r,kappa) vs collapsed-scalar",
+      "statement": "Keeping (q,r,kappa) as the default retains the sub-anchor remainder r that a collapsed q*L baseline discards; the erasure is measured (RMS r and collapse cost mean r^2, with collapse_error == RMS r)."
+    },
+    {
+      "condition": "E1-E3 edges; per-actor attribution in every condition",
+      "formula": "typed key (actor, zero_kind, sign); value key dict[r]=actor collapses equal values/zeros",
+      "id": "UC2 typed-provenance attribution vs value-key conflation",
+      "statement": "Residuals/zeros are attributed by typed provenance (actor kind, zero source, sign) so equal values or zeros from different actors are not conflated; the conflation (value-key len vs typed-key len) is measured."
+    },
+    {
+      "condition": "C2/C3 brackets, C6 flag, C8 inconsistent, C7 disclosure",
+      "formula": "rank<3 -> null-space bracket within prior box; prior conflict -> inconsistent; corr(resid,w)>3/sqrt(T) -> flag; w in span -> undetectable, disclosed",
+      "id": "UC3 non-closure and honest open reporting",
+      "statement": "Rank deficiency reports a bracket (truth-covering) or inconsistent (prior/data conflict, withholds point); a detectable outside-basis influence refuses a confident point; an in-span unmodeled actor is disclosed as undetectable (C7) rather than claimed resolved."
+    },
+    {
+      "condition": "core (min_norm_zero_fiber); C7 falsifier",
+      "formula": "obs(2,-2)=obs(0,0)=0; min_norm returns (0,0), erasing (2,-2)",
+      "id": "UC4 min-norm erasure of the true null (the C7 limit)",
+      "statement": "Min-norm returns (0,0), erasing the true null (2,-2) that shares observation 0; a residual/min-norm test cannot distinguish them -- the identifiability limit the experiment measures and discloses."
+    }
+  ]
+}
