@@ -1,0 +1,12 @@
+{
+  "name": "koppa-vectors-node",
+  "version": "1.0.0",
+  "description": "Node core + conformance runner for the koppa language-agnostic vectors",
+  "main": "src/koppa.js",
+  "bin": { "koppa-vectorcheck": "src/runner.js" },
+  "scripts": {
+    "check": "node src/runner.js"
+  },
+  "license": "MIT",
+  "engines": { "node": ">=18" }
+}

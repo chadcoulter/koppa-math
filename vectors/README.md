@@ -134,13 +134,18 @@ cd vectors/runner_rust && cargo run -- ../   # pass the vectors directory
 
 # Python (checks kappa_core directly; stdlib only):
 python3 vectors/runner_python/run.py
+
+# Node (core library + runner; no dependencies):
+node vectors/runner_node/src/runner.js
 ```
 
 Exit 0 iff every case passes (exact or within tolerance). `go test ./...` runs
-the Go unit tests that mirror the Python `verify_core.py` checks. All four
-reference runners (Go/Ruby/Rust/Python) must pass the same 1031 vectors; the
-Python runner delegates to `kappa_core` (anchor/zeros/nonclosure/retention),
-with thin adapters that render its outputs in the vector shape.
+the Go unit tests that mirror the Python `verify_core.py` checks. All five
+reference runners (Go/Ruby/Rust/Python/Node) must pass the same 1031 vectors.
+The Python runner delegates to `kappa_core` (anchor/zeros/nonclosure/retention)
+with thin adapters; the Node runner ships the core as a library
+(`vectors/runner_node/src/koppa.js`, also the package `main`) with the same
+adapters, so it is reusable, not just a checker.
 
 Regenerating the vectors (after changing the Python core):
 
