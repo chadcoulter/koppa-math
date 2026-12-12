@@ -94,6 +94,24 @@ import math
 import os
 import sys
 
+# shared kappa-core wiring: import the anchor/provenance/non-closure core instead
+# of re-deriving it (core_kappa_wiring wraps kappa_core).
+_w = os.path.dirname(os.path.abspath(__file__))
+for _ in range(8):
+    if os.path.exists(os.path.join(_w, 'core_kappa_wiring.py')):
+        break
+    _parent = os.path.dirname(_w)
+    if _parent == _w:
+        break
+    _w = _parent
+if _w not in sys.path:
+    sys.path.insert(0, _w)
+from core_kappa_wiring import (  # noqa: E402
+    anchor_split, min_norm_zero_fiber, null_direction_invisible, classify_2x2,
+    four_states_demo, typed_key_zero, resolve_typed, Prov, ZeroSource,
+    signed_zero_typed_distinct,
+)
+
 # ----------------------------------------------------------------------------
 # deterministic PRNG: SplitMix64 + Box-Muller (no reliance on random/seeding)
 # ----------------------------------------------------------------------------
@@ -133,25 +151,8 @@ class SplitMix64:
 
 
 # ----------------------------------------------------------------------------
-# anchored decomposition
+# anchored decomposition -- via kappa_core (core_kappa_wiring.anchor_split)
 # ----------------------------------------------------------------------------
-def anchor_split(x, L=1.0):
-    """Return (q, r, kappa, r_sign, zero_kind).
-
-    q      : int floor(x / L)            anchor-grid quotient
-    r      : float x - q*L               retained remainder in [0, L)
-    kappa  : float x - round(x/L)*L      signed nearest-anchor residual
-    r_sign : sign bit of r (+1.0 / -1.0) preserves -0.0
-    zero_kind : 'positive_zero' | 'negative_zero' | 'nonzero'
-    """
-    q = math.floor(x / L)
-    r = x - q * L
-    kappa = x - round(x / L) * L
-    if r == 0.0:
-        zero_kind = "negative_zero" if math.copysign(1.0, r) < 0 else "positive_zero"
-    else:
-        zero_kind = "nonzero"
-    return q, r, kappa, math.copysign(1.0, r), zero_kind
 
 
 # ----------------------------------------------------------------------------
@@ -713,6 +714,28 @@ def main():
     edges["E4_signed_zero_division"]["note"] = (
         "stdlib raises for both signs; the IEEE-754 result is +/-inf, and the "
         "sign is the observable that a signed-zero-aware path must keep")
+
+    # core-backed edges (imported from kappa_core via core_kappa_wiring, not re-derived)
+    edges["E2b_typed_provenance_core"] = {
+        "typed_key_zero_intrinsic": [ZeroSource.INTRINSIC.value, 0],
+        "typed_key_zero_inherited_shared": [ZeroSource.INHERITED_SHARED.value, 0],
+        "core_keys_distinct_intrinsic_vs_inherited_shared":
+            typed_key_zero(ZeroSource.INTRINSIC) != typed_key_zero(ZeroSource.INHERITED_SHARED),
+        "resolve_shared": resolve_typed(Prov.SHARED, 2, 3),
+        "resolve_independent": resolve_typed(Prov.INDEPENDENT, 2, 3),
+        "signed_zero_typed_distinct": signed_zero_typed_distinct(0.0, -0.0),
+        "note": "kappa_core.zeros: typed zero keys / typed resolution; shared cancels, "
+                "independent is indeterminate, signed zeros distinct by sign bit",
+    }
+    edges["E5_nonclosure_core"] = {
+        "four_states": four_states_demo(),
+        "min_norm_erasure": min_norm_zero_fiber(),
+        "null_direction_invisible": null_direction_invisible(),
+        "classify_bracket": classify_2x2((1,1,1,1),(1,1),bounds=(0,1))[0].value,
+        "classify_inconsistent": classify_2x2((1,0,0,0),(1,1),bounds=(0,1))[0].value,
+        "note": "kappa_core.nonclosure: four states; min-norm erases (2,-2)->(0,0); "
+                "null direction observation-indistinguishable",
+    }
 
     # ---- assemble measured document (exactly the 8 required keys) ----
     measured = {

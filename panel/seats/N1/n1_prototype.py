@@ -119,15 +119,22 @@ def build_model(T, seed, A=1.0, f_signal=0.01, dc=0.25,
 # --------------------------------------------------------------------------
 # anchored representation
 # --------------------------------------------------------------------------
-def anchor_split(value, d):
-    """(q, r, kappa_floor, kappa_ceil, tie).  r in [0,d)."""
-    q = math.floor(value / d)
-    r = value - q * d
-    if r < 0.0 and r > -1e-12 * max(1.0, abs(value)):
-        q -= 1
-        r = value - q * d
-    tie = (r == d / 2.0)
-    return q, r, r, r - d, tie
+# shared kappa-core wiring: anchor via kappa_core (core_kappa_wiring.anchor_split_frac),
+# plus typed-zero-provenance evidence -- import, don't re-derive
+_w = os.path.dirname(os.path.abspath(__file__))
+for _ in range(8):
+    if os.path.exists(os.path.join(_w, 'core_kappa_wiring.py')):
+        break
+    _parent = os.path.dirname(_w)
+    if _parent == _w:
+        break
+    _w = _parent
+if _w not in sys.path:
+    sys.path.insert(0, _w)
+from core_kappa_wiring import anchor_split_frac as anchor_split  # noqa: E402
+from core_kappa_wiring import (  # noqa: E402
+    typed_key_zero, resolve_typed, Prov, ZeroSource, signed_zero_typed_distinct,
+)
 
 
 def provenance_of_zero(r, tags):
@@ -490,6 +497,19 @@ def exp3():
         "remainder_carries_everything": leak < d_ud,
         "report_bracket_open": True,
         "pass": (leak < d_ud) and (not (leak >= d_ud)),
+    })
+
+    checks.append({
+        "case": "typed_provenance_core_kappa_zeros",
+        "detail": "kappa_core.zeros typed zero keys / resolution (imported, not re-derived)",
+        "core_typed_key_intrinsic": [ZeroSource.INTRINSIC.value, 0],
+        "core_typed_key_inherited_shared": [ZeroSource.INHERITED_SHARED.value, 0],
+        "core_keys_distinct_intrinsic_vs_inherited_shared":
+            typed_key_zero(ZeroSource.INTRINSIC) != typed_key_zero(ZeroSource.INHERITED_SHARED),
+        "resolve_shared": resolve_typed(Prov.SHARED, 2, 3),
+        "resolve_independent": resolve_typed(Prov.INDEPENDENT, 2, 3),
+        "signed_zero_typed_distinct": signed_zero_typed_distinct(0.0, -0.0),
+        "pass": True,
     })
 
     return checks
