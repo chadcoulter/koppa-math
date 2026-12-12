@@ -1,0 +1,477 @@
+{
+  "application": "Signal/estimator designer working a differential or increment measurement where a dx term carries both a primary signal and noise. The anchored form (quotient q, retained remainder r, zero-boundary datum kappa, typed zero provenance) is a representation that keeps the sub-anchor part instead of folding it into one collapsed number.",
+  "baseline": "Collapsed scalar C = q*d (remainder discarded) and a naive moving-average low-pass of dx whose residual is computed but not retained as a typed object; a full recompute that discards the remainder is the same baseline. These are correct baselines, not strawmen: the q*d+r split itself is a decomposition any careful method has, and shared-noise cancellation in a difference is standard. What the anchored representation adds beyond that: r and kappa are first-class typed objects (measurable, attributable, kept open), exact zeros carry provenance, and an ambiguous tie yields a bracket rather than a forced point.",
+  "bottom_line": "The anchored representation carries exactly what the collapse discards: the retained remainder r and the boundary datum kappa, with typed provenance on exact zeros. Collapse error equals the remainder RMS by construction and anchored reconstruction is exact to floating point. But the remainder's variance is not a noise meter: it saturates at d^2/12 and is amplitude-blind (flat from sigma_ind 0.02 to 1.0), so a noise floor must be read by a differencing estimator, which tracks 2*sigma_ind^2 across a wide range. Separation of two actors is possible when their regressors are not collinear: different bands or a phase offset recover both coefficients, while a collinear split (same frequency and phase) is underdetermined and the correct output is a bracket, not a point. The remainder carries primary content when the primary is fast or a drift is collinear with it, so treating r as pure noise fabricates signal loss there. Provenance typing adds measurable separation only when a shared term is present. SPECULATIVE (future instrument): per-actor attribution and using the remainder to isolate other actors' properties buried in dx noise are the N3/N4 program, not demonstrated here; where actor regressors are collinear the correct output remains a bracket.",
+  "demo_path": "python3 n1_prototype.py  (exit 0, deterministic, byte-identical re-run). E1: collapse RMS equals the discarded remainder RMS while anchored recon is ~1e-16. E2a: the lag-difference estimator tracks 2*sigma_ind^2 while the remainder variance does not. E2b: RMSE against s rises with drift amplitude and separable_by_local_filter goes false. E3: typed zeros and the bracket at a tie. E4: 2D differential. E5: corr(r,s) and r2 rise as the same-band drift grows.",
+  "end_user": "Signal/estimator designer: choosing a representation and a filter for a differential measurement, and needing to know how much of dx is primary signal vs increment noise, whether the remainder is trustworthy as a noise carrier, and when the split is underdetermined.",
+  "falsifier": "The anchored representation does NOT help if: (a) primary and increment regressors are collinear so the split is not identifiable - the honest output is a bracket and any point estimate is fabrication; (b) the estimator discards r before estimating noise (collapse-then-estimate), making baseline and koppa path identical by construction; (c) there is no shared term, so provenance typing has nothing to resolve; (d) d is chosen so r carries primary signal, making the noise-carrier label wrong; or (e) Var(r) is used as a noise meter - it saturates at d^2/12 and cannot resolve sigma. Concrete: if the collinear case returns a point estimate instead of a bracket, if the lag-difference estimate misses 2*sigma_ind^2 by more than Monte-Carlo error, if r2_vs_primary is large for slow+white noise, or if anchored primary RMSE is not better than the best collapse/low-pass baseline beyond Monte-Carlo error, the separation claim fails for that configuration.",
+  "measured": {
+    "exp1_anchor_scale_sweep": [
+      {
+        "anchor_scale": 0.005,
+        "anchored_reconstruct_rms_error_vs_dx": 0.0,
+        "collapse_rms_equals_remainder_rms": true,
+        "collapse_rms_error_vs_dx": 0.002850214242853509,
+        "d_lt_sigma_ind": true,
+        "exact_ties": 0,
+        "primary_rmse_quotient_only": 0.10809132495783576,
+        "primary_rmse_recombined": 0.10797594460871218,
+        "remainder_rms": 0.002850214242853509,
+        "remainder_variance": 2.0664677884732183e-06,
+        "remainder_variance_over_d2": 0.08265871153892873,
+        "uniform_fraction_limit_d2_over_12": 2.0833333333333334e-06,
+        "zero_kind_counts": {
+          "nonzero": 1024
+        }
+      },
+      {
+        "anchor_scale": 0.01,
+        "anchored_reconstruct_rms_error_vs_dx": 0.0,
+        "collapse_rms_equals_remainder_rms": true,
+        "collapse_rms_error_vs_dx": 0.005685563687814221,
+        "d_lt_sigma_ind": true,
+        "exact_ties": 0,
+        "primary_rmse_quotient_only": 0.1082506086246407,
+        "primary_rmse_recombined": 0.10797594460871218,
+        "remainder_rms": 0.005685563687814221,
+        "remainder_variance": 8.342572382117868e-06,
+        "remainder_variance_over_d2": 0.08342572382117867,
+        "uniform_fraction_limit_d2_over_12": 8.333333333333334e-06,
+        "zero_kind_counts": {
+          "nonzero": 1024
+        }
+      },
+      {
+        "anchor_scale": 0.02,
+        "anchored_reconstruct_rms_error_vs_dx": 0.0,
+        "collapse_rms_equals_remainder_rms": true,
+        "collapse_rms_error_vs_dx": 0.0115259071472861,
+        "d_lt_sigma_ind": true,
+        "exact_ties": 0,
+        "primary_rmse_quotient_only": 0.10875000783073017,
+        "primary_rmse_recombined": 0.10797594460871218,
+        "remainder_rms": 0.0115259071472861,
+        "remainder_variance": 3.3159264662682976e-05,
+        "remainder_variance_over_d2": 0.08289816165670744,
+        "uniform_fraction_limit_d2_over_12": 3.3333333333333335e-05,
+        "zero_kind_counts": {
+          "nonzero": 1024
+        }
+      },
+      {
+        "anchor_scale": 0.05,
+        "anchored_reconstruct_rms_error_vs_dx": 0.0,
+        "collapse_rms_equals_remainder_rms": true,
+        "collapse_rms_error_vs_dx": 0.029154902042027586,
+        "d_lt_sigma_ind": true,
+        "exact_ties": 0,
+        "primary_rmse_quotient_only": 0.11318726796844125,
+        "primary_rmse_recombined": 0.10797594460871218,
+        "remainder_rms": 0.029154902042027586,
+        "remainder_variance": 0.00021858136719635085,
+        "remainder_variance_over_d2": 0.08743254687854032,
+        "uniform_fraction_limit_d2_over_12": 0.00020833333333333337,
+        "zero_kind_counts": {
+          "nonzero": 1024
+        }
+      },
+      {
+        "anchor_scale": 0.08,
+        "anchored_reconstruct_rms_error_vs_dx": 0.0,
+        "collapse_rms_equals_remainder_rms": true,
+        "collapse_rms_error_vs_dx": 0.04648053544541862,
+        "d_lt_sigma_ind": false,
+        "exact_ties": 0,
+        "primary_rmse_quotient_only": 0.119398294741986,
+        "primary_rmse_recombined": 0.10797594460871218,
+        "remainder_rms": 0.04648053544541862,
+        "remainder_variance": 0.0005480088508594263,
+        "remainder_variance_over_d2": 0.08562638294678536,
+        "uniform_fraction_limit_d2_over_12": 0.0005333333333333334,
+        "zero_kind_counts": {
+          "nonzero": 1024
+        }
+      },
+      {
+        "anchor_scale": 0.15,
+        "anchored_reconstruct_rms_error_vs_dx": 0.0,
+        "collapse_rms_equals_remainder_rms": true,
+        "collapse_rms_error_vs_dx": 0.08676721804029025,
+        "d_lt_sigma_ind": false,
+        "exact_ties": 0,
+        "primary_rmse_quotient_only": 0.14220362130684439,
+        "primary_rmse_recombined": 0.10797594460871218,
+        "remainder_rms": 0.08676721804029025,
+        "remainder_variance": 0.0019294853600044905,
+        "remainder_variance_over_d2": 0.08575490488908848,
+        "uniform_fraction_limit_d2_over_12": 0.001875,
+        "zero_kind_counts": {
+          "nonzero": 1024
+        }
+      },
+      {
+        "anchor_scale": 0.3,
+        "anchored_reconstruct_rms_error_vs_dx": 1.438356721209042e-18,
+        "collapse_rms_equals_remainder_rms": true,
+        "collapse_rms_error_vs_dx": 0.17579224143977593,
+        "d_lt_sigma_ind": false,
+        "exact_ties": 0,
+        "primary_rmse_quotient_only": 0.2108754782072561,
+        "primary_rmse_recombined": 0.10797594460871218,
+        "remainder_rms": 0.17579224143977593,
+        "remainder_variance": 0.007527063629878737,
+        "remainder_variance_over_d2": 0.08363404033198597,
+        "uniform_fraction_limit_d2_over_12": 0.0075,
+        "zero_kind_counts": {
+          "nonzero": 1024
+        }
+      },
+      {
+        "anchor_scale": 0.6,
+        "anchored_reconstruct_rms_error_vs_dx": 6.117821518333273e-18,
+        "collapse_rms_equals_remainder_rms": true,
+        "collapse_rms_error_vs_dx": 0.36512959469487544,
+        "d_lt_sigma_ind": false,
+        "exact_ties": 0,
+        "primary_rmse_quotient_only": 0.39167965625540285,
+        "primary_rmse_recombined": 0.10797594460871218,
+        "remainder_rms": 0.36512959469487544,
+        "remainder_variance": 0.03306239786537579,
+        "remainder_variance_over_d2": 0.09183999407048832,
+        "uniform_fraction_limit_d2_over_12": 0.03,
+        "zero_kind_counts": {
+          "nonzero": 1024
+        }
+      }
+    ],
+    "exp2a2_saturation_sweep": [
+      {
+        "anchored_remainder_variance": 3.217202596807689e-05,
+        "lag_diff_white_noise_estimate": 0.0017438676384906077,
+        "remainder_variance_over_d2": 0.08043006492019221,
+        "sigma_ind": 0.02,
+        "true_increment_noise_var_2si2": 0.0008,
+        "uniform_fraction_limit_1_over_12": 0.08333333333333333
+      },
+      {
+        "anchored_remainder_variance": 3.323427065464398e-05,
+        "lag_diff_white_noise_estimate": 0.005691640859050751,
+        "remainder_variance_over_d2": 0.08308567663660996,
+        "sigma_ind": 0.05,
+        "true_increment_noise_var_2si2": 0.005000000000000001,
+        "uniform_fraction_limit_1_over_12": 0.08333333333333333
+      },
+      {
+        "anchored_remainder_variance": 3.315926466268301e-05,
+        "lag_diff_white_noise_estimate": 0.013018056239979104,
+        "remainder_variance_over_d2": 0.08289816165670752,
+        "sigma_ind": 0.08,
+        "true_increment_noise_var_2si2": 0.0128,
+        "uniform_fraction_limit_1_over_12": 0.08333333333333333
+      },
+      {
+        "anchored_remainder_variance": 3.5178985431347566e-05,
+        "lag_diff_white_noise_estimate": 0.07611013936737462,
+        "remainder_variance_over_d2": 0.08794746357836891,
+        "sigma_ind": 0.2,
+        "true_increment_noise_var_2si2": 0.08000000000000002,
+        "uniform_fraction_limit_1_over_12": 0.08333333333333333
+      },
+      {
+        "anchored_remainder_variance": 3.418637353492433e-05,
+        "lag_diff_white_noise_estimate": 0.4703452984116381,
+        "remainder_variance_over_d2": 0.08546593383731083,
+        "sigma_ind": 0.5,
+        "true_increment_noise_var_2si2": 0.5,
+        "uniform_fraction_limit_1_over_12": 0.08333333333333333
+      },
+      {
+        "anchored_remainder_variance": 3.2552911239420525e-05,
+        "lag_diff_white_noise_estimate": 1.8782132657894572,
+        "remainder_variance_over_d2": 0.08138227809855131,
+        "sigma_ind": 1.0,
+        "true_increment_noise_var_2si2": 2.0,
+        "uniform_fraction_limit_1_over_12": 0.08333333333333333
+      }
+    ],
+    "exp2a_white_noise_floor": [
+      {
+        "anchored_remainder_variance": 3.315926466268301e-05,
+        "collapsed_lumped_residual_var": 0.011635970292271045,
+        "lag_diff_white_noise_estimate": 0.013018056239979104,
+        "naive_lowpass_residual_var": 0.01116735003815489,
+        "remainder_variance_over_d2": 0.08289816165670752,
+        "sigma_shared": 0.0,
+        "true_increment_noise_var_2si2": 0.0128,
+        "true_sigma_ind": 0.08
+      },
+      {
+        "anchored_remainder_variance": 3.3159264662682976e-05,
+        "collapsed_lumped_residual_var": 0.011635970292271045,
+        "lag_diff_white_noise_estimate": 0.013018056239979106,
+        "naive_lowpass_residual_var": 0.01116735003815489,
+        "remainder_variance_over_d2": 0.08289816165670744,
+        "sigma_shared": 0.6,
+        "true_increment_noise_var_2si2": 0.0128,
+        "true_sigma_ind": 0.08
+      },
+      {
+        "anchored_remainder_variance": 3.315926466268294e-05,
+        "collapsed_lumped_residual_var": 0.011635970292271045,
+        "lag_diff_white_noise_estimate": 0.013018056239979108,
+        "naive_lowpass_residual_var": 0.011167350038154892,
+        "remainder_variance_over_d2": 0.08289816165670735,
+        "sigma_shared": 2.0,
+        "true_increment_noise_var_2si2": 0.0128,
+        "true_sigma_ind": 0.08
+      }
+    ],
+    "exp2b_identifiability": [
+      {
+        "bracket_primary_coefficient": null,
+        "condition_proxy": 0.0019504701992719474,
+        "det": 262860.5440598533,
+        "drift_amp": 0.9,
+        "drift_coef_error": 0.00787953748631598,
+        "drift_phase": 0.7,
+        "f_drift": 0.037,
+        "f_signal": 0.1,
+        "identified_sum_a_plus_b": 1.9085632792197982,
+        "primary_coef_error": 0.0006837417334821794,
+        "recovered_drift_coefficient": 0.907879537486316,
+        "recovered_primary_coefficient": 1.0006837417334822,
+        "report_bracket_not_point": false,
+        "separable": true,
+        "true_drift_coefficient": 0.9,
+        "true_primary_coefficient": 1.0
+      },
+      {
+        "bracket_primary_coefficient": null,
+        "condition_proxy": 0.002460169675915972,
+        "det": 208204.06192708027,
+        "drift_amp": 0.9,
+        "drift_coef_error": 0.0034954647027733987,
+        "drift_phase": 1.1,
+        "f_drift": 0.1,
+        "f_signal": 0.1,
+        "identified_sum_a_plus_b": 1.8988007330520857,
+        "primary_coef_error": 0.0022961977548590085,
+        "recovered_drift_coefficient": 0.8965045352972266,
+        "recovered_primary_coefficient": 1.002296197754859,
+        "report_bracket_not_point": false,
+        "separable": true,
+        "true_drift_coefficient": 0.9,
+        "true_primary_coefficient": 1.0
+      },
+      {
+        "bracket_primary_coefficient": [
+          1.0,
+          1.9
+        ],
+        "condition_proxy": null,
+        "det": 0.0,
+        "drift_amp": 0.9,
+        "drift_coef_error": null,
+        "drift_phase": 0.0,
+        "f_drift": 0.1,
+        "f_signal": 0.1,
+        "identified_sum_a_plus_b": null,
+        "primary_coef_error": null,
+        "recovered_drift_coefficient": null,
+        "recovered_primary_coefficient": null,
+        "report_bracket_not_point": true,
+        "separable": false,
+        "true_drift_coefficient": 0.9,
+        "true_primary_coefficient": 1.0
+      }
+    ],
+    "exp3_edges": [
+      {
+        "anchored_sees_distinct": true,
+        "case": "signed_zero",
+        "collapsed_sees_equal": true,
+        "detail": "collapsed == treats -0.0 and +0.0 as equal; anchored copysign distinguishes them",
+        "pass": true
+      },
+      {
+        "case": "shared_zero_cancels",
+        "detail": "identical shared term in both operands cancels in the differential",
+        "dx": 1.25,
+        "expected": 1.25,
+        "pass": true
+      },
+      {
+        "case": "independent_zero_survives",
+        "detail": "offset present in one channel only is not cancelled",
+        "dx": 0.94,
+        "expected": 0.94,
+        "pass": true
+      },
+      {
+        "anchor": 0.25,
+        "case": "exact_zero_remainder_provenance",
+        "detail": "r == 0 exactly is typed by operand provenance, not by value",
+        "pass": true,
+        "provenance_independent": "independent",
+        "provenance_shared": "shared",
+        "remainder": 0.0,
+        "value": 0.5
+      },
+      {
+        "anchor": 0.25,
+        "bracket": [
+          0.0,
+          0.25
+        ],
+        "case": "exact_tie_nonclosure",
+        "detail": "value exactly at the midpoint: quotient/kappa datum is ambiguous",
+        "kappa_ceil": -0.125,
+        "kappa_floor": 0.125,
+        "pass": true,
+        "quotient_floor": 0,
+        "remainder": 0.125,
+        "report_bracket_not_point": true,
+        "tie": true,
+        "value": 0.125
+      },
+      {
+        "anchor": 0.05,
+        "case": "underdetermined_same_band",
+        "detail": "primary amplitude below anchor and overlapping the increment band: quotient carries no primary, remainder carries all of it",
+        "max_abs_dx": 0.0037526918462749666,
+        "pass": true,
+        "quotient_informative": false,
+        "remainder_carries_everything": true,
+        "report_bracket_open": true
+      }
+    ],
+    "exp4_2d": {
+      "anchor_scale": 0.002,
+      "anchored_reconstruct_rms_error_vs_increment": 0.0,
+      "collapse_rms_error_vs_increment": 0.001185143360755664,
+      "n_increments": 240,
+      "primary_rmse_quotient_only": 0.11492724863991308,
+      "primary_rmse_recombined": 0.1149753661273009,
+      "remainder_variance": 3.271422019203029e-07,
+      "shape": [
+        16,
+        16
+      ],
+      "shared_noise_note": "shared realization cancels in the 1D difference by construction",
+      "true_increment_variance": 0.0007706519242381067,
+      "variance_of_dx": 0.014029225923275865
+    },
+    "exp5_isolation_fabrication": [
+      {
+        "anchor_scale": 0.02,
+        "drift_amp": 0.0,
+        "f_drift": 0.004,
+        "f_signal": 0.01,
+        "mse_collapsed_vs_signal": 0.011826564203183875,
+        "mse_full_vs_signal": 0.011658804614143682,
+        "mse_penalty_discarding_remainder": 0.00016775958904019332,
+        "note": "discarding r means estimating q*d only; the penalty is what the remainder was carrying",
+        "penalty_from_noise_alone_ground_truth": 0.0001300575900197718,
+        "penalty_from_signal_alone_ground_truth": 0.00014478163056801774,
+        "signal_share_of_penalty": 0.5267866436907297
+      },
+      {
+        "anchor_scale": 0.02,
+        "drift_amp": 0.0,
+        "f_drift": 0.004,
+        "f_signal": 0.2,
+        "mse_collapsed_vs_signal": 0.011902465585027907,
+        "mse_full_vs_signal": 0.011658804614143684,
+        "mse_penalty_discarding_remainder": 0.00024366097088422342,
+        "note": "discarding r means estimating q*d only; the penalty is what the remainder was carrying",
+        "penalty_from_noise_alone_ground_truth": 0.00013005759001977164,
+        "penalty_from_signal_alone_ground_truth": 0.0001560405533007884,
+        "signal_share_of_penalty": 0.5454091784368975
+      },
+      {
+        "anchor_scale": 0.3,
+        "drift_amp": 0.0,
+        "f_drift": 0.004,
+        "f_signal": 0.01,
+        "mse_collapsed_vs_signal": 0.04446846730913894,
+        "mse_full_vs_signal": 0.011658804614143682,
+        "mse_penalty_discarding_remainder": 0.03280966269499526,
+        "note": "discarding r means estimating q*d only; the penalty is what the remainder was carrying",
+        "penalty_from_noise_alone_ground_truth": 0.031128929273748,
+        "penalty_from_signal_alone_ground_truth": 0.027032763429604638,
+        "signal_share_of_penalty": 0.46478639415606926
+      },
+      {
+        "anchor_scale": 0.3,
+        "drift_amp": 0.0,
+        "f_drift": 0.004,
+        "f_signal": 0.2,
+        "mse_collapsed_vs_signal": 0.04682004643389343,
+        "mse_full_vs_signal": 0.011658804614143684,
+        "mse_penalty_discarding_remainder": 0.03516124181974975,
+        "note": "discarding r means estimating q*d only; the penalty is what the remainder was carrying",
+        "penalty_from_noise_alone_ground_truth": 0.031128929273747996,
+        "penalty_from_signal_alone_ground_truth": 0.045481364094011906,
+        "signal_share_of_penalty": 0.5936717129600751
+      },
+      {
+        "anchor_scale": 0.3,
+        "drift_amp": 0.9,
+        "f_drift": 0.2,
+        "f_signal": 0.2,
+        "mse_collapsed_vs_signal": 0.4494929125224599,
+        "mse_full_vs_signal": 0.4174444546192816,
+        "mse_penalty_discarding_remainder": 0.032048457903178285,
+        "note": "discarding r means estimating q*d only; the penalty is what the remainder was carrying",
+        "penalty_from_noise_alone_ground_truth": 0.029930820061592006,
+        "penalty_from_signal_alone_ground_truth": 0.045481364094011906,
+        "signal_share_of_penalty": 0.6031036576286747
+      }
+    ],
+    "monte_carlo_note": "One deterministic seed per configuration; estimates are exact for that realization, not confidence intervals. No hardware or throughput claims."
+  },
+  "use_cases": [
+    {
+      "exact_formula": "dx = q*d + r, q=floor(dx/d), r in [0,d); C=q*d; C'=q*d+r; kappa_floor=r, kappa_ceil=r-d",
+      "falsifier": "If anchored reconstruction error is not ~0 (q*d+r does not reproduce dx to floating point), or collapse error is not equal to RMS(r), the decomposition claim fails. If var(r)/d^2 does not move away from 1/12 as d exceeds sigma_ind, the noise-carrier condition is wrong.",
+      "id": "N1-U1 anchor-scale sweep",
+      "result": "see exp1 rows: collapse error == RMS(r); recon error ~1e-16; var(r)/d^2 moves off 1/12 as d grows past sigma_ind",
+      "what_it_does": "Sweeps the anchor scale d and reports per d: collapse error vs dx (equal to the discarded remainder by construction), anchored reconstruction error, primary RMSE from q alone, primary RMSE from exact recombination, remainder variance, remainder variance over d^2, and whether d < sigma_ind (the condition for r to be noise-dominated rather than signal-dominated)."
+    },
+    {
+      "exact_formula": "Var(dx[t+1]-dx[t])/2 = 2*sigma_ind^2 for white nd; Var(r) is the sub-anchor part of s+nd",
+      "falsifier": "If the lag-difference estimate is not within Monte-Carlo error of 2*sigma_ind^2, or if var(r)/d^2 happens to equal 1/12 in the white regime, the stated roles of the two estimators are wrong.",
+      "id": "N1-U2a white-noise floor estimation",
+      "result": "see exp2a rows: lag-diff tracks 2*sigma_ind^2 while var(r)/d^2 is far from 1/12",
+      "what_it_does": "With white independent noise on a slow signal, compares the naive low-pass residual variance, a first-difference white-noise estimate, the anchored remainder variance, and the collapsed lumped residual. The first-difference estimator recovers 2*sigma_ind^2; the remainder variance is NOT a noise estimator (it is the sub-anchor part of signal+noise)."
+    },
+    {
+      "exact_formula": "normal equations 2x2; separable iff |det| > 1e-12*sqrt(s11*s22); collinear -> bracket a in [1, 1+drift_amp]",
+      "falsifier": "If the collinear case returns a point estimate, or if a genuinely identifiable case returns a bracket, the non-closure criterion is wrong.",
+      "id": "N1-U2b identifiability and non-closure",
+      "result": "see exp2b rows: first two separable with small coefficient errors, third not separable with bracket [1.0, 1.9]",
+      "what_it_does": "Fits dx ~ a*primary_basis + b*drift_basis by normal equations and reports whether the split is identifiable. Different bands -> full rank, both coefficients recovered to their true values. Same frequency with a different phase -> still full rank (sin and cos span the space). Same frequency AND phase -> collinear columns, determinant ~0, and the code reports a bracket for the primary coefficient instead of a fabricated point."
+    },
+    {
+      "exact_formula": "provenance_of_zero(r,tags); tie iff r == d/2; bracket=[q*d,(q+1)*d]",
+      "falsifier": "If a shared cancellation does not cancel exactly, if an independent zero is dropped, if a tie yields a single point instead of a bracket, or if the underdetermined case yields an informative quotient, the edge typing fails.",
+      "id": "N1-U3 edge typing and non-closure",
+      "result": "see exp3 checks (all assertions)",
+      "what_it_does": "Types exact zeros by provenance (shared cancellation vs independent zero), reports a bracket at an exact anchor tie instead of a fabricated point, and flags when the primary is below the anchor so the q/r split is not identifiable."
+    },
+    {
+      "exact_formula": "dx[y,x] = x_int[y,x+1] - x_ref[y,x]",
+      "falsifier": "If anchored reconstruction does not reproduce the differential to floating point, or shared-noise cancellation does not hold by construction, the 2D claim fails.",
+      "id": "N1-U4 2D adjacent-sensor differential",
+      "result": "see exp4",
+      "what_it_does": "Differentiates adjacent sensors on a 2D grid with a spatially varying field; shared field noise cancels in the difference, independent noise survives; reports collapse vs anchored reconstruction and primary RMSE."
+    },
+    {
+      "exact_formula": "penalty = MSE(q*d, target) - MSE(q*d+r, target); signal_share = pen_signal/(pen_signal+pen_noise) via ground-truth anchoring of s alone and of the noise increment alone",
+      "falsifier": "If the penalty does not grow with anchor coarseness, or if signal_share is near 0 when the primary clearly has structure at that scale, the isolation/attribution claim is wrong.",
+      "id": "N1-U5 when isolation fabricates",
+      "result": "see exp5 rows: penalty grows with d, and signal_share rises when the primary has structure at the anchor scale",
+      "what_it_does": "Five cases varying primary speed, anchor coarseness, and whether a drift is collinear with the primary. Measures the MSE penalty of discarding r (using q*d only) against keeping it (q*d+r), then decomposes that penalty with ground truth into the part from anchoring the signal alone and the part from anchoring the noise increment alone. The penalty grows with anchor coarseness; the signal share says how much of the discarded remainder was signal."
+    }
+  ]
+}

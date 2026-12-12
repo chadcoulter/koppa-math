@@ -1,0 +1,552 @@
+{
+  "application": {
+    "title": "Remainder as information carrier: recovering a buried offset from the division-anchor remainder / quotient-rule numerator",
+    "what_it_is": "A simulation prototype of x_t = b + a*t + eta_t decomposed into a quotient (zero-mean part kept by differencing), a remainder (level in ker C), and a kappa anchor datum (scale d, anchor position t0, reference zero). Two extra routes: a division anchor x = q*d + n and a quotient-rule numerator y = (x_i - x_ref)/d. It measures what the remainder recovers about the buried offset b and where identifiability stops.",
+    "what_it_is_not": "Simulation only: not a hardware, calibration, or throughput result. The remainder estimator is ordinary OLS with an intercept; the contribution is the representation, the typed anchor/provenance, and the non-closure rules, not a new statistic."
+  },
+  "end_user": "Signal/estimator designer or measurement analyst who must recover a buried parameter (additive offset, zero-boundary numerator, or scale) from a differential/increment record carrying signal and noise, and who needs to know when that parameter is identifiable and when to report a bracket or leave it open.",
+  "use_cases": [
+    {
+      "id": "UC1",
+      "name": "Level/offset lost by differencing",
+      "situation": "A record with a constant offset b and a trend; an analyst collapses to increments to kill drift.",
+      "what_koppa_does": "Retains the remainder mean(x) as a typed level with anchor kappa, so b is estimable while the quotient still gives the slope.",
+      "falsified_if": "Remainder error does not scale as sigma/sqrt(n) with the anchor-position factor, or the collapse error is not exactly |b|."
+    },
+    {
+      "id": "UC2",
+      "name": "Division-anchor remainder",
+      "situation": "Readings are normalized by a known anchor d; quotient q and remainder n are both available.",
+      "what_koppa_does": "Recovers b exactly from (q,n), bounds truncation error at d/2, and reports that n alone gives only b mod d.",
+      "falsified_if": "Reconstruction error is not ~0 or truncation error exceeds d/2."
+    },
+    {
+      "id": "UC3",
+      "name": "Quotient-rule numerator with a reference",
+      "situation": "A ratio of a reading to a reference; the numerator carries the difference of zeros.",
+      "what_koppa_does": "Shared zero recovers b; independent zero recovers b - b_ref and reports the bias floor instead of a point.",
+      "falsified_if": "Shared-zero bias is not ~0, or independent-zero bias shrinks with n."
+    },
+    {
+      "id": "UC4",
+      "name": "Underdetermination / independent zeros",
+      "situation": "Two actors with independent zeros observed only through a differential channel.",
+      "what_koppa_does": "Reports rank/nullity and the identifiable combination b1-b2, leaving the orthogonal complement open.",
+      "falsified_if": "The design matrix has rank 2 with only a differential channel, or shift invariance is not exact."
+    }
+  ],
+  "baseline": {
+    "name": "Collapse/truncate: discard the remainder, fit the quotient only, force the level to 0",
+    "why_it_is_correct": "Differencing is the right way to remove drift and is genuinely blind to any constant; forcing the level to 0 is the standard collapse when the level is uninteresting. The baseline is competent at the slope and exactly blind to b, which is the property under test.",
+    "what_it_adds": "None by construction: it discards the remainder. A careful full-record OLS with intercept is also reported so the note can separate what the koppa representation adds from what any careful method adds.",
+    "not_a_strawman": true
+  },
+  "measured": {
+    "setup": {
+      "model": "x_t = b + a*t + eta_t, eta ~ N(0, sigma^2) iid",
+      "decomposition": "quotient q = C x (increments); remainder r = mean(x) in ker C; kappa = (anchor scale d, anchor position t0, reference zero)",
+      "C_kernel": "ker C = span{1}; b is annihilated by differencing",
+      "extraction": "level at anchor t0: b_hat = r - slope*(t0 - tbar); variance factor 1/n + (t0-tbar)^2/Sxx",
+      "seed": 20261211,
+      "n_default": 256,
+      "a_trend": 0.7,
+      "b_true": 3.0,
+      "sigma": 1.0,
+      "anchor_d": 1.0,
+      "z95": 1.959963984540054,
+      "python": "3.14.9",
+      "determinism": "fixed seed, explicit Box-Muller, fixed iteration order, no timestamps or hash-order dependence"
+    },
+    "E1_collapse_blindness": {
+      "claim": "With identical noise, the collapsed quotient is invariant to b to machine precision; the remainder estimate is not.",
+      "n": 256,
+      "sigma": 1.0,
+      "quotient_change_max": 4.547473508864641e-13,
+      "quotient_change_tolerance": 1e-09,
+      "quotient_invariant": true,
+      "baseline_level_error_is_abs_b": true,
+      "baseline_b_hat_constant": true,
+      "sweep": [
+        {
+          "b": -1000.0,
+          "quotient_max_change_vs_first": 0.0,
+          "baseline_b_hat": 0.0,
+          "baseline_level_error": 1000.0,
+          "koppa_b_hat": -999.8701387545008,
+          "koppa_level_error": 0.12986124549922806
+        },
+        {
+          "b": -3.0,
+          "quotient_max_change_vs_first": 1.7763568394002505e-13,
+          "baseline_b_hat": 0.0,
+          "baseline_level_error": 3.0,
+          "koppa_b_hat": -2.870138754500772,
+          "koppa_level_error": 0.12986124549922806
+        },
+        {
+          "b": -1.0,
+          "quotient_max_change_vs_first": 1.7763568394002505e-13,
+          "baseline_b_hat": 0.0,
+          "baseline_level_error": 1.0,
+          "koppa_b_hat": -0.8701387545007719,
+          "koppa_level_error": 0.12986124549922806
+        },
+        {
+          "b": 0.0,
+          "quotient_max_change_vs_first": 1.7763568394002505e-13,
+          "baseline_b_hat": 0.0,
+          "baseline_level_error": 0.0,
+          "koppa_b_hat": 0.12986124549922806,
+          "koppa_level_error": 0.12986124549922806
+        },
+        {
+          "b": 1.0,
+          "quotient_max_change_vs_first": 1.7763568394002505e-13,
+          "baseline_b_hat": 0.0,
+          "baseline_level_error": 1.0,
+          "koppa_b_hat": 1.129861245499228,
+          "koppa_level_error": 0.12986124549922806
+        },
+        {
+          "b": 3.0,
+          "quotient_max_change_vs_first": 1.7763568394002505e-13,
+          "baseline_b_hat": 0.0,
+          "baseline_level_error": 3.0,
+          "koppa_b_hat": 3.129861245499228,
+          "koppa_level_error": 0.12986124549922806
+        },
+        {
+          "b": 1000.0,
+          "quotient_max_change_vs_first": 4.547473508864641e-13,
+          "baseline_b_hat": 0.0,
+          "baseline_level_error": 1000.0,
+          "koppa_b_hat": 1000.1298612454993,
+          "koppa_level_error": 0.12986124549934175
+        }
+      ]
+    },
+    "E2_accuracy_vs_n": {
+      "claim": "Collapse error is exactly |b| and never shrinks with n; boundary-offset and centroid-level errors scale as sigma/sqrt(n) with an anchor-position factor.",
+      "b": 3.0,
+      "sigma": 1.0,
+      "reps_per_n": 1500,
+      "note": "The centroid row targets L = b + a*tbar, not b: the raw remainder is the level at the record centroid. Both are legitimate parameters; which one you need is set by kappa's anchor position.",
+      "rows": [
+        {
+          "n": 8,
+          "target_boundary_b": 3.0,
+          "target_centroid_level": 5.449999999999999,
+          "rmse_collapse": 3.0,
+          "rmse_boundary_offset": 0.6492808142372917,
+          "rmse_centroid_level": 0.3549389908225432,
+          "rmse_slope_collapse": 0.2063514302360947,
+          "rmse_slope_remainder": 0.15446084384072048,
+          "theory_slope_endpoint_difference": 0.20203050891044216,
+          "theory_slope_ols": 0.1543033499620919,
+          "theory_boundary": 0.6454972243679028,
+          "theory_centroid": 0.35355339059327373,
+          "collapse_error_is_abs_b": true,
+          "boundary_ratio_to_sigma_over_sqrt_n": 1.8364434665660483
+        },
+        {
+          "n": 16,
+          "target_boundary_b": 3.0,
+          "target_centroid_level": 8.25,
+          "rmse_collapse": 3.0,
+          "rmse_boundary_offset": 0.47916798327720955,
+          "rmse_centroid_level": 0.2457222944186784,
+          "rmse_slope_collapse": 0.09616274191739244,
+          "rmse_slope_remainder": 0.05514522017424552,
+          "theory_slope_endpoint_difference": 0.09428090415820635,
+          "theory_slope_ols": 0.05423261445466404,
+          "theory_boundary": 0.4774318553161155,
+          "theory_centroid": 0.25,
+          "collapse_error_is_abs_b": true,
+          "boundary_ratio_to_sigma_over_sqrt_n": 1.9166719331088382
+        },
+        {
+          "n": 32,
+          "target_boundary_b": 3.0,
+          "target_centroid_level": 13.85,
+          "rmse_collapse": 3.0,
+          "rmse_boundary_offset": 0.3451614122086629,
+          "rmse_centroid_level": 0.17744293830305533,
+          "rmse_slope_collapse": 0.04663364177461966,
+          "rmse_slope_remainder": 0.01865257353258917,
+          "theory_slope_endpoint_difference": 0.04561979233461597,
+          "theory_slope_ols": 0.01914598952668709,
+          "theory_boundary": 0.3454246398538787,
+          "theory_centroid": 0.17677669529663687,
+          "collapse_error_is_abs_b": true,
+          "boundary_ratio_to_sigma_over_sqrt_n": 1.9525278014133662
+        },
+        {
+          "n": 64,
+          "target_boundary_b": 3.0,
+          "target_centroid_level": 25.049999999999997,
+          "rmse_collapse": 3.0,
+          "rmse_boundary_offset": 0.2503543198835516,
+          "rmse_centroid_level": 0.1257113510448279,
+          "rmse_slope_collapse": 0.021865713798729466,
+          "rmse_slope_remainder": 0.006877708522164666,
+          "theory_slope_endpoint_difference": 0.022447834323382463,
+          "theory_slope_ols": 0.006766649524509584,
+          "theory_boundary": 0.24709854776524345,
+          "theory_centroid": 0.125,
+          "collapse_error_is_abs_b": true,
+          "boundary_ratio_to_sigma_over_sqrt_n": 2.002834559068413
+        },
+        {
+          "n": 128,
+          "target_boundary_b": 3.0,
+          "target_centroid_level": 47.449999999999996,
+          "rmse_collapse": 3.0,
+          "rmse_boundary_offset": 0.17052633121865748,
+          "rmse_centroid_level": 0.08837932005509867,
+          "rmse_slope_collapse": 0.011108942923985503,
+          "rmse_slope_remainder": 0.002336799278359759,
+          "theory_slope_endpoint_difference": 0.011135539861205473,
+          "theory_slope_ols": 0.002392152830761564,
+          "theory_boundary": 0.17574591860688185,
+          "theory_centroid": 0.08838834764831843,
+          "collapse_error_is_abs_b": true,
+          "boundary_ratio_to_sigma_over_sqrt_n": 1.9292852028092156
+        },
+        {
+          "n": 256,
+          "target_boundary_b": 3.0,
+          "target_centroid_level": 92.25,
+          "rmse_collapse": 3.0,
+          "rmse_boundary_offset": 0.1235225147543077,
+          "rmse_centroid_level": 0.06046614201218678,
+          "rmse_slope_collapse": 0.005457991929269607,
+          "rmse_slope_remainder": 0.0008431473883054855,
+          "theory_slope_endpoint_difference": 0.00554593553871802,
+          "theory_slope_ols": 0.0008457343858491535,
+          "theory_boundary": 0.1246346801734795,
+          "theory_centroid": 0.0625,
+          "collapse_error_is_abs_b": true,
+          "boundary_ratio_to_sigma_over_sqrt_n": 1.9763602360689232
+        }
+      ]
+    },
+    "E3_division_anchor": {
+      "claim": "(q,n) is lossless and exact; truncation keeps q*d and drops n with error <= d/2; n alone gives b mod d only.",
+      "d": 1.0,
+      "rows": [
+        {
+          "b": 0.3,
+          "q": 0,
+          "n": 0.3,
+          "reconstruction_error": 0.0,
+          "truncation_error": 0.3,
+          "n_equals_b_mod_d": true
+        },
+        {
+          "b": -0.3,
+          "q": 0,
+          "n": -0.3,
+          "reconstruction_error": 0.0,
+          "truncation_error": 0.3,
+          "n_equals_b_mod_d": true
+        },
+        {
+          "b": 2.5,
+          "q": 3,
+          "n": -0.5,
+          "reconstruction_error": 0.0,
+          "truncation_error": 0.5,
+          "n_equals_b_mod_d": true
+        },
+        {
+          "b": -2.5,
+          "q": -3,
+          "n": 0.5,
+          "reconstruction_error": 0.0,
+          "truncation_error": 0.5,
+          "n_equals_b_mod_d": true
+        },
+        {
+          "b": 2.0,
+          "q": 2,
+          "n": 0.0,
+          "reconstruction_error": 0.0,
+          "truncation_error": 0.0,
+          "n_equals_b_mod_d": true
+        },
+        {
+          "b": -2.0,
+          "q": -2,
+          "n": 0.0,
+          "reconstruction_error": 0.0,
+          "truncation_error": 0.0,
+          "n_equals_b_mod_d": true
+        },
+        {
+          "b": 1000000.3,
+          "q": 1000000,
+          "n": 0.30000000004656613,
+          "reconstruction_error": 0.0,
+          "truncation_error": 0.30000000004656613,
+          "n_equals_b_mod_d": true
+        },
+        {
+          "b": -1000000.3,
+          "q": -1000000,
+          "n": -0.30000000004656613,
+          "reconstruction_error": 0.0,
+          "truncation_error": 0.30000000004656613,
+          "n_equals_b_mod_d": true
+        }
+      ],
+      "mod_d_identical_n": true,
+      "mod_d_n_spread": 4.6566306366457866e-11,
+      "mod_d_group": [
+        0.3,
+        1.3,
+        2.3,
+        1000000.3
+      ],
+      "mod_d_n_values": [
+        0.3,
+        0.30000000000000004,
+        0.2999999999999998,
+        0.30000000004656613
+      ],
+      "tie_half_up": {
+        "q": 3,
+        "n": -0.5,
+        "sum": 2.5
+      },
+      "tie_half_down": {
+        "q": 2,
+        "n": 0.5,
+        "sum": 2.5
+      },
+      "tie_remainder_sign_flips": true,
+      "tie_values_agree": true,
+      "signed_zero": {
+        "n_for_plus_0": 0.0,
+        "n_for_minus_0": -0.0,
+        "sign_plus": 1.0,
+        "sign_minus": -1.0,
+        "numerically_equal": true
+      },
+      "max_truncation_error": 0.5,
+      "max_reconstruction_error": 0.0,
+      "truncation_error_bound_d_over_2": 0.5,
+      "truncation_within_bound": true
+    },
+    "E4_zero_provenance_ratio": {
+      "claim": "Shared zero recovers b; independent zero recovers b - b_ref with a bias floor of |b_ref| that does not shrink with n; a mismatched reference trend leaks a*tbar.",
+      "n": 256,
+      "reps": 1500,
+      "by_b_ref": {
+        "shared_zero_b_ref_0": {
+          "b_ref": 0.0,
+          "mean_bias": -0.0042261575847860515,
+          "expected_bias": -0.0,
+          "abs_bias": 0.0042261575847860515,
+          "std": 0.08891924088297012
+        },
+        "independent_zero_b_ref_2": {
+          "b_ref": 2.0,
+          "mean_bias": -2.004226157584786,
+          "expected_bias": -2.0,
+          "abs_bias": 2.004226157584786,
+          "std": 0.08891924088297012
+        },
+        "independent_zero_b_ref_5": {
+          "b_ref": 5.0,
+          "mean_bias": -5.004226157584786,
+          "expected_bias": -5.0,
+          "abs_bias": 5.004226157584786,
+          "std": 0.08891924088297012
+        },
+        "independent_zero_b_ref_10": {
+          "b_ref": 10.0,
+          "mean_bias": -10.004226157584787,
+          "expected_bias": -10.0,
+          "abs_bias": 10.004226157584787,
+          "std": 0.08891924088297015
+        }
+      },
+      "bias_vs_n": {
+        "shared_n64": {
+          "mean_bias": -0.007280456963508371,
+          "std": 0.18621193611663694
+        },
+        "shared_n1024": {
+          "mean_bias": 0.0009281770433874311,
+          "std": 0.044034378778767036
+        },
+        "independent_n64": {
+          "mean_bias": -5.0072804569635085,
+          "std": 0.18621193611663694
+        },
+        "independent_n1024": {
+          "mean_bias": -4.999071822956613,
+          "std": 0.04403437877876702
+        }
+      },
+      "independent_bias_persists_with_n": true,
+      "structure_mismatch": {
+        "reference_trend": "static (0) while actor trends at a*t",
+        "mean_bias": 89.25276682603797,
+        "expected_bias_leak": 89.25,
+        "note": "The numerator assumes both channels carry the same structure; a mismatch is a bias floor, not noise."
+      }
+    },
+    "E5_underdetermination": {
+      "claim": "With independent zeros and only a differential channel, b1-b2 is identifiable and b1, b2 individually are not; an absolute anchor restores rank 2.",
+      "n": 128,
+      "design": {
+        "normal_matrix": [
+          [
+            128,
+            -128
+          ],
+          [
+            -128,
+            128
+          ]
+        ],
+        "determinant": 0,
+        "rank": 1,
+        "nullity": 1,
+        "identifiable_combination": "b1 - b2"
+      },
+      "shift_invariance_max_change": 2.842170943040401e-14,
+      "shift_invariance_exact": true,
+      "differential_estimate": {
+        "delta_b_hat": 4.60681622529286,
+        "true_delta_b": 5.0,
+        "error": 0.39318377470713983,
+        "note": "single realization with independent actor noise"
+      },
+      "delta_b_rmse_over_reps": {
+        "reps": 500,
+        "rmse": 0.2454390773663951,
+        "theory": 0.24854226162557042,
+        "identifiable_combination": "b1 - b2"
+      },
+      "with_absolute_anchor": {
+        "normal_matrix": [
+          [
+            129,
+            -127
+          ],
+          [
+            -127,
+            128
+          ]
+        ],
+        "determinant": 383,
+        "rank": 2,
+        "nullity": 0
+      },
+      "status": "non-closure: one degree of freedom unobserved; report the identifiable combination and an open orthogonal complement, not a fabricated point"
+    },
+    "E6_remainder_equals_noise": {
+      "claim": "With b=0 the remainder carries only noise: ~5% of records still report a nonzero offset, and small offsets are unresolvable until sigma_eff/sqrt(n) falls below the offset.",
+      "n": 64,
+      "reps": 4000,
+      "rows": [
+        {
+          "sigma": 0.1,
+          "mean_b_hat": 0.000230875534778181,
+          "std_b_hat": 0.02451891923640893,
+          "theory_sigma_eff_times_sqrt_n": 0.024709854776524348,
+          "false_positive_rate_bracket_excludes_zero": 0.04875,
+          "half_width_95": 0.04843042542520274
+        },
+        {
+          "sigma": 0.3,
+          "mean_b_hat": 0.0006731689370870537,
+          "std_b_hat": 0.07364166234640625,
+          "theory_sigma_eff_times_sqrt_n": 0.07412956432957303,
+          "false_positive_rate_bracket_excludes_zero": 0.04925,
+          "half_width_95": 0.14529127627560823
+        },
+        {
+          "sigma": 1.0,
+          "mean_b_hat": 0.0015315267309233356,
+          "std_b_hat": 0.2453482587626798,
+          "theory_sigma_eff_times_sqrt_n": 0.24709854776524345,
+          "false_positive_rate_bracket_excludes_zero": 0.05,
+          "half_width_95": 0.48430425425202744
+        },
+        {
+          "sigma": 3.0,
+          "mean_b_hat": 0.009231991304916672,
+          "std_b_hat": 0.7417448415497746,
+          "theory_sigma_eff_times_sqrt_n": 0.7412956432957304,
+          "false_positive_rate_bracket_excludes_zero": 0.0525,
+          "half_width_95": 1.4529127627560823
+        },
+        {
+          "sigma": 10.0,
+          "mean_b_hat": 0.0589094313459654,
+          "std_b_hat": 2.4756815497379394,
+          "theory_sigma_eff_times_sqrt_n": 2.4709854776524347,
+          "false_positive_rate_bracket_excludes_zero": 0.05275,
+          "half_width_95": 4.843042542520274
+        }
+      ],
+      "resolvability_alt_offset": [
+        {
+          "sigma": 0.1,
+          "half_width_95": 0.04843042542520274,
+          "alt_offset": 0.5,
+          "resolvable": true
+        },
+        {
+          "sigma": 0.3,
+          "half_width_95": 0.14529127627560823,
+          "alt_offset": 0.5,
+          "resolvable": true
+        },
+        {
+          "sigma": 1.0,
+          "half_width_95": 0.48430425425202744,
+          "alt_offset": 0.5,
+          "resolvable": true
+        },
+        {
+          "sigma": 3.0,
+          "half_width_95": 1.4529127627560823,
+          "alt_offset": 0.5,
+          "resolvable": false
+        },
+        {
+          "sigma": 10.0,
+          "half_width_95": 4.843042542520274,
+          "alt_offset": 0.5,
+          "resolvable": false
+        }
+      ],
+      "alt_offset": 0.5,
+      "nominal_coverage_of_zero": 0.94935
+    },
+    "E7_common_mode_noise_structure": {
+      "claim": "A constant common-mode term is removed by differencing (quotient clean) but persists in the remainder mean, biasing the level by c while the iid bracket stays narrow.",
+      "n": 256,
+      "reps": 800,
+      "common_mode_c": 3.0,
+      "slope_bias_mean": 0.00025816404802178145,
+      "level_bias_mean": 2.9996407966754193,
+      "level_bias_expected": 3.0,
+      "nominal_iid_coverage_of_true_b": 0.0,
+      "note": "The extraction is unbiased only under the iid noise model; a structured term omitted from that model is a bias with a floor, not a variance that shrinks with n."
+    },
+    "repro": {
+      "command": "python3 n2_prototype.py",
+      "exit_code_expected": 0,
+      "deterministic": true,
+      "note": "Same seed and inputs reproduce the JSON byte-for-byte; no timestamps, no RNG-state leakage, no environment-dependent constants."
+    }
+  },
+  "demo_path": "python3 n2_prototype.py  (writes N2_measured.json, exit 0). Read measured.E1 for exact invariance of the collapsed quotient to b; E2 for RMSE ~ sigma/sqrt(n) with the anchor-position factor vs exactly |b|; E3 for exact (q,n) recovery, the d/2 truncation bound, the mod-d limit, signed zero and tie-rule edges; E4 for shared vs independent zero bias floors and the structure-mismatch leak; E5 for rank 1/nullity 1 underdetermination; E6 for the b=0 false-positive rate and resolvability; E7 for the common-mode bias floor and nominal coverage collapse.",
+  "bottom_line": "In a record where dx carries signal and noise, the retained remainder is a real information carrier for the buried offset: the collapsed baseline is exactly blind to b (quotient invariant to b to machine precision, level error exactly |b|, not shrinking with n), while the remainder estimator recovers b with error scaling as sigma/sqrt(n) times an anchor-position factor. The gain is representational and operational, not a new statistic: the koppa form makes the level a first-class, typed, provenance-tagged quantity with an explicit kappa, and turns the two failure modes (missing anchor, independent zeros) into non-closure (rank/nullity, bias floor, bracket) instead of a fabricated point. Under a constant common-mode term the remainder is biased by that term and the iid bracket collapses to ~0% coverage, so the extraction is only as good as the noise model it is conditioned on.",
+  "falsifier": "A measurement where the remainder extraction does NOT recover b, or fabricates it, outside its conditions: (a) a constant/common-mode offset or a structured noise term omitted from the model biases the level by that term while the iid bracket stays narrow (coverage ~0%); (b) independent zeros make the quotient-rule numerator return b - b_ref, an error floor no amount of n removes; (c) with only a differential channel and two actors, any reported point for (b1, b2) is fabricated because the design matrix has rank 1/nullity 1; (d) at b=0 the remainder is pure noise and ~5% of records report a nonzero offset, so one realization is not evidence; (e) a benchmark that tests only b=0 cannot distinguish koppa from the collapse baseline, because the baseline also returns 0 there. A valid positive result requires b != 0, a pinned noise model, a pinned anchor/tie/zero convention, and a bracket that contains the truth."
+}

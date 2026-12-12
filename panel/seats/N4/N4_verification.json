@@ -1,0 +1,72 @@
+{
+  "checks": [
+    {
+      "check": "E1 brute-force sum estimate ~ 4",
+      "pass": true,
+      "detail": "S=4.0005"
+    },
+    {
+      "check": "E1 brute-force actor0 bracket lower == 0",
+      "pass": true,
+      "detail": "lo=0.0"
+    },
+    {
+      "check": "E1 brute-force actor0 bracket upper == S",
+      "pass": true,
+      "detail": "hi=4.000455459782967"
+    },
+    {
+      "check": "E1 brute-force actor2 bracket upper == S",
+      "pass": true,
+      "detail": "hi=4.000455459782967"
+    },
+    {
+      "check": "E4 dx bit-identical for the two truths",
+      "pass": true,
+      "detail": "max|dx|=0.0"
+    },
+    {
+      "check": "E4 zero-increment set contains (s,-s) for many s",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "E3 [0,1]^2 cannot hold the determined sum (~5)",
+      "pass": true,
+      "detail": "observed_sum=5.001, max feasible sum=2.0"
+    },
+    {
+      "check": "E5 kappa not observable under increments",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "E5 kappa estimated with levels",
+      "pass": true,
+      "detail": "kappa=2.474966"
+    },
+    {
+      "check": "E5 actors determined under increments",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "determinism: re-run produces identical N4_measured.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "eight keys present",
+      "pass": true,
+      "detail": "['application', 'end_user', 'use_cases', 'baseline', 'measured', 'demo_path', 'bottom_line', 'falsifier']"
+    },
+    {
+      "check": "measured has all experiments",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "n_pass": 13,
+  "n_fail": 0,
+  "failures": []
+}

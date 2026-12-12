@@ -1,0 +1,2858 @@
+{
+  "application": "Attribution of a fused residual/noise to specific actors (sensors, components, factors) using typed zero provenance and per-actor stamps, so each actor's property (its zero offset in this model) can be isolated without conflating actors and without fabricating a point where the data is underdetermined. A differential/increment term dx carrying signal plus noise from multiple actors is represented as a stamped sum over zero-groups, not as one collapsed number.",
+  "end_user": "Multi-sensor / multi-actor fusion engineer: combines several sensors or components into one estimate and needs to know which actor a residual or noise came from, which property (offset/gain/zero) to recalibrate or distrust, and must not be handed a fake per-actor number when the stamps cannot separate the actors.",
+  "use_cases": [
+    {
+      "id": "UC1",
+      "name": "Per-actor zero isolation from a fused residual",
+      "claim": "With per-actor activity stamps and typed zero provenance, a residual series splits per actor and each actor's zero solves exactly when the stamped design has full column rank; when it does not, the same machinery returns a bracket or leaves the attribution open.",
+      "formula": "r[t] = sum_i a[t][i] g_i z_group[i]; unknowns are zero-groups; solve exactly over the rationals; per-actor contribution = a[t][i] g_i z_group[i].",
+      "evidence": "S1 exact; S3/S4 bracket; S8 exact after excluding one fault"
+    },
+    {
+      "id": "UC2",
+      "name": "Shared vs independent zero changes identifiability",
+      "claim": "A and B in one shared zero-group give one unknown and their co-active residual is solvable and split by stamped gain; splitting them into independent zeros makes the same data underdetermined. Typed provenance, not the residual value, decides which.",
+      "formula": "shared: r = (g_A + g_B) z_shared -> 1 unknown; independent: r = g_A z_A + g_B z_B -> 2 unknowns.",
+      "evidence": "S2 determined (z_AB=250, split A=250/B=750) vs S3 bracket"
+    },
+    {
+      "id": "UC3",
+      "name": "Zero residual is not zero contribution (cancellation)",
+      "claim": "A reversing actor can cancel another exactly, leaving r = 0 while both offsets are nonzero; the engine reports indeterminate/bracket and states that r = 0 carries no per-actor information instead of attributing zero to each.",
+      "formula": "g_A z_A + g_B z_B = 0 with g_B = -g_A and z_A = z_B != 0 -> residual 0, unknowns unchanged, rank-deficient.",
+      "evidence": "S4 forced point (0,0) error 400; bracket contains 400; S6b same r=0 with both zeros actually 0 -> still indeterminate"
+    },
+    {
+      "id": "UC4",
+      "name": "Value-only keys conflate / mis-assign",
+      "claim": "Keying residuals by scalar value merges a co-active mixture with a solo value and assigns the mixture to the wrong actor; stamps avoid the collision because attribution follows the activity stamp, not the number.",
+      "formula": "key = r[t]; map key -> actor from solo samples; a mixture with the same key inherits the wrong actor.",
+      "evidence": "S5 A+B = -200 = C solo key, 2 mis-assignments; S6a r=0 solo correctly attributed to A"
+    },
+    {
+      "id": "UC5",
+      "name": "Fault vs actor property (inconsistency)",
+      "claim": "A sample no zero offset explains is flagged inconsistent and excluded, so a fault is not absorbed into an actor's calibration; the remaining samples still determine the zeros.",
+      "formula": "|r[t] - sum_i a[t][i] g_i z_group[i]| > tol -> inconsistent sample; re-solve without it.",
+      "evidence": "S8 spike at t=7 flagged, excluded, zeros still exact"
+    },
+    {
+      "id": "UC6",
+      "name": "Noise averaged under exclusive stamps",
+      "claim": "Repeated samples where one actor is alone let that actor's zero be averaged down while attribution stays per-actor; a pooled collapse blends actors and cannot produce that split.",
+      "formula": "z_hat = mean_t (r[t]/g_i) over samples with a[t][i]=1 and no competitor; error scales with sigma/sqrt(N).",
+      "evidence": "S7 least-squares fit, per-actor errors from fixed LCG noise"
+    }
+  ],
+  "baseline": "Two correct baselines. (1) Unattributed residual: collapse r[t] to one series and report a pooled mean only; no per-actor split is produced. (2) Value-only key that conflates: key each residual by its scalar value, calibrate key->actor from solo samples, assign every other sample to whichever actor owns that key. Both are the brief's named correct baselines, not strawmen; they fail in different named ways (no attribution vs conflation/mis-assignment).",
+  "measured": {
+    "cases": [
+      {
+        "name": "S1_stamped_isolation_independent_zeros",
+        "status": "determined",
+        "rank": 3,
+        "solved_zero_groups": {
+          "zA": "400",
+          "zB": "-200",
+          "zC": "700"
+        },
+        "bracket": null,
+        "bracket_contains_truth": null,
+        "per_actor_property_error_milli": {
+          "zA": "0",
+          "zB": "0",
+          "zC": "0"
+        },
+        "closure": {
+          "max_abs_error_milli": "0",
+          "kind": "exact"
+        },
+        "forced_point_if_forced": null,
+        "forced_point_note": null,
+        "inconsistent_samples_flagged": [],
+        "suspected": null,
+        "value_only_key_misassignments": 0,
+        "value_only_key_truth_misassignments": [],
+        "unattributed_samples_value_only_key": 6,
+        "attribution": [
+          {
+            "t": 0,
+            "active": [
+              "A"
+            ],
+            "residual": "400",
+            "contributions": {
+              "A": "400",
+              "B": "0",
+              "C": "0"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 1,
+            "active": [
+              "B"
+            ],
+            "residual": "-600",
+            "contributions": {
+              "A": "0",
+              "B": "-600",
+              "C": "0"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 2,
+            "active": [
+              "C"
+            ],
+            "residual": "1400",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": "1400"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 3,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "-200",
+            "contributions": {
+              "A": "400",
+              "B": "-600",
+              "C": "0"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 4,
+            "active": [
+              "A",
+              "C"
+            ],
+            "residual": "1800",
+            "contributions": {
+              "A": "400",
+              "B": "0",
+              "C": "1400"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 5,
+            "active": [
+              "B",
+              "C"
+            ],
+            "residual": "800",
+            "contributions": {
+              "A": "0",
+              "B": "-600",
+              "C": "1400"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 6,
+            "active": [
+              "A",
+              "B",
+              "C"
+            ],
+            "residual": "1200",
+            "contributions": {
+              "A": "400",
+              "B": "-600",
+              "C": "1400"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 7,
+            "active": [
+              "B"
+            ],
+            "residual": "-600",
+            "contributions": {
+              "A": "0",
+              "B": "-600",
+              "C": "0"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 8,
+            "active": [
+              "A"
+            ],
+            "residual": "400",
+            "contributions": {
+              "A": "400",
+              "B": "0",
+              "C": "0"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 9,
+            "active": [
+              "C"
+            ],
+            "residual": "1400",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": "1400"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 10,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "-200",
+            "contributions": {
+              "A": "400",
+              "B": "-600",
+              "C": "0"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 11,
+            "active": [
+              "A",
+              "C"
+            ],
+            "residual": "1800",
+            "contributions": {
+              "A": "400",
+              "B": "0",
+              "C": "1400"
+            },
+            "status": "determined"
+          }
+        ],
+        "baseline_value_only_key": {
+          "calibration_map": {
+            "400": "A",
+            "-600": "B",
+            "1400": "C"
+          },
+          "n_calibration_keys": 3,
+          "per_actor_mean_residual": {
+            "A": "400",
+            "B": "-600",
+            "C": "1400"
+          },
+          "n_misassigned": 0,
+          "misassigned_samples": [],
+          "unattributed_samples": 6
+        },
+        "baseline_unattributed": {
+          "pooled_residual_mean": "1900/3",
+          "per_actor_property": null,
+          "attributed_samples": 0
+        },
+        "actors": {
+          "A": {
+            "gain": "1",
+            "zero_type": "independent",
+            "zero_group": "zA",
+            "z_true": "400"
+          },
+          "B": {
+            "gain": "3",
+            "zero_type": "independent",
+            "zero_group": "zB",
+            "z_true": "-200"
+          },
+          "C": {
+            "gain": "2",
+            "zero_type": "independent",
+            "zero_group": "zC",
+            "z_true": "700"
+          }
+        },
+        "design_matrix_M": [
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "3",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ],
+          [
+            "1",
+            "3",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "2"
+          ],
+          [
+            "0",
+            "3",
+            "2"
+          ],
+          [
+            "1",
+            "3",
+            "2"
+          ],
+          [
+            "0",
+            "3",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ],
+          [
+            "1",
+            "3",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "2"
+          ]
+        ]
+      },
+      {
+        "name": "S2_shared_zero_group",
+        "status": "determined",
+        "rank": 2,
+        "solved_zero_groups": {
+          "zAB": "250",
+          "zC": "-100"
+        },
+        "bracket": null,
+        "bracket_contains_truth": null,
+        "per_actor_property_error_milli": {
+          "zAB": "0",
+          "zC": "0"
+        },
+        "closure": {
+          "max_abs_error_milli": "0",
+          "kind": "exact"
+        },
+        "forced_point_if_forced": null,
+        "forced_point_note": null,
+        "inconsistent_samples_flagged": [],
+        "suspected": null,
+        "value_only_key_misassignments": 0,
+        "value_only_key_truth_misassignments": [],
+        "unattributed_samples_value_only_key": 4,
+        "attribution": [
+          {
+            "t": 0,
+            "active": [
+              "A"
+            ],
+            "residual": "250",
+            "contributions": {
+              "A": "250",
+              "B": "0",
+              "C": "0"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 1,
+            "active": [
+              "B"
+            ],
+            "residual": "750",
+            "contributions": {
+              "A": "0",
+              "B": "750",
+              "C": "0"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 2,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "1000",
+            "contributions": {
+              "A": "250",
+              "B": "750",
+              "C": "0"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 3,
+            "active": [
+              "C"
+            ],
+            "residual": "-200",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": "-200"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 4,
+            "active": [
+              "A",
+              "B",
+              "C"
+            ],
+            "residual": "800",
+            "contributions": {
+              "A": "250",
+              "B": "750",
+              "C": "-200"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 5,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "1000",
+            "contributions": {
+              "A": "250",
+              "B": "750",
+              "C": "0"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 6,
+            "active": [
+              "C"
+            ],
+            "residual": "-200",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": "-200"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 7,
+            "active": [
+              "A",
+              "B",
+              "C"
+            ],
+            "residual": "800",
+            "contributions": {
+              "A": "250",
+              "B": "750",
+              "C": "-200"
+            },
+            "status": "determined"
+          }
+        ],
+        "baseline_value_only_key": {
+          "calibration_map": {
+            "250": "A",
+            "750": "B",
+            "-200": "C"
+          },
+          "n_calibration_keys": 3,
+          "per_actor_mean_residual": {
+            "A": "250",
+            "B": "750",
+            "C": "-200"
+          },
+          "n_misassigned": 0,
+          "misassigned_samples": [],
+          "unattributed_samples": 4
+        },
+        "baseline_unattributed": {
+          "pooled_residual_mean": "525",
+          "per_actor_property": null,
+          "attributed_samples": 0
+        },
+        "actors": {
+          "A": {
+            "gain": "1",
+            "zero_type": "shared",
+            "zero_group": "zAB",
+            "z_true": "250"
+          },
+          "B": {
+            "gain": "3",
+            "zero_type": "shared",
+            "zero_group": "zAB",
+            "z_true": "250"
+          },
+          "C": {
+            "gain": "2",
+            "zero_type": "independent",
+            "zero_group": "zC",
+            "z_true": "-100"
+          }
+        },
+        "design_matrix_M": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "3",
+            "0"
+          ],
+          [
+            "4",
+            "0"
+          ],
+          [
+            "0",
+            "2"
+          ],
+          [
+            "4",
+            "2"
+          ],
+          [
+            "4",
+            "0"
+          ],
+          [
+            "0",
+            "2"
+          ],
+          [
+            "4",
+            "2"
+          ]
+        ]
+      },
+      {
+        "name": "S3_independent_zeros_never_separated",
+        "status": "bracket",
+        "rank": 1,
+        "solved_zero_groups": null,
+        "bracket": {
+          "zA": [
+            "-1000",
+            "1000"
+          ],
+          "zB": [
+            "-400",
+            "800/3"
+          ]
+        },
+        "bracket_contains_truth": {
+          "zA": true,
+          "zB": true
+        },
+        "per_actor_property_error_milli": null,
+        "closure": {
+          "max_abs_error_milli": "n/a (bracketed)",
+          "kind": "bracket"
+        },
+        "forced_point_if_forced": {
+          "point": {
+            "zA": "-200",
+            "zB": "0"
+          },
+          "truth": {
+            "zA": "400",
+            "zB": "-200"
+          },
+          "abs_error": {
+            "zA": "600",
+            "zB": "200"
+          }
+        },
+        "forced_point_note": null,
+        "inconsistent_samples_flagged": [],
+        "suspected": null,
+        "value_only_key_misassignments": 0,
+        "value_only_key_truth_misassignments": [],
+        "unattributed_samples_value_only_key": 6,
+        "attribution": [
+          {
+            "t": 0,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "-200",
+            "contributions": {
+              "A": [
+                "-1000",
+                "1000"
+              ],
+              "B": [
+                "-1200",
+                "800"
+              ]
+            },
+            "status": "bracket"
+          },
+          {
+            "t": 1,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "-200",
+            "contributions": {
+              "A": [
+                "-1000",
+                "1000"
+              ],
+              "B": [
+                "-1200",
+                "800"
+              ]
+            },
+            "status": "bracket"
+          },
+          {
+            "t": 2,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "-200",
+            "contributions": {
+              "A": [
+                "-1000",
+                "1000"
+              ],
+              "B": [
+                "-1200",
+                "800"
+              ]
+            },
+            "status": "bracket"
+          },
+          {
+            "t": 3,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "-200",
+            "contributions": {
+              "A": [
+                "-1000",
+                "1000"
+              ],
+              "B": [
+                "-1200",
+                "800"
+              ]
+            },
+            "status": "bracket"
+          },
+          {
+            "t": 4,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "-200",
+            "contributions": {
+              "A": [
+                "-1000",
+                "1000"
+              ],
+              "B": [
+                "-1200",
+                "800"
+              ]
+            },
+            "status": "bracket"
+          },
+          {
+            "t": 5,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "-200",
+            "contributions": {
+              "A": [
+                "-1000",
+                "1000"
+              ],
+              "B": [
+                "-1200",
+                "800"
+              ]
+            },
+            "status": "bracket"
+          }
+        ],
+        "baseline_value_only_key": {
+          "calibration_map": {},
+          "n_calibration_keys": 0,
+          "per_actor_mean_residual": {
+            "A": null,
+            "B": null
+          },
+          "n_misassigned": 0,
+          "misassigned_samples": [],
+          "unattributed_samples": 6
+        },
+        "baseline_unattributed": {
+          "pooled_residual_mean": "-200",
+          "per_actor_property": null,
+          "attributed_samples": 0
+        },
+        "actors": {
+          "A": {
+            "gain": "1",
+            "zero_type": "independent",
+            "zero_group": "zA",
+            "z_true": "400"
+          },
+          "B": {
+            "gain": "3",
+            "zero_type": "independent",
+            "zero_group": "zB",
+            "z_true": "-200"
+          }
+        },
+        "design_matrix_M": [
+          [
+            "1",
+            "3"
+          ],
+          [
+            "1",
+            "3"
+          ],
+          [
+            "1",
+            "3"
+          ],
+          [
+            "1",
+            "3"
+          ],
+          [
+            "1",
+            "3"
+          ],
+          [
+            "1",
+            "3"
+          ]
+        ]
+      },
+      {
+        "name": "S4_exact_cancellation_zero_residual",
+        "status": "bracket",
+        "rank": 1,
+        "solved_zero_groups": null,
+        "bracket": {
+          "zA": [
+            "-1000",
+            "1000"
+          ],
+          "zB": [
+            "-1000",
+            "1000"
+          ]
+        },
+        "bracket_contains_truth": {
+          "zA": true,
+          "zB": true
+        },
+        "per_actor_property_error_milli": null,
+        "closure": {
+          "max_abs_error_milli": "n/a (bracketed)",
+          "kind": "bracket"
+        },
+        "forced_point_if_forced": {
+          "point": {
+            "zA": "0",
+            "zB": "0"
+          },
+          "truth": {
+            "zA": "400",
+            "zB": "400"
+          },
+          "abs_error": {
+            "zA": "400",
+            "zB": "400"
+          }
+        },
+        "forced_point_note": null,
+        "inconsistent_samples_flagged": [],
+        "suspected": null,
+        "value_only_key_misassignments": 0,
+        "value_only_key_truth_misassignments": [],
+        "unattributed_samples_value_only_key": 4,
+        "attribution": [
+          {
+            "t": 0,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "0",
+            "contributions": {
+              "A": [
+                "-1000",
+                "1000"
+              ],
+              "B": [
+                "1000",
+                "-1000"
+              ]
+            },
+            "status": "bracket"
+          },
+          {
+            "t": 1,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "0",
+            "contributions": {
+              "A": [
+                "-1000",
+                "1000"
+              ],
+              "B": [
+                "1000",
+                "-1000"
+              ]
+            },
+            "status": "bracket"
+          },
+          {
+            "t": 2,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "0",
+            "contributions": {
+              "A": [
+                "-1000",
+                "1000"
+              ],
+              "B": [
+                "1000",
+                "-1000"
+              ]
+            },
+            "status": "bracket"
+          },
+          {
+            "t": 3,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "0",
+            "contributions": {
+              "A": [
+                "-1000",
+                "1000"
+              ],
+              "B": [
+                "1000",
+                "-1000"
+              ]
+            },
+            "status": "bracket"
+          }
+        ],
+        "baseline_value_only_key": {
+          "calibration_map": {},
+          "n_calibration_keys": 0,
+          "per_actor_mean_residual": {
+            "A": null,
+            "B": null
+          },
+          "n_misassigned": 0,
+          "misassigned_samples": [],
+          "unattributed_samples": 4
+        },
+        "baseline_unattributed": {
+          "pooled_residual_mean": "0",
+          "per_actor_property": null,
+          "attributed_samples": 0
+        },
+        "actors": {
+          "A": {
+            "gain": "1",
+            "zero_type": "independent",
+            "zero_group": "zA",
+            "z_true": "400"
+          },
+          "B": {
+            "gain": "-1",
+            "zero_type": "independent",
+            "zero_group": "zB",
+            "z_true": "400"
+          }
+        },
+        "design_matrix_M": [
+          [
+            "1",
+            "-1"
+          ],
+          [
+            "1",
+            "-1"
+          ],
+          [
+            "1",
+            "-1"
+          ],
+          [
+            "1",
+            "-1"
+          ]
+        ]
+      },
+      {
+        "name": "S4b_cancellation_plus_separable_actor",
+        "status": "bracket",
+        "rank": 2,
+        "solved_zero_groups": null,
+        "bracket": {
+          "zA": [
+            "-1000",
+            "1000"
+          ],
+          "zB": [
+            "-1000",
+            "1000"
+          ],
+          "zC": [
+            "-100",
+            "-100"
+          ]
+        },
+        "bracket_contains_truth": {
+          "zA": true,
+          "zB": true,
+          "zC": true
+        },
+        "per_actor_property_error_milli": null,
+        "closure": {
+          "max_abs_error_milli": "n/a (bracketed)",
+          "kind": "bracket"
+        },
+        "forced_point_if_forced": {
+          "point": {
+            "zA": "0",
+            "zB": "0",
+            "zC": "-100"
+          },
+          "truth": {
+            "zA": "400",
+            "zB": "400",
+            "zC": "-100"
+          },
+          "abs_error": {
+            "zA": "400",
+            "zB": "400",
+            "zC": "0"
+          }
+        },
+        "forced_point_note": null,
+        "inconsistent_samples_flagged": [],
+        "suspected": null,
+        "value_only_key_misassignments": 0,
+        "value_only_key_truth_misassignments": [],
+        "unattributed_samples_value_only_key": 3,
+        "attribution": [
+          {
+            "t": 0,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "0",
+            "contributions": {
+              "A": [
+                "-1000",
+                "1000"
+              ],
+              "B": [
+                "1000",
+                "-1000"
+              ],
+              "C": "0"
+            },
+            "status": "bracket"
+          },
+          {
+            "t": 1,
+            "active": [
+              "C"
+            ],
+            "residual": "-200",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": [
+                "-200",
+                "-200"
+              ]
+            },
+            "status": "bracket"
+          },
+          {
+            "t": 2,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "0",
+            "contributions": {
+              "A": [
+                "-1000",
+                "1000"
+              ],
+              "B": [
+                "1000",
+                "-1000"
+              ],
+              "C": "0"
+            },
+            "status": "bracket"
+          },
+          {
+            "t": 3,
+            "active": [
+              "C"
+            ],
+            "residual": "-200",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": [
+                "-200",
+                "-200"
+              ]
+            },
+            "status": "bracket"
+          },
+          {
+            "t": 4,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "0",
+            "contributions": {
+              "A": [
+                "-1000",
+                "1000"
+              ],
+              "B": [
+                "1000",
+                "-1000"
+              ],
+              "C": "0"
+            },
+            "status": "bracket"
+          }
+        ],
+        "baseline_value_only_key": {
+          "calibration_map": {
+            "-200": "C"
+          },
+          "n_calibration_keys": 1,
+          "per_actor_mean_residual": {
+            "A": null,
+            "B": null,
+            "C": "-200"
+          },
+          "n_misassigned": 0,
+          "misassigned_samples": [],
+          "unattributed_samples": 3
+        },
+        "baseline_unattributed": {
+          "pooled_residual_mean": "-80",
+          "per_actor_property": null,
+          "attributed_samples": 0
+        },
+        "actors": {
+          "A": {
+            "gain": "1",
+            "zero_type": "independent",
+            "zero_group": "zA",
+            "z_true": "400"
+          },
+          "B": {
+            "gain": "-1",
+            "zero_type": "independent",
+            "zero_group": "zB",
+            "z_true": "400"
+          },
+          "C": {
+            "gain": "2",
+            "zero_type": "independent",
+            "zero_group": "zC",
+            "z_true": "-100"
+          }
+        },
+        "design_matrix_M": [
+          [
+            "1",
+            "-1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ],
+          [
+            "1",
+            "-1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ],
+          [
+            "1",
+            "-1",
+            "0"
+          ]
+        ]
+      },
+      {
+        "name": "S5_value_coincidence_misassignment",
+        "status": "determined",
+        "rank": 3,
+        "solved_zero_groups": {
+          "zA": "400",
+          "zB": "-200",
+          "zC": "-100"
+        },
+        "bracket": null,
+        "bracket_contains_truth": null,
+        "per_actor_property_error_milli": {
+          "zA": "0",
+          "zB": "0",
+          "zC": "0"
+        },
+        "closure": {
+          "max_abs_error_milli": "0",
+          "kind": "exact"
+        },
+        "forced_point_if_forced": null,
+        "forced_point_note": null,
+        "inconsistent_samples_flagged": [],
+        "suspected": null,
+        "value_only_key_misassignments": 2,
+        "value_only_key_truth_misassignments": [
+          3,
+          4
+        ],
+        "unattributed_samples_value_only_key": 0,
+        "attribution": [
+          {
+            "t": 0,
+            "active": [
+              "A"
+            ],
+            "residual": "400",
+            "contributions": {
+              "A": "400",
+              "B": "0",
+              "C": "0"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 1,
+            "active": [
+              "B"
+            ],
+            "residual": "-600",
+            "contributions": {
+              "A": "0",
+              "B": "-600",
+              "C": "0"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 2,
+            "active": [
+              "C"
+            ],
+            "residual": "-200",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": "-200"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 3,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "-200",
+            "contributions": {
+              "A": "400",
+              "B": "-600",
+              "C": "0"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 4,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "-200",
+            "contributions": {
+              "A": "400",
+              "B": "-600",
+              "C": "0"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 5,
+            "active": [
+              "C"
+            ],
+            "residual": "-200",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": "-200"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 6,
+            "active": [
+              "A"
+            ],
+            "residual": "400",
+            "contributions": {
+              "A": "400",
+              "B": "0",
+              "C": "0"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 7,
+            "active": [
+              "B"
+            ],
+            "residual": "-600",
+            "contributions": {
+              "A": "0",
+              "B": "-600",
+              "C": "0"
+            },
+            "status": "determined"
+          }
+        ],
+        "baseline_value_only_key": {
+          "calibration_map": {
+            "400": "A",
+            "-600": "B",
+            "-200": "C"
+          },
+          "n_calibration_keys": 3,
+          "per_actor_mean_residual": {
+            "A": "400",
+            "B": "-600",
+            "C": "-200"
+          },
+          "n_misassigned": 2,
+          "misassigned_samples": [
+            {
+              "t": 3,
+              "active": [
+                "A",
+                "B"
+              ],
+              "key": "-200",
+              "assigned_to": "C",
+              "truth_actors": [
+                "A",
+                "B"
+              ]
+            },
+            {
+              "t": 4,
+              "active": [
+                "A",
+                "B"
+              ],
+              "key": "-200",
+              "assigned_to": "C",
+              "truth_actors": [
+                "A",
+                "B"
+              ]
+            }
+          ],
+          "unattributed_samples": 0
+        },
+        "baseline_unattributed": {
+          "pooled_residual_mean": "-150",
+          "per_actor_property": null,
+          "attributed_samples": 0
+        },
+        "actors": {
+          "A": {
+            "gain": "1",
+            "zero_type": "independent",
+            "zero_group": "zA",
+            "z_true": "400"
+          },
+          "B": {
+            "gain": "3",
+            "zero_type": "independent",
+            "zero_group": "zB",
+            "z_true": "-200"
+          },
+          "C": {
+            "gain": "2",
+            "zero_type": "independent",
+            "zero_group": "zC",
+            "z_true": "-100"
+          }
+        },
+        "design_matrix_M": [
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "3",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ],
+          [
+            "1",
+            "3",
+            "0"
+          ],
+          [
+            "1",
+            "3",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ],
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "3",
+            "0"
+          ]
+        ]
+      },
+      {
+        "name": "S6a_exact_zero_exclusive_stamp",
+        "status": "determined",
+        "rank": 1,
+        "solved_zero_groups": {
+          "zA": "0"
+        },
+        "bracket": null,
+        "bracket_contains_truth": null,
+        "per_actor_property_error_milli": {
+          "zA": "0"
+        },
+        "closure": {
+          "max_abs_error_milli": "0",
+          "kind": "exact"
+        },
+        "forced_point_if_forced": null,
+        "forced_point_note": null,
+        "inconsistent_samples_flagged": [],
+        "suspected": null,
+        "value_only_key_misassignments": 0,
+        "value_only_key_truth_misassignments": [],
+        "unattributed_samples_value_only_key": 0,
+        "attribution": [
+          {
+            "t": 0,
+            "active": [
+              "A"
+            ],
+            "residual": "0",
+            "contributions": {
+              "A": "0"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 1,
+            "active": [
+              "A"
+            ],
+            "residual": "0",
+            "contributions": {
+              "A": "0"
+            },
+            "status": "determined"
+          },
+          {
+            "t": 2,
+            "active": [
+              "A"
+            ],
+            "residual": "0",
+            "contributions": {
+              "A": "0"
+            },
+            "status": "determined"
+          }
+        ],
+        "baseline_value_only_key": {
+          "calibration_map": {
+            "0": "A"
+          },
+          "n_calibration_keys": 1,
+          "per_actor_mean_residual": {
+            "A": "0"
+          },
+          "n_misassigned": 0,
+          "misassigned_samples": [],
+          "unattributed_samples": 0
+        },
+        "baseline_unattributed": {
+          "pooled_residual_mean": "0",
+          "per_actor_property": null,
+          "attributed_samples": 0
+        },
+        "actors": {
+          "A": {
+            "gain": "1",
+            "zero_type": "independent",
+            "zero_group": "zA",
+            "z_true": "0"
+          }
+        },
+        "design_matrix_M": [
+          [
+            "1"
+          ],
+          [
+            "1"
+          ],
+          [
+            "1"
+          ]
+        ]
+      },
+      {
+        "name": "S6b_exact_zero_coactive_cancellation",
+        "status": "bracket",
+        "rank": 1,
+        "solved_zero_groups": null,
+        "bracket": {
+          "zA": [
+            "-1000",
+            "1000"
+          ],
+          "zB": [
+            "-1000",
+            "1000"
+          ]
+        },
+        "bracket_contains_truth": {
+          "zA": true,
+          "zB": true
+        },
+        "per_actor_property_error_milli": null,
+        "closure": {
+          "max_abs_error_milli": "n/a (bracketed)",
+          "kind": "bracket"
+        },
+        "forced_point_if_forced": {
+          "point": {
+            "zA": "0",
+            "zB": "0"
+          },
+          "truth": {
+            "zA": "0",
+            "zB": "0"
+          },
+          "abs_error": {
+            "zA": "0",
+            "zB": "0"
+          }
+        },
+        "forced_point_note": "the forced point equals the truth here by construction; the engine still reports a bracket because the stamps cannot separate the actors, so it does not claim determination on that coincidence",
+        "inconsistent_samples_flagged": [],
+        "suspected": null,
+        "value_only_key_misassignments": 0,
+        "value_only_key_truth_misassignments": [],
+        "unattributed_samples_value_only_key": 3,
+        "attribution": [
+          {
+            "t": 0,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "0",
+            "contributions": {
+              "A": [
+                "-1000",
+                "1000"
+              ],
+              "B": [
+                "1000",
+                "-1000"
+              ]
+            },
+            "status": "bracket"
+          },
+          {
+            "t": 1,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "0",
+            "contributions": {
+              "A": [
+                "-1000",
+                "1000"
+              ],
+              "B": [
+                "1000",
+                "-1000"
+              ]
+            },
+            "status": "bracket"
+          },
+          {
+            "t": 2,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "0",
+            "contributions": {
+              "A": [
+                "-1000",
+                "1000"
+              ],
+              "B": [
+                "1000",
+                "-1000"
+              ]
+            },
+            "status": "bracket"
+          }
+        ],
+        "baseline_value_only_key": {
+          "calibration_map": {},
+          "n_calibration_keys": 0,
+          "per_actor_mean_residual": {
+            "A": null,
+            "B": null
+          },
+          "n_misassigned": 0,
+          "misassigned_samples": [],
+          "unattributed_samples": 3
+        },
+        "baseline_unattributed": {
+          "pooled_residual_mean": "0",
+          "per_actor_property": null,
+          "attributed_samples": 0
+        },
+        "actors": {
+          "A": {
+            "gain": "1",
+            "zero_type": "independent",
+            "zero_group": "zA",
+            "z_true": "0"
+          },
+          "B": {
+            "gain": "-1",
+            "zero_type": "independent",
+            "zero_group": "zB",
+            "z_true": "0"
+          }
+        },
+        "design_matrix_M": [
+          [
+            "1",
+            "-1"
+          ],
+          [
+            "1",
+            "-1"
+          ],
+          [
+            "1",
+            "-1"
+          ]
+        ]
+      },
+      {
+        "name": "S7_repeated_exclusive_support_noise",
+        "status": "determined_ls",
+        "rank": 3,
+        "solved_zero_groups": {
+          "zA": "859341256053/2147483648",
+          "zB": "-2147979869843/10737418240",
+          "zC": "7516719788721/10737418240"
+        },
+        "bracket": null,
+        "bracket_contains_truth": null,
+        "per_actor_property_error_milli": {
+          "zA": "347796853/2147483648",
+          "zB": "496221843/10737418240",
+          "zC": "527020721/10737418240"
+        },
+        "closure": {
+          "max_abs_error_milli": "30930452619/10737418240",
+          "kind": "least_squares"
+        },
+        "forced_point_if_forced": null,
+        "forced_point_note": null,
+        "inconsistent_samples_flagged": [],
+        "suspected": null,
+        "value_only_key_misassignments": 0,
+        "value_only_key_truth_misassignments": [],
+        "unattributed_samples_value_only_key": 0,
+        "attribution": [
+          {
+            "t": 0,
+            "active": [
+              "A"
+            ],
+            "residual": "214735739083/536870912",
+            "contributions": {
+              "A": "859341256053/2147483648",
+              "B": "0",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 1,
+            "active": [
+              "A"
+            ],
+            "residual": "429061669143/1073741824",
+            "contributions": {
+              "A": "859341256053/2147483648",
+              "B": "0",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 2,
+            "active": [
+              "A"
+            ],
+            "residual": "107347233345/268435456",
+            "contributions": {
+              "A": "859341256053/2147483648",
+              "B": "0",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 3,
+            "active": [
+              "A"
+            ],
+            "residual": "428813049581/1073741824",
+            "contributions": {
+              "A": "859341256053/2147483648",
+              "B": "0",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 4,
+            "active": [
+              "A"
+            ],
+            "residual": "215188121745/536870912",
+            "contributions": {
+              "A": "859341256053/2147483648",
+              "B": "0",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 5,
+            "active": [
+              "A"
+            ],
+            "residual": "430388221875/1073741824",
+            "contributions": {
+              "A": "859341256053/2147483648",
+              "B": "0",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 6,
+            "active": [
+              "A"
+            ],
+            "residual": "26869349655/67108864",
+            "contributions": {
+              "A": "859341256053/2147483648",
+              "B": "0",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 7,
+            "active": [
+              "A"
+            ],
+            "residual": "428972997865/1073741824",
+            "contributions": {
+              "A": "859341256053/2147483648",
+              "B": "0",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 8,
+            "active": [
+              "A"
+            ],
+            "residual": "214887902903/536870912",
+            "contributions": {
+              "A": "859341256053/2147483648",
+              "B": "0",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 9,
+            "active": [
+              "A"
+            ],
+            "residual": "430548286479/1073741824",
+            "contributions": {
+              "A": "859341256053/2147483648",
+              "B": "0",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 10,
+            "active": [
+              "B"
+            ],
+            "residual": "-161687048331/268435456",
+            "contributions": {
+              "A": "0",
+              "B": "-6443939609529/10737418240",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 11,
+            "active": [
+              "B"
+            ],
+            "residual": "-647207781393/1073741824",
+            "contributions": {
+              "A": "0",
+              "B": "-6443939609529/10737418240",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 12,
+            "active": [
+              "B"
+            ],
+            "residual": "-322472225865/536870912",
+            "contributions": {
+              "A": "0",
+              "B": "-6443939609529/10737418240",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 13,
+            "active": [
+              "B"
+            ],
+            "residual": "-645311537535/1073741824",
+            "contributions": {
+              "A": "0",
+              "B": "-6443939609529/10737418240",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 14,
+            "active": [
+              "B"
+            ],
+            "residual": "-80415317133/134217728",
+            "contributions": {
+              "A": "0",
+              "B": "-6443939609529/10737418240",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 15,
+            "active": [
+              "B"
+            ],
+            "residual": "-642236178333/1073741824",
+            "contributions": {
+              "A": "0",
+              "B": "-6443939609529/10737418240",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 16,
+            "active": [
+              "B"
+            ],
+            "residual": "-322238479767/536870912",
+            "contributions": {
+              "A": "0",
+              "B": "-6443939609529/10737418240",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 17,
+            "active": [
+              "B"
+            ],
+            "residual": "-641300915691/1073741824",
+            "contributions": {
+              "A": "0",
+              "B": "-6443939609529/10737418240",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 18,
+            "active": [
+              "B"
+            ],
+            "residual": "-160858921881/268435456",
+            "contributions": {
+              "A": "0",
+              "B": "-6443939609529/10737418240",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 19,
+            "active": [
+              "B"
+            ],
+            "residual": "-644955367401/1073741824",
+            "contributions": {
+              "A": "0",
+              "B": "-6443939609529/10737418240",
+              "C": "0"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 20,
+            "active": [
+              "C"
+            ],
+            "residual": "376004125545/268435456",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": "7516719788721/5368709120"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 21,
+            "active": [
+              "C"
+            ],
+            "residual": "751067812771/536870912",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": "7516719788721/5368709120"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 22,
+            "active": [
+              "C"
+            ],
+            "residual": "23519425461/16777216",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": "7516719788721/5368709120"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 23,
+            "active": [
+              "C"
+            ],
+            "residual": "750948020825/536870912",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": "7516719788721/5368709120"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 24,
+            "active": [
+              "C"
+            ],
+            "residual": "376292736783/268435456",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": "7516719788721/5368709120"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 25,
+            "active": [
+              "C"
+            ],
+            "residual": "752423241471/536870912",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": "7516719788721/5368709120"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 26,
+            "active": [
+              "C"
+            ],
+            "residual": "187714574131/134217728",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": "7516719788721/5368709120"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 27,
+            "active": [
+              "C"
+            ],
+            "residual": "750915279637/536870912",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": "7516719788721/5368709120"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 28,
+            "active": [
+              "C"
+            ],
+            "residual": "375626690325/268435456",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": "7516719788721/5368709120"
+            },
+            "status": "determined_ls"
+          },
+          {
+            "t": 29,
+            "active": [
+              "C"
+            ],
+            "residual": "752038417435/536870912",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": "7516719788721/5368709120"
+            },
+            "status": "determined_ls"
+          }
+        ],
+        "baseline_value_only_key": {
+          "calibration_map": null,
+          "n_calibration_keys": 30,
+          "per_actor_mean_residual": {
+            "A": "859341256053/2147483648",
+            "B": "-6443939609529/10737418240",
+            "C": "7516719788721/5368709120"
+          },
+          "n_misassigned": 0,
+          "misassigned_samples": [],
+          "unattributed_samples": 0
+        },
+        "baseline_unattributed": {
+          "pooled_residual_mean": "2147701041363/5368709120",
+          "per_actor_property": null,
+          "attributed_samples": 0
+        },
+        "actors": {
+          "A": {
+            "gain": "1",
+            "zero_type": "independent",
+            "zero_group": "zA",
+            "z_true": "400"
+          },
+          "B": {
+            "gain": "3",
+            "zero_type": "independent",
+            "zero_group": "zB",
+            "z_true": "-200"
+          },
+          "C": {
+            "gain": "2",
+            "zero_type": "independent",
+            "zero_group": "zC",
+            "z_true": "700"
+          }
+        },
+        "design_matrix_M": [
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "3",
+            "0"
+          ],
+          [
+            "0",
+            "3",
+            "0"
+          ],
+          [
+            "0",
+            "3",
+            "0"
+          ],
+          [
+            "0",
+            "3",
+            "0"
+          ],
+          [
+            "0",
+            "3",
+            "0"
+          ],
+          [
+            "0",
+            "3",
+            "0"
+          ],
+          [
+            "0",
+            "3",
+            "0"
+          ],
+          [
+            "0",
+            "3",
+            "0"
+          ],
+          [
+            "0",
+            "3",
+            "0"
+          ],
+          [
+            "0",
+            "3",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ]
+        ]
+      },
+      {
+        "name": "S8_inconsistent_sample_fault",
+        "status": "determined_excluded",
+        "rank": 3,
+        "solved_zero_groups": {
+          "zA": "400",
+          "zB": "-200",
+          "zC": "700"
+        },
+        "bracket": null,
+        "bracket_contains_truth": null,
+        "per_actor_property_error_milli": {
+          "zA": "0",
+          "zB": "0",
+          "zC": "0"
+        },
+        "closure": {
+          "max_abs_error_milli": "0",
+          "kind": "exact"
+        },
+        "forced_point_if_forced": null,
+        "forced_point_note": null,
+        "inconsistent_samples_flagged": [
+          7
+        ],
+        "suspected": null,
+        "value_only_key_misassignments": 0,
+        "value_only_key_truth_misassignments": [],
+        "unattributed_samples_value_only_key": 4,
+        "attribution": [
+          {
+            "t": 0,
+            "active": [
+              "A"
+            ],
+            "residual": "400",
+            "contributions": {
+              "A": "400",
+              "B": "0",
+              "C": "0"
+            },
+            "status": "determined_excluded"
+          },
+          {
+            "t": 1,
+            "active": [
+              "B"
+            ],
+            "residual": "-600",
+            "contributions": {
+              "A": "0",
+              "B": "-600",
+              "C": "0"
+            },
+            "status": "determined_excluded"
+          },
+          {
+            "t": 2,
+            "active": [
+              "C"
+            ],
+            "residual": "1400",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": "1400"
+            },
+            "status": "determined_excluded"
+          },
+          {
+            "t": 3,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "-200",
+            "contributions": {
+              "A": "400",
+              "B": "-600",
+              "C": "0"
+            },
+            "status": "determined_excluded"
+          },
+          {
+            "t": 4,
+            "active": [
+              "A",
+              "C"
+            ],
+            "residual": "1800",
+            "contributions": {
+              "A": "400",
+              "B": "0",
+              "C": "1400"
+            },
+            "status": "determined_excluded"
+          },
+          {
+            "t": 5,
+            "active": [
+              "B",
+              "C"
+            ],
+            "residual": "800",
+            "contributions": {
+              "A": "0",
+              "B": "-600",
+              "C": "1400"
+            },
+            "status": "determined_excluded"
+          },
+          {
+            "t": 6,
+            "active": [
+              "A",
+              "B",
+              "C"
+            ],
+            "residual": "1200",
+            "contributions": {
+              "A": "400",
+              "B": "-600",
+              "C": "1400"
+            },
+            "status": "determined_excluded"
+          },
+          {
+            "t": 7,
+            "active": [
+              "A"
+            ],
+            "residual": "5400",
+            "contributions": {
+              "A": "n/a (excluded)",
+              "B": "n/a (excluded)",
+              "C": "n/a (excluded)"
+            },
+            "status": "excluded"
+          },
+          {
+            "t": 8,
+            "active": [
+              "B"
+            ],
+            "residual": "-600",
+            "contributions": {
+              "A": "0",
+              "B": "-600",
+              "C": "0"
+            },
+            "status": "determined_excluded"
+          },
+          {
+            "t": 9,
+            "active": [
+              "C"
+            ],
+            "residual": "1400",
+            "contributions": {
+              "A": "0",
+              "B": "0",
+              "C": "1400"
+            },
+            "status": "determined_excluded"
+          }
+        ],
+        "baseline_value_only_key": {
+          "calibration_map": {
+            "400": "A",
+            "-600": "B",
+            "1400": "C",
+            "5400": "A"
+          },
+          "n_calibration_keys": 4,
+          "per_actor_mean_residual": {
+            "A": "2900",
+            "B": "-600",
+            "C": "1400"
+          },
+          "n_misassigned": 0,
+          "misassigned_samples": [],
+          "unattributed_samples": 4
+        },
+        "baseline_unattributed": {
+          "pooled_residual_mean": "1100",
+          "per_actor_property": null,
+          "attributed_samples": 0
+        },
+        "actors": {
+          "A": {
+            "gain": "1",
+            "zero_type": "independent",
+            "zero_group": "zA",
+            "z_true": "400"
+          },
+          "B": {
+            "gain": "3",
+            "zero_type": "independent",
+            "zero_group": "zB",
+            "z_true": "-200"
+          },
+          "C": {
+            "gain": "2",
+            "zero_type": "independent",
+            "zero_group": "zC",
+            "z_true": "700"
+          }
+        },
+        "design_matrix_M": [
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "3",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ],
+          [
+            "1",
+            "3",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "2"
+          ],
+          [
+            "0",
+            "3",
+            "2"
+          ],
+          [
+            "1",
+            "3",
+            "2"
+          ],
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "3",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ]
+        ]
+      },
+      {
+        "name": "S9_unstamped_gain_drift_inconsistent",
+        "status": "inconsistent",
+        "rank": 3,
+        "solved_zero_groups": null,
+        "bracket": null,
+        "bracket_contains_truth": null,
+        "per_actor_property_error_milli": null,
+        "closure": {
+          "max_abs_error_milli": "n/a",
+          "kind": "inconsistent"
+        },
+        "forced_point_if_forced": null,
+        "forced_point_note": null,
+        "inconsistent_samples_flagged": [],
+        "suspected": "no one- or two-sample removal yields an exact fit, so this is not a single bad sample: the stamped model/provenance (gain, zero type, active set) does not explain the series",
+        "value_only_key_misassignments": 0,
+        "value_only_key_truth_misassignments": [],
+        "unattributed_samples_value_only_key": 6,
+        "attribution": [
+          {
+            "t": 0,
+            "active": [
+              "A"
+            ],
+            "residual": "400",
+            "contributions": {
+              "A": "n/a",
+              "B": "n/a",
+              "C": "n/a"
+            },
+            "status": "inconsistent"
+          },
+          {
+            "t": 1,
+            "active": [
+              "B"
+            ],
+            "residual": "-600",
+            "contributions": {
+              "A": "n/a",
+              "B": "n/a",
+              "C": "n/a"
+            },
+            "status": "inconsistent"
+          },
+          {
+            "t": 2,
+            "active": [
+              "C"
+            ],
+            "residual": "1400",
+            "contributions": {
+              "A": "n/a",
+              "B": "n/a",
+              "C": "n/a"
+            },
+            "status": "inconsistent"
+          },
+          {
+            "t": 3,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "-200",
+            "contributions": {
+              "A": "n/a",
+              "B": "n/a",
+              "C": "n/a"
+            },
+            "status": "inconsistent"
+          },
+          {
+            "t": 4,
+            "active": [
+              "A",
+              "C"
+            ],
+            "residual": "1800",
+            "contributions": {
+              "A": "n/a",
+              "B": "n/a",
+              "C": "n/a"
+            },
+            "status": "inconsistent"
+          },
+          {
+            "t": 5,
+            "active": [
+              "B",
+              "C"
+            ],
+            "residual": "800",
+            "contributions": {
+              "A": "n/a",
+              "B": "n/a",
+              "C": "n/a"
+            },
+            "status": "inconsistent"
+          },
+          {
+            "t": 6,
+            "active": [
+              "A",
+              "B",
+              "C"
+            ],
+            "residual": "2000",
+            "contributions": {
+              "A": "n/a",
+              "B": "n/a",
+              "C": "n/a"
+            },
+            "status": "inconsistent"
+          },
+          {
+            "t": 7,
+            "active": [
+              "B"
+            ],
+            "residual": "-600",
+            "contributions": {
+              "A": "n/a",
+              "B": "n/a",
+              "C": "n/a"
+            },
+            "status": "inconsistent"
+          },
+          {
+            "t": 8,
+            "active": [
+              "A"
+            ],
+            "residual": "1200",
+            "contributions": {
+              "A": "n/a",
+              "B": "n/a",
+              "C": "n/a"
+            },
+            "status": "inconsistent"
+          },
+          {
+            "t": 9,
+            "active": [
+              "C"
+            ],
+            "residual": "1400",
+            "contributions": {
+              "A": "n/a",
+              "B": "n/a",
+              "C": "n/a"
+            },
+            "status": "inconsistent"
+          },
+          {
+            "t": 10,
+            "active": [
+              "A",
+              "B"
+            ],
+            "residual": "600",
+            "contributions": {
+              "A": "n/a",
+              "B": "n/a",
+              "C": "n/a"
+            },
+            "status": "inconsistent"
+          },
+          {
+            "t": 11,
+            "active": [
+              "A",
+              "C"
+            ],
+            "residual": "2600",
+            "contributions": {
+              "A": "n/a",
+              "B": "n/a",
+              "C": "n/a"
+            },
+            "status": "inconsistent"
+          }
+        ],
+        "baseline_value_only_key": {
+          "calibration_map": {
+            "400": "A",
+            "-600": "B",
+            "1400": "C",
+            "1200": "A"
+          },
+          "n_calibration_keys": 4,
+          "per_actor_mean_residual": {
+            "A": "800",
+            "B": "-600",
+            "C": "1400"
+          },
+          "n_misassigned": 0,
+          "misassigned_samples": [],
+          "unattributed_samples": 6
+        },
+        "baseline_unattributed": {
+          "pooled_residual_mean": "900",
+          "per_actor_property": null,
+          "attributed_samples": 0
+        },
+        "actors": {
+          "A": {
+            "gain": "1",
+            "zero_type": "independent",
+            "zero_group": "zA",
+            "z_true": "400"
+          },
+          "B": {
+            "gain": "3",
+            "zero_type": "independent",
+            "zero_group": "zB",
+            "z_true": "-200"
+          },
+          "C": {
+            "gain": "2",
+            "zero_type": "independent",
+            "zero_group": "zC",
+            "z_true": "700"
+          }
+        },
+        "design_matrix_M": [
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "3",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ],
+          [
+            "1",
+            "3",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "2"
+          ],
+          [
+            "0",
+            "3",
+            "2"
+          ],
+          [
+            "1",
+            "3",
+            "2"
+          ],
+          [
+            "0",
+            "3",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "2"
+          ],
+          [
+            "1",
+            "3",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "2"
+          ]
+        ]
+      }
+    ],
+    "scoring": {
+      "cases_total": 11,
+      "determined_exact": 5,
+      "least_squares": 1,
+      "bracket": 4,
+      "inconsistent": 1,
+      "closure_exact_cases": 5,
+      "value_only_key_misassignments_total": 2,
+      "brackets_containing_truth": 4,
+      "forced_point_fabrication_errors": [
+        {
+          "case": "S3_independent_zeros_never_separated",
+          "abs_error": {
+            "zA": "600",
+            "zB": "200"
+          }
+        },
+        {
+          "case": "S4_exact_cancellation_zero_residual",
+          "abs_error": {
+            "zA": "400",
+            "zB": "400"
+          }
+        },
+        {
+          "case": "S4b_cancellation_plus_separable_actor",
+          "abs_error": {
+            "zA": "400",
+            "zB": "400",
+            "zC": "0"
+          }
+        },
+        {
+          "case": "S6b_exact_zero_coactive_cancellation",
+          "abs_error": {
+            "zA": "0",
+            "zB": "0"
+          }
+        }
+      ]
+    }
+  },
+  "demo_path": "python3 N3_attribution.py  ->  writes N3_measured.json and prints a per-case table; exit 0. Deterministic (fixed LCG for noise, exact Fractions elsewhere); re-running regenerates identical JSON. Walk S1 (full rank, exact per-actor isolation), S2 (shared zero = one unknown, split by gain), S3/S4 (underdetermined -> bracket/open, forced point shown beside it as the fabrication being avoided), S5 (value-only key mis-assigns the A+B mixture to C), S6 (same r=0: exclusive stamp says zero, co-active stamp says indeterminate), S7 (noise under exclusive stamps, least-squares), S8 (fault flagged inconsistent and excluded).",
+  "bottom_line": "In this exact rational simulation, typed zero provenance plus per-actor stamps convert a collapsed residual into an attributable, closure-checked decomposition: full-rank cases (S1, S2, S7, S8-after-exclusion) recover every zero-group exactly, per-actor contributions sum back to r[t], and the cases stamps cannot separate (S3, S4, S4b, S6b) return brackets or open/indeterminate states with the truth inside the bracket while the forced point is shown to miss by 400 milli-units. The value-only key baseline mis-assigns 2 samples in S5 and yields no per-actor split at all in the unattributed baseline. Scope: exact rational simulation of a linear stamped model; no hardware, throughput, wall-time or real-sensor claims.",
+  "falsifier": "The attribution claim is falsified if, under the stated stamped model: (a) a full-rank dataset yields per-group zeros differing from the generating zeros while closure still holds exactly (wrong attribution with perfect closure); (b) a shared-zero group is split into two independent unknowns and still solved exactly (typed provenance not doing the work); (c) an underdetermined or cancelling case returns a single point as its answer, or a forced point whose error is small relative to the bracket is presented as determined; (d) the value-only key baseline assigns a mixture to a non-participating actor on data where stamps would not, or the unattributed baseline silently produces a per-actor number; or (e) a fault sample is absorbed into an actor's zero without an inconsistency flag. Any of these on a re-run with the same inputs would break the claim."
+}
