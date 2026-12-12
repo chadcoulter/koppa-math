@@ -56,6 +56,24 @@ whole initiative: the core math, the stigma/non-closure model, the panels, and t
   for disconnected brackets, tolerance-as-observation, and a set that is not injective so attribution/
   cause is a separate question from the set); **S3 extension**: Box×Range circular arc,
   minimal-conflicting-subset/unsat-core, existential projection, disjunction.
+- **Applied thread — noise / remainder / actors** (same repo; `panel/KOPPA_NOISE_REMAINDER_PANEL.md`
+  + `panel/seats/N1..N5`, simulation/prototype only): N1 noise model + signal/remainder separation
+  (`(q,r,κ)` vs collapsed scalar; `q·d+r` reproduces `dx` to ≤6e-18 while collapse error = remainder
+  RMS; `Var(r)` is not a noise meter — saturates at `d²/12`, amplitude-blind — while a first-
+  difference estimator tracks the floor and cancels shared noise; collinear → bracket not point;
+  cost of discarding `r` grows ~195×). N2 remainder as information carrier (recover the level/offset
+  annihilated by differencing — collapse exactly blind, quotient 4.6e-13 vs baseline 0; the estimator
+  is OLS+intercept; the gain is representational). N3 attribution to actors via typed zero provenance
+  (value-only conflates, stamps attribute — a shared-sum mis-assigns 2 samples; independent zeros
+  flagged indeterminate; ambiguous stays bracketed). N4 non-closure / not over-correcting (min-norm
+  erases real signal — errors 1.667/0.333/1.337, erased 1.667, zero claimed variance; the open
+  report keeps actors bracketed and flags inconsistency by emptiness not width). N5 integrated
+  prototype + adversarial edges (matches the good baseline when identifiable, brackets what the
+  baseline fabricates, inconsistent on prior/data conflict — but an unmodeled actor fully in the span
+  is invisible to residual tests: both it and the baseline fabricate). Cross-seat: koppa's
+  contribution here is representational/structural — retention-as-default, typed-provenance
+  attribution, honest-open-over-over-correction — not a new estimator that beats OLS/LSQ on
+  identifiable data, and not visibility into in-span unmodeled actors (N5 C7 is the falsifier/boundary).
 
 ## Edges — documented, proven, described internally
 Each edge is recorded with its **internal mechanism** (what happens inside it) and its **verification
@@ -110,6 +128,26 @@ status**; none is defined by contrasting it with the surrounding general case. S
   preserves the receipt, duplicate CLOSE emits none, REOPEN increments the epoch once and supersedes
   the old receipt into provenance, RECLOSE emits a fresh receipt, CLOSE/REOPEN are not inverses, a
   stale receipt and REOPEN-on-OPEN are rejected, and provenance/horizon do not move backward.
+- **Remainder retention vs collapse (N1/N2, prototype-verified):** `(q,r,κ)` retains the remainder a
+  collapse discards; `q·d+r` reproduces `dx` to ≤6e-18 with collapse error equal to the remainder
+  RMS, and the cost of discarding `r` grows (~195×) as the anchor scale grows. `Var(r)` is not a
+  noise meter — it saturates at `d²/12`, amplitude-blind, while a first-difference estimator tracks
+  the floor and cancels shared noise (differential). A level annihilated by differencing is exactly
+  blind to collapse (N2: quotient 4.6e-13 vs collapsed baseline 0); that estimator is OLS+intercept.
+- **Typed provenance attributes; value-only keys conflate (N3, prototype-verified):** per-actor
+  stamps vs residual values; a shared-sum key (A+B=C) mis-assigns 2 samples, independent zeros must
+  be flagged indeterminate not canceled, ambiguous attribution stays bracketed; gain/zero can alias
+  (a gain error is absorbable into a zero — attribution to the actor survives, the zero/gain split
+  does not).
+- **Non-closure beats over-correction (N4, prototype-verified):** min-norm over-corrects the actor
+  decomposition (errors 1.667/0.333/1.337, erased 1.667, zero claimed variance on a null direction);
+  the honest open report keeps underdetermined actors bracketed and flags inconsistency by emptiness
+  not width; Fourier–Motzkin is exact but exponential in null-space dim (demos k≤3, dim≤3).
+- **In-span unmodeled actors are invisible to residual tests (N5, prototype-verified):** an unmodeled
+  actor whose influence lies in the span of the modeled basis cannot be seen by any residual test —
+  both the anchored estimator and the baseline fabricate (N5 C7); outside-basis unmodeled is caught
+  (C6), prior/data conflict is reported as inconsistent (C8); on identifiable designs the anchored
+  estimator adds non-closure, not accuracy.
 - **T1 defects** (P2/P3/M2/M3/S3) remain implementation targets; the **spec-level remainder** —
   the `κ` type, A7 recomputation, and the full A9 public-state transition matrix — is Lean-pending.
 
@@ -130,6 +168,15 @@ status**; none is defined by contrasting it with the surrounding general case. S
   op-count/clock vs exact eager (measured on hardware); durable stigma.
 - **Integration:** how the anchoring state + stigma + set-resolution + transform compose in a runtime,
   and with the photonic compute stack (simulation).
+- **N-panel boundary/falsifiers to keep honest:** an unmodeled actor fully in the span (N5 C7) is
+  the primary falsifier — no residual test sees it; instrument it with a cross-actor/prior/time-series
+  model that could make an in-span influence detectable. Gain/zero gauge separation (N3) and a
+  calibrated χ² tail for differenced/non-iid rows (N4) are open. N2's estimator is OLS+intercept —
+  position the gain as representational, not accuracy; N1 has no SNR win in a single-actor,
+  noise-dominated regime.
+- Real-stack exposure of per-sample stamps (active flag, stamped gain, zero-group id, zero type) is
+  SPECULATIVE until the fusion/estimation stack exposes them; cost here is representational, not
+  wall-time (no throughput claim).
 
 ## Phased research plan
 **Near-term — harden and close gaps**
@@ -141,23 +188,30 @@ status**; none is defined by contrasting it with the surrounding general case. S
 3. **S3 is complete** (27/27 checks; the four capabilities are measured in the Edges section) — next, replace grid-relative "determined" with continuous exactness.
 4. Re-run every seat/script; apply the verification ladder (artifacts exist, exit 0, 8-key JSON,
    re-run, compare to ground truth); consolidate.
+5. **N-panel first experiment** (retention-by-default `(q,r,κ)` estimator + typed-provenance
+   attribution + honest open reporting, built on N1–N5): run it on the N5 C1/C2/C6/C8 conditions plus
+   a deliberate in-span unmodeled actor (C7), against collapsed-scalar and min-norm baselines,
+   measuring erased/attributed quantities (not wall-time). This tests the load-bearing claims cheaply;
+   the in-span boundary (C7) is the known falsifier.
 
 **Mid-term — formalize and integrate**
-5. Formalize the resolution operator / Galois connection / set-inclusion invariants; place the stigma
+6. Formalize the resolution operator / Galois connection / set-inclusion invariants; place the stigma
    in the calculus (`e`/`π`/a dedicated stigma field); build **durable stigma** (persistence/restart replay).
-6. Exact-to-zero decrement in the real `qminsky` crate; real-processor large-register op-count/clock
+7. Exact-to-zero decrement in the real `qminsky` crate; real-processor large-register op-count/clock
    vs exact eager.
-7. Integrate anchoring state + stigma + set-resolution into a runtime prototype (simulation) with the
+8. Integrate anchoring state + stigma + set-resolution into a runtime prototype (simulation) with the
    photonic compute stack; measure the **functional** differential (partial-work avoidance,
    no-fabrication, correct partiality) on the workload.
 
 **Long-term — new repo + build**
-8. Stand up **CLSCT** and the **set-resolution predictor** as a new repo with tests (the genuinely-new
+9. Stand up **CLSCT** and the **set-resolution predictor** as a new repo with tests (the genuinely-new
    pieces).
-9. Compose into the koppa runtime / photonic pipeline; publish the consolidated plan + results;
-   iterate on the open questions.
+10. Compose into the koppa runtime / photonic pipeline; publish the consolidated plan + results;
+    iterate on the open questions.
 
 ## Recommended next experiments
+- **N-panel first experiment** (retention-by-default `(q,r,κ)` estimator + typed-provenance attribution + honest open reporting, built on N1–N5): run on the N5 C1/C2/C6/C8 conditions plus a deliberate in-span unmodeled actor (C7), against collapsed-scalar and min-norm baselines, measuring erased/attributed quantities (not wall-time). The in-span boundary (C7) is the known falsifier.
+- Keep the N-panel falsifiers honest: no SNR win single-actor noise-dominated (N1); estimator is OLS+intercept (N2); in-span unmodeled invisible to residual tests (N5 C7); gain/zero aliasing (N3); Fourier–Motzkin exponential (N4).
 - A9 public-state transition matrix + remaining spec/prose (`κ` type, A7, structural rules); R-03 attached (anchored state + A10 already Lean-proven).
 - Complete CLSCT; fix T1 defects.
 - Continuous exactness for "determined" (S3 is complete) + CLSCT/T1 defects.
@@ -170,7 +224,7 @@ A10 closure/reopening algebra (`lean/AnchoredState.lean`: the `0dx`/`1/0dx`/`0/0
 the 8 closure laws, epoch monotonicity, A8 determinism, no `sorry`/`axiom`), prose structural-rule
 and RTP contracts, a 9-seat stigma panel, and applied threads in robotics (Fourier-style transform +
 stigma), a new transform (SCT close-to-variant, with CLSCT/P7 the path to a genuinely new transform),
-and set-math resolution (predict/narrow the consistent set, validate candidates). The plan: kernel-check
+and set-math resolution (predict/narrow the consistent set, validate candidates), and a noise/remainder/actors panel (N1–N5: retention-as-default, typed-provenance attribution, non-closure/open-reporting — representational rather than a new estimator, with the in-span unmodeled actor as the boundary/falsifier). The plan: kernel-check
 the remaining spec/prose gaps — the A9 transition matrix, `κ` type, A7, structural rules, RTP
 (near-term) — complete CLSCT and fix T1 defects, formalize the resolution operator/stigma/durable-
 stigma and integrate into a simulated runtime (mid-term), and stand up CLSCT + set-resolution as a
