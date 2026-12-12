@@ -266,6 +266,26 @@ riskier.
    photonic compute stack; measure the **functional** differential (partial-work avoidance,
    no-fabrication, correct partiality) on the workload.
 
+**Done — mid-term item 8**
+- Integration runtime (`panel/seats/K/K_integration_runtime.py` + K_measured.json + note):
+  composes A10 anchoring state (close/extend/reopen/reclose with receipts/epochs/horizon/
+  provenance, matching the Lean closure laws), per-scope kind+taint stigma (per-sub-scope
+  validation, only-fully-closed-blocks-reopen, boundary/bot rules), and four-state set
+  resolution (`kappa_core.nonclosure.classify_2x2`/`four_states_demo`/`min_norm_zero_fiber`)
+  where the resolution state drives the A10 phase/stigma kind (determined->CLOSED/closed,
+  bracket->BOUNDARY/boundary, inconsistent->INCONSISTENT/inconsistent, unconstrained->OPEN/open).
+  Verified: exit 0, byte-stable, 8 keys, all_pass true, 0 mismatches vs the full-recompute
+  oracle, 13 scope evaluations avoided of 27 across 9 passes (14 incremental; 1 blocked step
+  with 0 work; force-reopen to the same value with an epoch bump); all four resolution states
+  observed and matching the reference narrowing and driving the correct A10 phase/kind; all
+  A10 laws true; controls fire (value-only key and root-only check fail on forced-equal /
+  root-correct-but-stale inputs while kind+taint per-sub-scope succeeds; 1/0 distinct from
+  0/0; bot open never blocked/silently closed; fully-closed unchanged blocked with 0 work
+  and force-reopen same-value; torn journal line rejected, reconstruction equals full
+  recompute, uncommitted update not resurrected). kappa_core imported and used (anchor,
+  nonclosure, zeros). Simulation only on a small hand-built workload — no wall-time,
+  throughput, speedup, or dense/sparse claim.
+
 **Done — mid-term item 6**
 - Resolution operator / Galois connection / set-inclusion (`lean/ResolutionAlgebra.lean`): S:P(O)->P(X)
   antitone with companion T, galois unit/counit, sT/tS idempotent closure operators, four-state
@@ -313,7 +333,7 @@ and RTP contracts, a 9-seat stigma panel, and applied threads in robotics (Fouri
 stigma), a new transform (SCT close-to-variant, with CLSCT/P7 the path to a genuinely new transform),
 and set-math resolution (predict/narrow the consistent set, validate candidates), and a noise/remainder/actors panel (N1–N5: retention-as-default, typed-provenance attribution, non-closure/open-reporting — representational rather than a new estimator, with the in-span unmodeled actor as the boundary/falsifier). The plan: kernel-check
 the remaining spec/prose gaps — the A9 transition matrix, `κ` type, A7, structural rules, RTP
-(near-term) — complete CLSCT and fix T1 defects, formalize the resolution operator/stigma and build durable stigma (done, item 6) and
-integrate into a simulated runtime (mid-term, item 8), and stand up CLSCT + set-resolution as a
+(near-term) — complete CLSCT and fix T1 defects, formalize the resolution operator/stigma and build durable stigma and the integration runtime
+(done, items 6 and 8), and stand up CLSCT + set-resolution as a
 new repo (long-term). The durable value is functional — partial-work avoidance, no-fabrication,
 correct partiality, shift-invariance — measured on the workload.

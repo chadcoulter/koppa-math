@@ -1,0 +1,973 @@
+{
+  "application": "Integration runtime (mid-term item 8, simulation): composes A10 anchoring state (close/extend/reopen/reclose with receipts/epochs/horizon/provenance, matching the Lean closure laws), per-scope kind+taint stigma (per-sub-scope validation, only-fully-closed-blocks-reopen, boundary/bot rules), and four-state set resolution (kappa_core.nonclosure classify_2x2) where the resolution state drives the A10 phase/stigma kind, on one incremental evaluator, measured against a full-recompute oracle and value-only/root-only controls.",
+  "end_user": "runtime/engineer maintaining partially-closed cached results under non-closure who must resume valid scopes, re-open stale/boundary/inconsistent ones, apply A10 closure/receipt laws, and prove every served value matches an independent full-recompute oracle while a value-only key or root-only check cannot fabricate.",
+  "use_cases": [
+    "composition of A10 closure/receipts, per-scope kind+taint stigma, and four-state set resolution in one incremental runtime (determined->CLOSED/closed, bracket->BOUNDARY/boundary, inconsistent->INCONSISTENT/inconsistent, unconstrained->OPEN/open)",
+    "A10 closure laws preserved in the incremental sequence (duplicate close no new receipt, reopen epoch bump/supersede-retain, reclose fresh, reopen-on-open and stale rejected, only-fully-closed blocks)",
+    "partial-work avoidance measured functionally (resumed/reopened counts, work avoided vs a full-recompute oracle recomputed from leaves every update)",
+    "no-fabrication: 0 mismatches vs oracle; value-only-key and root-only controls fail on forced-equal/root-correct-but-stale inputs while kind+taint per-sub-scope validation succeeds",
+    "correct partiality: 1/0 re-resolves distinct from 0/0; bot stays open re-derived with no stigma; fully-closed unchanged blocked with 0 work; force-reopen recomputes to the same value with an epoch bump",
+    "set-resolution four-state correctness: all four observed, each matching the reference narrowing (classify_2x2), driving the A10 phase/stigma kind",
+    "durable stigma across a simulated crash/restart: torn journal line rejected, last-good snapshot + replay reconstructs the oracle, uncommitted update not resurrected"
+  ],
+  "baseline": {
+    "full_recompute_oracle": "recompute every scope from the leaves after every update, with no stigma and no closure (independent oracle; 0 mismatches target)",
+    "value_only_key": "input fingerprint from the projected value only (boundary 0/0 projects to Num(0), kappa and taint dropped) \u2014 a cache in disguise",
+    "root_only_check": "validates only the root scope's stigma/value, ignoring sub-scope stigmas",
+    "note": "baselines are correctness references and functional comparison counts, not wall-time"
+  },
+  "measured": {
+    "workload": {
+      "scopes": 3,
+      "leaves": 4,
+      "anchor_checks": {
+        "div_anchor_6_4": [
+          1,
+          2
+        ],
+        "recombine_exact": true,
+        "one_over_zero_1_0": [
+          0,
+          1
+        ],
+        "zero_over_zero_0_0": [
+          0,
+          0
+        ],
+        "kappa_distinguished": true,
+        "one_over_zero_injective_same": true,
+        "one_over_zero_injective_diff": false,
+        "zero_over_zero_kappa_distinct": true,
+        "typed_vs_value_key_conflates": true,
+        "all_anchor_checks_pass": true
+      },
+      "resolution_scopes": {
+        "res_det": "determined",
+        "res_brk": "bracket",
+        "res_inc": "inconsistent",
+        "res_unc": "unconstrained",
+        "reference_narrowings_match": true,
+        "phases_match": true,
+        "kinds_match": true,
+        "four_states_all_observed": true
+      },
+      "update_steps": 9,
+      "full_recompute_scope_evaluations": 27,
+      "incremental_scope_evaluations": 14,
+      "work_avoided_scopes": 13,
+      "blocked_steps": 1,
+      "resumed_scopes": 13,
+      "reopened_scopes": 14,
+      "mismatch_steps": 0,
+      "final_root": "Bnd(rem=0,kappa=0)",
+      "final_root_matches_oracle": true,
+      "per_step": [
+        {
+          "step": 0,
+          "changes": "initial",
+          "force_reopened": [],
+          "root_before": "Num(31/5)",
+          "root_after": "Num(31/5)",
+          "oracle_root": "Num(31/5)",
+          "state": "fully_closed",
+          "resumed": [],
+          "reopened": [
+            "m1",
+            "d",
+            "s"
+          ],
+          "blocked": false,
+          "work_done": 3,
+          "mismatched_scopes": [],
+          "match_oracle": true,
+          "note": "initial build (no stigma)",
+          "a10_root": {
+            "phase": "CLOSED",
+            "receipt": "C0@0",
+            "receipt_epoch": 0,
+            "horizon": 1,
+            "epoch": 0,
+            "provenance": [
+              "CLOSE:C0@0"
+            ]
+          }
+        },
+        {
+          "step": 1,
+          "changes": {
+            "y": "Num(10)"
+          },
+          "force_reopened": [],
+          "root_before": "Num(31/5)",
+          "root_after": "Num(61/10)",
+          "oracle_root": "Num(61/10)",
+          "state": "fully_closed",
+          "resumed": [
+            "m1"
+          ],
+          "reopened": [
+            "d",
+            "s"
+          ],
+          "blocked": false,
+          "work_done": 2,
+          "mismatched_scopes": [],
+          "match_oracle": true,
+          "a10_root": {
+            "phase": "CLOSED",
+            "receipt": "C0@0",
+            "receipt_epoch": 0,
+            "horizon": 1,
+            "epoch": 0,
+            "provenance": [
+              "CLOSE:C0@0"
+            ]
+          }
+        },
+        {
+          "step": 2,
+          "changes": {
+            "x": "Num(2)"
+          },
+          "force_reopened": [],
+          "root_before": "Num(61/10)",
+          "root_after": "Num(31/5)",
+          "oracle_root": "Num(31/5)",
+          "state": "fully_closed",
+          "resumed": [
+            "m1"
+          ],
+          "reopened": [
+            "d",
+            "s"
+          ],
+          "blocked": false,
+          "work_done": 2,
+          "mismatched_scopes": [],
+          "match_oracle": true,
+          "a10_root": {
+            "phase": "CLOSED",
+            "receipt": "C0@0",
+            "receipt_epoch": 0,
+            "horizon": 1,
+            "epoch": 0,
+            "provenance": [
+              "CLOSE:C0@0"
+            ]
+          }
+        },
+        {
+          "step": 3,
+          "changes": "unchanged",
+          "force_reopened": [],
+          "root_before": "Num(31/5)",
+          "root_after": "Num(31/5)",
+          "oracle_root": "Num(31/5)",
+          "state": "fully_closed",
+          "resumed": [
+            "m1",
+            "d",
+            "s"
+          ],
+          "reopened": [],
+          "blocked": true,
+          "work_done": 0,
+          "mismatched_scopes": [],
+          "match_oracle": true,
+          "a10_root": {
+            "phase": "CLOSED",
+            "receipt": "C0@0",
+            "receipt_epoch": 0,
+            "horizon": 1,
+            "epoch": 0,
+            "provenance": [
+              "CLOSE:C0@0"
+            ]
+          }
+        },
+        {
+          "step": 4,
+          "changes": "unchanged",
+          "force_reopened": [
+            "s"
+          ],
+          "root_before": "Num(31/5)",
+          "root_after": "Num(31/5)",
+          "oracle_root": "Num(31/5)",
+          "state": "fully_closed",
+          "resumed": [
+            "m1",
+            "d"
+          ],
+          "reopened": [
+            "s"
+          ],
+          "blocked": false,
+          "work_done": 1,
+          "mismatched_scopes": [],
+          "match_oracle": true,
+          "a10_root": {
+            "phase": "CLOSED",
+            "receipt": "C1@1",
+            "receipt_epoch": 1,
+            "horizon": 1,
+            "epoch": 1,
+            "provenance": [
+              "CLOSE:C0@0",
+              "REOPEN:C0@0",
+              "SUPERSEDED:C0@0",
+              "CLOSE:C1@1"
+            ]
+          }
+        },
+        {
+          "step": 5,
+          "changes": {
+            "x": "Num(1)",
+            "y": "Num(0)"
+          },
+          "force_reopened": [],
+          "root_before": "Num(31/5)",
+          "root_after": "Bnd(rem=0,kappa=0)",
+          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "state": "partially_closed",
+          "resumed": [
+            "m1"
+          ],
+          "reopened": [
+            "d",
+            "s"
+          ],
+          "blocked": false,
+          "work_done": 2,
+          "mismatched_scopes": [],
+          "match_oracle": true,
+          "a10_root": {
+            "phase": "BOUNDARY",
+            "receipt": null,
+            "receipt_epoch": null,
+            "horizon": 1,
+            "epoch": 1,
+            "provenance": [
+              "CLOSE:C0@0",
+              "REOPEN:C0@0",
+              "SUPERSEDED:C0@0",
+              "CLOSE:C1@1"
+            ]
+          }
+        },
+        {
+          "step": 6,
+          "changes": {
+            "x": "Num(1)",
+            "y": "Num(0)"
+          },
+          "force_reopened": [
+            "d"
+          ],
+          "root_before": "Bnd(rem=0,kappa=0)",
+          "root_after": "Bnd(rem=0,kappa=0)",
+          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "state": "partially_closed",
+          "resumed": [
+            "m1",
+            "s"
+          ],
+          "reopened": [
+            "d"
+          ],
+          "blocked": false,
+          "work_done": 1,
+          "mismatched_scopes": [],
+          "match_oracle": true,
+          "a10_root": {
+            "phase": "BOUNDARY",
+            "receipt": null,
+            "receipt_epoch": null,
+            "horizon": 1,
+            "epoch": 1,
+            "provenance": [
+              "CLOSE:C0@0",
+              "REOPEN:C0@0",
+              "SUPERSEDED:C0@0",
+              "CLOSE:C1@1"
+            ]
+          }
+        },
+        {
+          "step": 7,
+          "changes": {
+            "x": "Num(0)"
+          },
+          "force_reopened": [],
+          "root_before": "Bnd(rem=0,kappa=0)",
+          "root_after": "Bnd(rem=0,kappa=0)",
+          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "state": "partially_closed",
+          "resumed": [
+            "m1"
+          ],
+          "reopened": [
+            "d",
+            "s"
+          ],
+          "blocked": false,
+          "work_done": 2,
+          "mismatched_scopes": [],
+          "match_oracle": true,
+          "a10_root": {
+            "phase": "BOUNDARY",
+            "receipt": null,
+            "receipt_epoch": null,
+            "horizon": 1,
+            "epoch": 1,
+            "provenance": [
+              "CLOSE:C0@0",
+              "REOPEN:C0@0",
+              "SUPERSEDED:C0@0",
+              "CLOSE:C1@1"
+            ]
+          }
+        },
+        {
+          "step": 8,
+          "changes": {
+            "x": "Num(0)"
+          },
+          "force_reopened": [
+            "d"
+          ],
+          "root_before": "Bnd(rem=0,kappa=0)",
+          "root_after": "Bnd(rem=0,kappa=0)",
+          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "state": "partially_closed",
+          "resumed": [
+            "m1",
+            "s"
+          ],
+          "reopened": [
+            "d"
+          ],
+          "blocked": false,
+          "work_done": 1,
+          "mismatched_scopes": [],
+          "match_oracle": true,
+          "a10_root": {
+            "phase": "BOUNDARY",
+            "receipt": null,
+            "receipt_epoch": null,
+            "horizon": 1,
+            "epoch": 1,
+            "provenance": [
+              "CLOSE:C0@0",
+              "REOPEN:C0@0",
+              "SUPERSEDED:C0@0",
+              "CLOSE:C1@1"
+            ]
+          }
+        }
+      ]
+    },
+    "sequence": {
+      "key_mode": "kind_taint",
+      "steps": [
+        {
+          "step": 0,
+          "changes": "initial",
+          "force_reopened": [],
+          "root_before": "Num(31/5)",
+          "root_after": "Num(31/5)",
+          "oracle_root": "Num(31/5)",
+          "state": "fully_closed",
+          "resumed": [],
+          "reopened": [
+            "m1",
+            "d",
+            "s"
+          ],
+          "blocked": false,
+          "work_done": 3,
+          "mismatched_scopes": [],
+          "match_oracle": true,
+          "note": "initial build (no stigma)",
+          "a10_root": {
+            "phase": "CLOSED",
+            "receipt": "C0@0",
+            "receipt_epoch": 0,
+            "horizon": 1,
+            "epoch": 0,
+            "provenance": [
+              "CLOSE:C0@0"
+            ]
+          }
+        },
+        {
+          "step": 1,
+          "changes": {
+            "y": "Num(10)"
+          },
+          "force_reopened": [],
+          "root_before": "Num(31/5)",
+          "root_after": "Num(61/10)",
+          "oracle_root": "Num(61/10)",
+          "state": "fully_closed",
+          "resumed": [
+            "m1"
+          ],
+          "reopened": [
+            "d",
+            "s"
+          ],
+          "blocked": false,
+          "work_done": 2,
+          "mismatched_scopes": [],
+          "match_oracle": true,
+          "a10_root": {
+            "phase": "CLOSED",
+            "receipt": "C0@0",
+            "receipt_epoch": 0,
+            "horizon": 1,
+            "epoch": 0,
+            "provenance": [
+              "CLOSE:C0@0"
+            ]
+          }
+        },
+        {
+          "step": 2,
+          "changes": {
+            "x": "Num(2)"
+          },
+          "force_reopened": [],
+          "root_before": "Num(61/10)",
+          "root_after": "Num(31/5)",
+          "oracle_root": "Num(31/5)",
+          "state": "fully_closed",
+          "resumed": [
+            "m1"
+          ],
+          "reopened": [
+            "d",
+            "s"
+          ],
+          "blocked": false,
+          "work_done": 2,
+          "mismatched_scopes": [],
+          "match_oracle": true,
+          "a10_root": {
+            "phase": "CLOSED",
+            "receipt": "C0@0",
+            "receipt_epoch": 0,
+            "horizon": 1,
+            "epoch": 0,
+            "provenance": [
+              "CLOSE:C0@0"
+            ]
+          }
+        },
+        {
+          "step": 3,
+          "changes": "unchanged",
+          "force_reopened": [],
+          "root_before": "Num(31/5)",
+          "root_after": "Num(31/5)",
+          "oracle_root": "Num(31/5)",
+          "state": "fully_closed",
+          "resumed": [
+            "m1",
+            "d",
+            "s"
+          ],
+          "reopened": [],
+          "blocked": true,
+          "work_done": 0,
+          "mismatched_scopes": [],
+          "match_oracle": true,
+          "a10_root": {
+            "phase": "CLOSED",
+            "receipt": "C0@0",
+            "receipt_epoch": 0,
+            "horizon": 1,
+            "epoch": 0,
+            "provenance": [
+              "CLOSE:C0@0"
+            ]
+          }
+        },
+        {
+          "step": 4,
+          "changes": "unchanged",
+          "force_reopened": [
+            "s"
+          ],
+          "root_before": "Num(31/5)",
+          "root_after": "Num(31/5)",
+          "oracle_root": "Num(31/5)",
+          "state": "fully_closed",
+          "resumed": [
+            "m1",
+            "d"
+          ],
+          "reopened": [
+            "s"
+          ],
+          "blocked": false,
+          "work_done": 1,
+          "mismatched_scopes": [],
+          "match_oracle": true,
+          "a10_root": {
+            "phase": "CLOSED",
+            "receipt": "C1@1",
+            "receipt_epoch": 1,
+            "horizon": 1,
+            "epoch": 1,
+            "provenance": [
+              "CLOSE:C0@0",
+              "REOPEN:C0@0",
+              "SUPERSEDED:C0@0",
+              "CLOSE:C1@1"
+            ]
+          }
+        },
+        {
+          "step": 5,
+          "changes": {
+            "x": "Num(1)",
+            "y": "Num(0)"
+          },
+          "force_reopened": [],
+          "root_before": "Num(31/5)",
+          "root_after": "Bnd(rem=0,kappa=0)",
+          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "state": "partially_closed",
+          "resumed": [
+            "m1"
+          ],
+          "reopened": [
+            "d",
+            "s"
+          ],
+          "blocked": false,
+          "work_done": 2,
+          "mismatched_scopes": [],
+          "match_oracle": true,
+          "a10_root": {
+            "phase": "BOUNDARY",
+            "receipt": null,
+            "receipt_epoch": null,
+            "horizon": 1,
+            "epoch": 1,
+            "provenance": [
+              "CLOSE:C0@0",
+              "REOPEN:C0@0",
+              "SUPERSEDED:C0@0",
+              "CLOSE:C1@1"
+            ]
+          }
+        },
+        {
+          "step": 6,
+          "changes": {
+            "x": "Num(1)",
+            "y": "Num(0)"
+          },
+          "force_reopened": [
+            "d"
+          ],
+          "root_before": "Bnd(rem=0,kappa=0)",
+          "root_after": "Bnd(rem=0,kappa=0)",
+          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "state": "partially_closed",
+          "resumed": [
+            "m1",
+            "s"
+          ],
+          "reopened": [
+            "d"
+          ],
+          "blocked": false,
+          "work_done": 1,
+          "mismatched_scopes": [],
+          "match_oracle": true,
+          "a10_root": {
+            "phase": "BOUNDARY",
+            "receipt": null,
+            "receipt_epoch": null,
+            "horizon": 1,
+            "epoch": 1,
+            "provenance": [
+              "CLOSE:C0@0",
+              "REOPEN:C0@0",
+              "SUPERSEDED:C0@0",
+              "CLOSE:C1@1"
+            ]
+          }
+        },
+        {
+          "step": 7,
+          "changes": {
+            "x": "Num(0)"
+          },
+          "force_reopened": [],
+          "root_before": "Bnd(rem=0,kappa=0)",
+          "root_after": "Bnd(rem=0,kappa=0)",
+          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "state": "partially_closed",
+          "resumed": [
+            "m1"
+          ],
+          "reopened": [
+            "d",
+            "s"
+          ],
+          "blocked": false,
+          "work_done": 2,
+          "mismatched_scopes": [],
+          "match_oracle": true,
+          "a10_root": {
+            "phase": "BOUNDARY",
+            "receipt": null,
+            "receipt_epoch": null,
+            "horizon": 1,
+            "epoch": 1,
+            "provenance": [
+              "CLOSE:C0@0",
+              "REOPEN:C0@0",
+              "SUPERSEDED:C0@0",
+              "CLOSE:C1@1"
+            ]
+          }
+        },
+        {
+          "step": 8,
+          "changes": {
+            "x": "Num(0)"
+          },
+          "force_reopened": [
+            "d"
+          ],
+          "root_before": "Bnd(rem=0,kappa=0)",
+          "root_after": "Bnd(rem=0,kappa=0)",
+          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "state": "partially_closed",
+          "resumed": [
+            "m1",
+            "s"
+          ],
+          "reopened": [
+            "d"
+          ],
+          "blocked": false,
+          "work_done": 1,
+          "mismatched_scopes": [],
+          "match_oracle": true,
+          "a10_root": {
+            "phase": "BOUNDARY",
+            "receipt": null,
+            "receipt_epoch": null,
+            "horizon": 1,
+            "epoch": 1,
+            "provenance": [
+              "CLOSE:C0@0",
+              "REOPEN:C0@0",
+              "SUPERSEDED:C0@0",
+              "CLOSE:C1@1"
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "resumed": 13,
+        "reopened": 14,
+        "blocked_steps": 1,
+        "mismatch_steps": 0
+      }
+    },
+    "set_resolution": {
+      "states": {
+        "res_det": "determined",
+        "res_brk": "bracket",
+        "res_inc": "inconsistent",
+        "res_unc": "unconstrained"
+      },
+      "reference": {
+        "res_det": "determined",
+        "res_brk": "bracket",
+        "res_inc": "inconsistent",
+        "res_unc": "unconstrained"
+      },
+      "reference_narrowings_match": true,
+      "phases": {
+        "res_det": "CLOSED",
+        "res_brk": "BOUNDARY",
+        "res_inc": "INCONSISTENT",
+        "res_unc": "OPEN"
+      },
+      "expected_phases": {
+        "res_det": "CLOSED",
+        "res_brk": "BOUNDARY",
+        "res_inc": "INCONSISTENT",
+        "res_unc": "OPEN"
+      },
+      "phases_match": true,
+      "kinds": {
+        "res_det": "closed",
+        "res_brk": "boundary",
+        "res_inc": "inconsistent",
+        "res_unc": "open"
+      },
+      "expected_kinds": {
+        "res_det": "closed",
+        "res_brk": "boundary",
+        "res_inc": "inconsistent",
+        "res_unc": "open"
+      },
+      "kinds_match": true,
+      "all_four_observed": true,
+      "four_state_correctness": {
+        "determined": "matches reference narrowing",
+        "bracket": "matches reference narrowing",
+        "inconsistent": "matches reference narrowing",
+        "unconstrained": "matches reference narrowing"
+      }
+    },
+    "composition": {
+      "determined": "A10 CLOSED with receipt C{epoch}@{horizon}, receipt_epoch=epoch; stigma kind closed",
+      "bracket": "A10 BOUNDARY (never CLOSED), stigma kind boundary; no receipt, never blocks re-open",
+      "inconsistent": "A10 INCONSISTENT (distinct non-closure state, not CLOSED), stigma kind inconsistent; never blocks, never silently closed",
+      "unconstrained": "A10 OPEN, no stigma, no receipt, no closure claim",
+      "stigma_resume": "recompute iff stigma exists AND own input fp matches AND not force-reopened; per-sub-scope validation; only fully closed blocks re-open by default; boundaries never block; bot stays open with no stigma",
+      "composition_note": "the resolution state selects the A10 phase and stigma kind; the stigma enables resume when its own input fp matches, while a value-only key or a root-only check cannot see the sub-scope kind/taint change and fails",
+      "resolution_to_a10": {
+        "res_det": {
+          "state": "determined",
+          "phase": "CLOSED",
+          "stigma_kind": "closed"
+        },
+        "res_brk": {
+          "state": "bracket",
+          "phase": "BOUNDARY",
+          "stigma_kind": "boundary"
+        },
+        "res_inc": {
+          "state": "inconsistent",
+          "phase": "INCONSISTENT",
+          "stigma_kind": "inconsistent"
+        },
+        "res_unc": {
+          "state": "unconstrained",
+          "phase": "OPEN",
+          "stigma_kind": "open"
+        }
+      }
+    },
+    "a10_laws": {
+      "duplicate_close_no_new_receipt": true,
+      "extend_preserves_receipt": true,
+      "reopen_epoch_and_retention": true,
+      "reclose_fresh_receipt": true,
+      "reopen_on_open_rejected": true,
+      "stale_reopen_rejected": true,
+      "fully_closed_on_boundary_rejected": true,
+      "only_fully_closed_blocks": true
+    },
+    "value_only_key_control": {
+      "label": "value-only key control (cache in disguise)",
+      "forced_equal_case": {
+        "scenario": "0 * 0/0 boundary vs 0 * 0: value-only key cannot tell them apart",
+        "pass0_m": "Num(0)",
+        "pass1_m_truth": "Num(0)",
+        "pass1_root_truth": "Num(1)",
+        "kind_taint": {
+          "m_reopened": true,
+          "q_reopened": true,
+          "m_value": "Num(0)",
+          "q_value": "Num(1)",
+          "matches_oracle": true
+        },
+        "value_only_control": {
+          "m_resumed_not_reopened": true,
+          "q_resumed_not_reopened": true,
+          "m_value": "Bnd(rem=0,kappa=0)",
+          "q_value": "Bnd(rem=0,kappa=0)",
+          "q_truth": "Num(1)",
+          "wrong_value": true,
+          "stale_m_kind": "boundary",
+          "stale_m_value": "Bnd(rem=0,kappa=0)",
+          "collides_with_Num0": true
+        },
+        "note": "value-only key returns a confident WRONG root (Bnd(rem=0,kappa=0) vs truth Num(1)): a cache in disguise. kind+taint stigma reopens m and q and matches the oracle."
+      },
+      "note": "fails on forced-equal inputs (0 * 0/0 vs 0 * 0): resumes a stale boundary and returns a confident wrong root; kind+taint reopens and matches the oracle"
+    },
+    "root_only_control": {
+      "scenario": "root value unchanged (6/5) while sub-scopes d and m1 changed",
+      "root_before": "Num(6/5)",
+      "root_after": "Num(6/5)",
+      "root_value_unchanged": true,
+      "root_only_check_passes": true,
+      "root_only_check_is_insufficient": true,
+      "root_only_reused_values": {
+        "m1": "Num(6)",
+        "d": "Num(1/5)",
+        "s": "Num(6/5)",
+        "c": "Num(1/5)"
+      },
+      "root_only_wrong_scopes": [
+        "d",
+        "c",
+        "m1"
+      ],
+      "root_only_would_serve_stale": true,
+      "sub_scope_reopened": [
+        "m1",
+        "d",
+        "s",
+        "c"
+      ],
+      "per_subscope_validation_catches": true,
+      "per_subscope_wrong_scopes": [],
+      "root_matches_oracle": true,
+      "d_correct": true,
+      "c_correct": true,
+      "note": "root-only check passes (root still 6/5) but d and c are stale (1/5 vs 1/10); per-sub-scope validation reopens d, m1, s and c and every sub-result is correct"
+    },
+    "boundary_and_bot": {
+      "boundary": {
+        "scenario": "(x/y)+(z*w), y: 0 -> 2 -> 0",
+        "root_at_1_over_0": "Bnd(rem=0,kappa=0)",
+        "d_at_1_over_0": "Bnd(rem=1,kappa=1)",
+        "boundary_is_1_over_0_distinct": true,
+        "root_after_0_to_2": "Num(13/2)",
+        "root_exact_after_0_to_2": "Num(13/2)",
+        "root_after_2_to_0": "Bnd(rem=0,kappa=0)",
+        "root_matches_oracle_after_2_to_0": true,
+        "reopened_on_return_to_0": [
+          "d",
+          "s"
+        ],
+        "resumed_on_return_to_0": [
+          "m1"
+        ],
+        "no_stale_value": true,
+        "zero_zero_distinct_from_one_zero": true,
+        "zero_zero_repr": "Bnd(rem=0,kappa=0)",
+        "one_zero_repr": "Bnd(rem=1,kappa=1)",
+        "fully_closed_stamp_on_boundary_rejected": true
+      },
+      "bot": {
+        "scenario": "x/(nonterminating y) + z*w",
+        "root": "Bot",
+        "bot_scopes": [
+          "d",
+          "s"
+        ],
+        "open_scopes_no_stigma": [
+          "d",
+          "s"
+        ],
+        "bot_stays_open_no_stigma": true,
+        "bot_not_blocked": true,
+        "second_pass_reopens_same_scopes": [
+          "d",
+          "s"
+        ],
+        "bot_no_stigma_after_second_pass": true,
+        "bot_still_not_blocked": true,
+        "never_silently_closed": true,
+        "root_not_fully_closed": true
+      },
+      "fully_closed_blocking": {
+        "scenario": "3*4, unchanged input",
+        "first_pass_reopened": [
+          "c1"
+        ],
+        "unchanged_pass_blocked": true,
+        "unchanged_pass_reopened": [],
+        "unchanged_pass_resumed": [
+          "c1"
+        ],
+        "unchanged_pass_work_done": 0,
+        "force_reopen_scope": [
+          "c1"
+        ],
+        "force_reopen_same_value": true,
+        "blocked_means_no_reopen": true
+      },
+      "force_reopen_control": {
+        "scenario": "boundary scope d force-reopened with unchanged inputs",
+        "reopened": [
+          "d"
+        ],
+        "value_stable": true,
+        "epoch_bumped": true
+      }
+    },
+    "durability": {
+      "scenario": "persist journal+receipts, crash mid-update, restart, reload+replay, continue",
+      "store_layout": [
+        "journal.jsonl (append-only, fsync, per-line seq)",
+        "snapshot.json (atomic replace, seq checkpoint)",
+        "CRASH marker"
+      ],
+      "checkpoint_seq": 7,
+      "journal_lines_good": 10,
+      "journal_lines_torn_rejected": 1,
+      "torn_line_rejected": true,
+      "journal_lines_after_checkpoint_replayed": 3,
+      "replayed_entries": [
+        "leaves:w,x,y,z",
+        "m1",
+        "s"
+      ],
+      "snapshot_epoch": 2,
+      "reconstructed_epoch": 4,
+      "reconstructed_matches_full_recompute_from_replayed_leaves": true,
+      "update2_present_after_replay": true,
+      "uncommitted_update3_not_present": true,
+      "continued_update_matches_oracle": true,
+      "continued_resumed": [
+        "m1"
+      ],
+      "continued_reopened": [
+        "d",
+        "s"
+      ],
+      "restarts": 1,
+      "journal_bytes": 2331,
+      "snapshot_bytes": 1301,
+      "retained_store_bytes": 3632,
+      "journal_entries": 10,
+      "stigmas_persisted": 3,
+      "receipts_retained": 3,
+      "note": "reload the atomic checkpoint, replay the good journal lines after it (leaves+stigmas), drop the torn line, and continue; 0 mismatches vs the oracle, and the uncommitted update is not resurrected"
+    },
+    "no_fabrication": {
+      "mismatch_steps": 0,
+      "mismatched_scopes": [],
+      "final_root_matches_oracle": true,
+      "value_only_control_fires": true,
+      "root_only_control_fires": true,
+      "kind_taint_per_subscope_succeeds": true
+    },
+    "correct_partiality": {
+      "boundary_1_over_0_distinct_from_zero_over_zero": true,
+      "bot_stays_open_and_rederived": true,
+      "fully_closed_unchanged_blocked_zero_work": true,
+      "force_reopen_same_value": true,
+      "no_fabrication_zero_mismatches": true
+    },
+    "exit_code": 0,
+    "all_pass": true
+  },
+  "demo_path": "panel/seats/K/K_integration_runtime.py",
+  "bottom_line": "The composed runtime keeps 0 mismatches vs an independent full-recompute oracle while avoiding 13 scope evaluations out of 27 across 9 passes (14 incremental vs 27 full recomputes), blocks the unchanged fully-closed pass with 0 work (1 blocked step(s)), and force-reopens a scope to the same value with an epoch bump. A10 laws hold (duplicate close no new receipt, stale reopen rejected, epoch bump, supersede-but-retain, reclose fresh). Set resolution produced all four states, each matching the reference narrowing, and the resolution state drove the A10 phase/stigma kind (determined->CLOSED/closed, bracket->BOUNDARY/boundary, inconsistent->INCONSISTENT/inconsistent, unconstrained->OPEN/open). The value-only key and root-only check both fail on their controls while kind+taint per-sub-scope validation succeeds. Simulation only on a small hand-built workload.",
+  "falsifier": {
+    "check": "kind+taint stigma must show 0 mismatches vs the full-recompute oracle at every step; a value-only key MUST produce a wrong value on forced-equal inputs; a root-only check MUST pass while sub-scopes are stale; a boundary root MUST NOT be blocked and must re-resolve; a bot scope MUST have no stigma and the root must not be fully closed; a fully closed root with unchanged inputs MUST be blocked with 0 reopens and force-reopen MUST recompute to the same value; a torn journal line MUST be rejected and the reconstructed state must equal a full recompute; all four set-resolution states MUST match the reference narrowing and drive the correct A10 phase/stigma kind; duplicate close MUST emit no new receipt and a stale reopen MUST be rejected.",
+    "control": "force-reopen the fully-closed scope and the boundary scope d (recompute, same value, epoch bump); the value-only control must fail while kind+taint succeeds, and the root-only control must serve stale sub-scopes while per-sub-scope validation catches them."
+  },
+  "simulation_only": true,
+  "hardware_claim": false,
+  "wall_time_claim": false,
+  "cost_note": "functional only: resumed/reopened counts, work avoided vs full recompute, mismatches, bytes. Fingerprinting is real work that amortizes only under partial reuse; a full re-walk has no advantage, and no wall-time, throughput, speedup, or dense/sparse benchmark claim is made. The store is a JSON file journal + atomic snapshot in a temp directory, not a hardened WAL; the torn-line demo is a single truncated line. The workload is small and hand-built; the demo tests the mechanics (A10 laws, per-scope validation, blocking, boundaries, bot, force-reopen, four-state resolution, composition, replay), not scalability. Stigma/receipt retention grows with scope churn (no GC/aggregation of superseded receipts). Epochs are per-scope and bump on any fingerprint/value change or force-reopen; a global transaction epoch is a design question. The value-only control is a strawman keyed on the projected value; a real job-keyed cache control would also fail. The root-only control demonstrates a stale sub-result with the root correct by cancellation; it is insufficient, not always wrong. No claim that composed stigma beats a full recompute on a full re-walk; it does not."
+}
