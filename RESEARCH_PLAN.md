@@ -22,6 +22,15 @@ whole initiative: the core math, the stigma/non-closure model, the panels, and t
   laws (EXTEND preserves the receipt, duplicate CLOSE is a no-op, REOPEN epoch+1 with retention,
   RECLOSE fresh receipt, CLOSE/REOPEN not inverses, stale reopen rejected, REOPEN-on-OPEN
   undefined, provenance monotone), epoch monotonicity, and A8 determinism.
+- **Lean-proven — core kappa library** (`lean/KappaCore.lean`, no `sorry`/`axiom`): the division
+  anchor and its identity/zero/injectivity; the anchored value `(q,r,kappa)` at zero (`1/0dx`
+  retains `n`, `0/0dx` indeterminate and distinct, `1/0dx` injective in `n`, `kappa` retained and
+  distinguishing, `n = 0*0+n`, recombination `q*d+r = a`); typed zero provenance vs value-keyed
+  conflation (shared cancels / independent refuses / value-keyed conflates zeros / typed keys by
+  source / signed zero value-equal but sign-distinct / reciprocal sign); and non-closure (the four
+  states, a null direction invisible to the observation, min-norm erasing the true null value, a
+  bracket being non-singleton vs inconsistency being empty). The Python core `kappa_core/` implements
+  the same core and passes 36/36 deterministic checks (8-key JSON).
 - **Worked/falsification checks:** `tools/worked_examples.py`, exit 0, 20/20 (division, quotient
   rule, time shift, recomputation, closure laws).
 - **Remaining spec-level (Lean pending):** recomputation/time-shift semantics, the formal type of
@@ -153,12 +162,13 @@ status**; none is defined by contrasting it with the surrounding general case. S
 
 ## Open gaps / research targets
 - Lean-formalize what remains: the **A9 public-state transition matrix** (12 off-diagonal
-  transitions), the **`κ` type**, **A7 recomputation**, the structural rules (A8), and
-  RTP NP-completeness + PO-1..12 — the `0dx`/`1/0dx` anchored state and the A10 algebra are done
-  (`lean/AnchoredState.lean`).
-- `κ` needs a formal type, and the stigma needs a place in the calculus (a field of `e`/`π`/a
-  dedicated stigma value) — the open calculus question; **durable stigma** across restart;
-  receipt-as-capability.
+  transitions), **A7 recomputation**, the structural rules (A8), and
+  RTP NP-completeness + PO-1..12 — the `0dx`/`1/0dx` anchored state, the A10 algebra, and the
+  core kappa library (division anchor, κ properties, typed provenance, non-closure/null/min-norm)
+  are done (`lean/AnchoredState.lean`, `lean/KappaCore.lean`).
+- The stigma still needs a place in the calculus (a field of `e`/`π`/a dedicated stigma value) —
+  the open calculus question (κ itself now has a formal structure and core properties in
+  `lean/KappaCore.lean`); **durable stigma** across restart; receipt-as-capability.
 - **CLSCT/P7** is a working demonstration; full implementation is the next step; **T1 defects** to fix
   (P2 global per-scope nullity, P3 inconsistency→⊥/stigma, M2/M3 regression tests, tautological S3).
 - **Set-resolution**: S3 (Box×Range, minimal-conflicting-subset, existential projection, disjunction);
@@ -212,6 +222,7 @@ status**; none is defined by contrasting it with the surrounding general case. S
 ## Recommended next experiments
 - **N-panel first experiment** (retention-by-default `(q,r,κ)` estimator + typed-provenance attribution + honest open reporting, built on N1–N5): run on the N5 C1/C2/C6/C8 conditions plus a deliberate in-span unmodeled actor (C7), against collapsed-scalar and min-norm baselines, measuring erased/attributed quantities (not wall-time). The in-span boundary (C7) is the known falsifier.
 - Keep the N-panel falsifiers honest: no SNR win single-actor noise-dominated (N1); estimator is OLS+intercept (N2); in-span unmodeled invisible to residual tests (N5 C7); gain/zero aliasing (N3); Fourier–Motzkin exponential (N4).
+- Core kappa library is built (`kappa_core/` 36/36 deterministic checks + `lean/KappaCore.lean` 27 kernel-checked theorems); wire it into the N-panel first experiment (near-term item 5) so the seats/runtime import the shared anchor/provenance/non-closure core instead of re-deriving it.
 - A9 public-state transition matrix + remaining spec/prose (`κ` type, A7, structural rules); R-03 attached (anchored state + A10 already Lean-proven).
 - Complete CLSCT; fix T1 defects.
 - Continuous exactness for "determined" (S3 is complete) + CLSCT/T1 defects.

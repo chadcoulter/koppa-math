@@ -1,0 +1,260 @@
+{
+  "application": "Any component that needs an anchored/division value (quotient, retained remainder, zero-boundary datum kappa) or must type exact zeros and report non-closure honestly. This is the reusable core the seats and a runtime would import instead of re-deriving.",
+  "baseline": "A collapsed scalar C = q*d (remainder discarded) and a value-keyed/point-estimate path that fabricates a split or cancels by value. These are correct baselines for identifiable cases; the core adds typed provenance, honest non-closure (bracket/inconsistent, never a fabricated point), and exact retention identity -- not a new estimator that beats a correct full recompute on identifiable data.",
+  "bottom_line": "The core kappa math is now a library: the anchored value (q,r,kappa) with the division anchor (0,a) at zero, kappa retained and distinguishing, typed zero provenance that does not conflate shared/independent/intrinsic zeros or signed zeros, non-closure that returns a bracket for collinear splits and inconsistent for contradictions (emptiness not width), and retention where collapse error equals the discarded remainder RMS and anchored reconstruction is exact. Honest limits: this is exact identity + typing + non-closure structure, not a new estimator -- on identifiable data it does not beat a correct full recompute, and the in-span unmodeled/null direction remains invisible to any observation-based test (min-norm erases it by construction; SPECULATIVE: a cross-actor/prior model would be needed to make an in-span influence detectable).",
+  "demo_path": "python3 kappa_core/verify_core.py  (exit 0, deterministic, writes kappa_core/KAPPA_CORE_MEASURED.json). Exact rational anchor splits; fixed-seed deterministic noise for the saturation/differencing demo; no timestamps or global RNG.",
+  "end_user": "Library consumer / integrator: choosing the anchored representation, typing zeros by provenance, and reporting determined/bracket/inconsistent/unconstrained without fabricating a point or canceling an independent zero.",
+  "falsifier": "The library fails if: an independent zero cancels or a shared zero does not; value-keyed fails to conflate or typed fails to distinguish; a collinear split returns a point instead of a bracket; a contradiction returns a bracket instead of inconsistent; the null direction is distinguishable by the observation; min-norm does not return (0,0) while erasing (2,-2); collapse error != RMS(r); anchored reconstruction is not exact; the first-difference estimator misses the true variance by >35%; or var(r)/d^2 does not saturate near 1/12. Concrete: any failing check above, or a re-run that is not byte-identical.",
+  "measured": {
+    "anchor_checks": [
+      {
+        "check": "division_identity_nonzero",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "division_identity_zero_divisor",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "div_anchor_zero_is_(0,a)",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "division_identity_at_zero",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "one_over_zero_retains_numerator",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "zero_over_zero_is_indeterminate",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "one_over_zero_injective",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "kappa_distinguished",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "nonzero_kappa_not_collapsed",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "collapse_recombines_exact",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "anchor_recombines_exact",
+        "detail": "",
+        "pass": true
+      }
+    ],
+    "n_checks": 36,
+    "n_pass": 36,
+    "nonclosure_checks": [
+      {
+        "check": "state_determined",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "state_bracket",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "state_inconsistent",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "state_unconstrained",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "null_invisible_to_observation",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "min_norm_erases_true_null",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "erasure_per_component",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "null_direction_zero_observation",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "null_direction_nonzero",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "collinear_is_bracket_not_point",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "contradiction_is_inconsistent",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "bracket_contains_family",
+        "detail": "",
+        "pass": true
+      }
+    ],
+    "retention_checks": [
+      {
+        "check": "collapse_error_equals_remainder_rms",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "anchored_reconstructs_exactly",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "exact_anchor_split_in_range",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "exact_tie_is_bracket",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "first_difference_tracks_floor",
+        "detail": "s=0.02: est=0.0007 true=0.0008; s=0.08: est=0.0116 true=0.0128; s=0.5: est=0.4384 true=0.5000; s=1.0: est=1.7410 true=2.0000",
+        "pass": true
+      },
+      {
+        "check": "remainder_variance_saturates",
+        "detail": "var(r)/d^2 at sigma=1.0 = 0.0853 (limit 1/12=0.0833)",
+        "pass": true
+      }
+    ],
+    "saturation_demo": [
+      {
+        "first_difference_estimate": 0.000729278442180275,
+        "remainder_variance_over_d2": 0.08308765700042484,
+        "sigma_ind": 0.02,
+        "true_increment_variance": 0.0008,
+        "uniform_limit_1_over_12": 0.08333333333333333
+      },
+      {
+        "first_difference_estimate": 0.011566721760349319,
+        "remainder_variance_over_d2": 0.08469385868152368,
+        "sigma_ind": 0.08,
+        "true_increment_variance": 0.0128,
+        "uniform_limit_1_over_12": 0.08333333333333333
+      },
+      {
+        "first_difference_estimate": 0.4383666487915209,
+        "remainder_variance_over_d2": 0.0823048566448187,
+        "sigma_ind": 0.5,
+        "true_increment_variance": 0.5,
+        "uniform_limit_1_over_12": 0.08333333333333333
+      },
+      {
+        "first_difference_estimate": 1.7409552344593766,
+        "remainder_variance_over_d2": 0.08527012099971137,
+        "sigma_ind": 1.0,
+        "true_increment_variance": 2.0,
+        "uniform_limit_1_over_12": 0.08333333333333333
+      }
+    ],
+    "zero_checks": [
+      {
+        "check": "shared_cancels",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "independent_indeterminate",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "typed_distincts_shared_vs_independent",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "value_key_conflates_zeros",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "signed_zero_value_eq",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "signed_zero_typed_distinct",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "reciprocal_signed_zero_edge_stdlib_raises",
+        "detail": "plain Python float division by zero raises ZeroDivisionError (numpy would give \u2213inf); the +0/-0 distinction is the sign bit, tested above",
+        "pass": true
+      }
+    ]
+  },
+  "use_cases": [
+    {
+      "exact_formula": "div_anchor(a,0)=(0,a); a=b*q+r; 1/0dx=(0,n,kappa); 0/0dx=(0,0,kappa); n=0*0+n",
+      "falsifier": "If the quotient does not collapse at zero, if n is not retained, if kappa fails to distinguish, or if recombine is not exact, the anchor core is wrong.",
+      "id": "core-anchor",
+      "result": "11/11 anchor checks",
+      "what_it_does": "Division anchor and (q,r,kappa) retention; quotient collapses at zero, remainder retains n; kappa distinguishes anchors; exact recombine."
+    },
+    {
+      "exact_formula": "resolve_typed(SHARED)->(U,V); resolve_typed(INDEPENDENT)->indeterminate; value_key(0)==value_key(0); typed_key(source) distinct; copysign separates +0/-0",
+      "falsifier": "If an independent zero cancels, if a shared zero does not cancel, if value-keyed does not conflate, or if signed zero is not value-equal but sign-distinct, the provenance core is wrong.",
+      "id": "core-zeros",
+      "result": "7/7 zero checks",
+      "what_it_does": "Typed zero dispatch (shared cancels, independent indeterminate) vs value-keyed conflation; intrinsic vs inherited source; signed zero value vs sign bit."
+    },
+    {
+      "exact_formula": "classify_2x2 full rank->determined, rank1 consistent->bracket, contradictory->inconsistent, all-zero->unconstrained; obs(2,-2)=obs(0,0)=0; min_norm=(0,0)",
+      "falsifier": "If a collinear split returns a point, if contradiction returns a bracket, if the null direction is distinguishable by the observation, or if min-norm does not return (0,0) while erasing (2,-2), the non-closure core is wrong.",
+      "id": "core-nonclosure",
+      "result": "12/12 non-closure checks",
+      "what_it_does": "Four resolution states; bracket (not point) for a collinear split; inconsistency by emptiness not width; null direction invisible to the observation; min-norm erases the true null value."
+    },
+    {
+      "exact_formula": "q*d+r reproduces dx; collapse error = RMS(r); Var(r)/d^2 -> 1/12; Var(dx[t+1]-dx[t])/2 -> 2*sigma^2",
+      "falsifier": "If collapse error != RMS(r), if anchored reconstruction is not exact, if the first-difference estimate misses the true variance by >35%, or if var(r)/d^2 does not saturate near 1/12, the retention core is wrong.",
+      "id": "core-retention",
+      "result": "6/6 retention checks; saturation rows: s=0.02 est=0.001 true=0.001 var(r)/d^2=0.083; s=0.08 est=0.012 true=0.013 var(r)/d^2=0.085; s=0.5 est=0.438 true=0.500 var(r)/d^2=0.082; s=1.0 est=1.741 true=2.000 var(r)/d^2=0.085",
+      "what_it_does": "collapse error == RMS(r) and anchored reconstruction exact; Var(r) saturates at d^2/12 (amplitude-blind) while a first-difference estimator tracks the true increment variance."
+    }
+  ]
+}
