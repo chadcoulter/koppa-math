@@ -185,3 +185,43 @@ func sumSq(x []float64) float64 {
 	}
 	return s
 }
+
+// Variance / RMSE / CostOfDiscarding are exported wrappers for the vector ops.
+func Variance(x []float64) float64 { return variance(x) }
+
+func RMSE(a, b []float64) float64 { return rmse(a, b) }
+
+func ratSlice(xs []float64) []*big.Rat {
+	out := make([]*big.Rat, len(xs))
+	for i, v := range xs {
+		out[i] = ratFromFloat(v)
+	}
+	return out
+}
+
+func sumSqDiff(a, b []float64) float64 {
+	var s float64
+	n := min(len(a), len(b))
+	for i := 0; i < n; i++ {
+		d := a[i] - b[i]
+		s += d * d
+	}
+	return s
+}
+
+// CostOfDiscarding returns (mse_c - mse_f, mse_c, mse_f): the cost of discarding r.
+func CostOfDiscarding(values, target []float64, d float64) (float64, float64, float64) {
+	coll, full, _ := CollapseVsAnchor(ratSlice(values), ratFromFloat(d))
+	collF, fullF := toFloatSlice(coll), toFloatSlice(full)
+	n := float64(len(values))
+	mseC := sumSqDiff(collF, target) / n
+	mseF := sumSqDiff(fullF, target) / n
+	return mseC - mseF, mseC, mseF
+}
+
+// Exported aliases for the vector runner.
+func RatFromFloat(f float64) *big.Rat { return ratFromFloat(f) }
+
+func RatSlice(xs []float64) []*big.Rat { return ratSlice(xs) }
+
+func ToFloatSlice(rs []*big.Rat) []float64 { return toFloatSlice(rs) }

@@ -65,5 +65,347 @@
   "id": "retention_float.saturation_demo",
   "op": "saturation_demo",
   "tol": 1e-09
+ },
+ {
+  "args": [
+   8,
+   1,
+   0.5
+  ],
+  "expect": [
+   -0.09983488838589022,
+   -0.3046475130985292,
+   -0.7467928494543796,
+   0.9372065128326067,
+   0.14029270332622623,
+   -0.5929634921555951,
+   -0.884496864201413,
+   -1.6846551081358005
+  ],
+  "id": "retention_float.build_increment_8_1_0.5",
+  "op": "build_increment",
+  "tol": 1e-09
+ },
+ {
+  "args": [
+   8,
+   2,
+   0.3
+  ],
+  "expect": [
+   0.031183526896474505,
+   0.24492631958772812,
+   -0.3377614135673103,
+   0.2606857209307748,
+   0.4575274428826723,
+   0.5255200903831052,
+   -0.24082057958501427,
+   0.15381514974666985
+  ],
+  "id": "retention_float.build_increment_8_2_0.3",
+  "op": "build_increment",
+  "tol": 1e-09
+ },
+ {
+  "args": [
+   16,
+   7,
+   1.0
+  ],
+  "expect": [
+   -1.7615162727110465,
+   -0.5851115814218611,
+   3.7751669978956857,
+   -0.801644663908813,
+   0.2788333958932069,
+   -1.991040898387663,
+   -2.3295003246742505,
+   0.6194136974551311,
+   -0.5651384821663027,
+   -1.2942120017612546,
+   0.4729369169822991,
+   1.601970102950235,
+   -0.2180392507253745,
+   0.22124561505324503,
+   -0.18398175916107762,
+   0.5663322753234075
+  ],
+  "id": "retention_float.build_increment_16_7_1.0",
+  "op": "build_increment",
+  "tol": 1e-09
+ },
+ {
+  "args": [
+   [
+    1.0,
+    2.0,
+    3.0,
+    4.0
+   ]
+  ],
+  "expect": 1.6666666666666667,
+  "id": "retention_float.variance_4",
+  "op": "variance",
+  "tol": 1e-09
+ },
+ {
+  "args": [
+   [
+    0.5,
+    -0.5,
+    0.5,
+    -0.5
+   ]
+  ],
+  "expect": 0.3333333333333333,
+  "id": "retention_float.variance_4",
+  "op": "variance",
+  "tol": 1e-09
+ },
+ {
+  "args": [
+   [
+    3.0
+   ]
+  ],
+  "expect": 0.0,
+  "id": "retention_float.variance_1",
+  "op": "variance",
+  "tol": 1e-09
+ },
+ {
+  "args": [
+   [
+    1.0,
+    2.0,
+    3.0
+   ],
+   [
+    1.0,
+    2.0,
+    3.0
+   ]
+  ],
+  "expect": 0.0,
+  "id": "retention_float.rmse_3",
+  "op": "rmse",
+  "tol": 1e-09
+ },
+ {
+  "args": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    3.0,
+    4.0
+   ]
+  ],
+  "expect": 3.5355339059327378,
+  "id": "retention_float.rmse_2",
+  "op": "rmse",
+  "tol": 1e-09
+ },
+ {
+  "args": [
+   [
+    1.5,
+    2.5
+   ],
+   [
+    1.0,
+    3.0
+   ]
+  ],
+  "expect": 0.5,
+  "id": "retention_float.rmse_2",
+  "op": "rmse",
+  "tol": 1e-09
+ },
+ {
+  "args": [
+   [
+    1.0,
+    2.0,
+    3.0,
+    4.0
+   ]
+  ],
+  "expect": 0.0,
+  "id": "retention_float.first_diff_4",
+  "op": "first_difference_noise_var",
+  "tol": 1e-09
+ },
+ {
+  "args": [
+   [
+    0.1,
+    0.2,
+    0.15,
+    0.3
+   ]
+  ],
+  "expect": 0.005416666666666668,
+  "id": "retention_float.first_diff_4",
+  "op": "first_difference_noise_var",
+  "tol": 1e-09
+ },
+ {
+  "args": [
+   [
+    0.37,
+    -1.2,
+    2.5
+   ],
+   0.25
+  ],
+  "expect": {
+   "coll": [
+    0.25,
+    -1.25,
+    2.5
+   ],
+   "full": [
+    0.37,
+    -1.2,
+    2.5
+   ],
+   "rs": [
+    0.12,
+    0.050000000000000044,
+    0.0
+   ]
+  },
+  "id": "retention_float.collapse_vs_anchor_3",
+  "op": "collapse_vs_anchor",
+  "tol": 1e-09
+ },
+ {
+  "args": [
+   [
+    1.0,
+    2.0,
+    3.0,
+    4.0
+   ],
+   1.0
+  ],
+  "expect": {
+   "coll": [
+    1.0,
+    2.0,
+    3.0,
+    4.0
+   ],
+   "full": [
+    1.0,
+    2.0,
+    3.0,
+    4.0
+   ],
+   "rs": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "id": "retention_float.collapse_vs_anchor_4",
+  "op": "collapse_vs_anchor",
+  "tol": 1e-09
+ },
+ {
+  "args": [
+   [
+    -0.5,
+    0.5
+   ],
+   0.5
+  ],
+  "expect": {
+   "coll": [
+    -0.5,
+    0.5
+   ],
+   "full": [
+    -0.5,
+    0.5
+   ],
+   "rs": [
+    0.0,
+    0.0
+   ]
+  },
+  "id": "retention_float.collapse_vs_anchor_2",
+  "op": "collapse_vs_anchor",
+  "tol": 1e-09
+ },
+ {
+  "args": [
+   [
+    0.37,
+    -1.2,
+    2.5
+   ],
+   [
+    0.0,
+    0.0,
+    0.0
+   ],
+   0.25
+  ],
+  "expect": {
+   "delta": 0.016033333333333122,
+   "mse_c": 2.625,
+   "mse_f": 2.608966666666667
+  },
+  "id": "retention_float.cost_of_discarding_3",
+  "op": "cost_of_discarding",
+  "tol": 1e-09
+ },
+ {
+  "args": [
+   [
+    1.0,
+    2.0,
+    3.0
+   ],
+   [
+    1.0,
+    2.0,
+    3.0
+   ],
+   1.0
+  ],
+  "expect": {
+   "delta": 0.0,
+   "mse_c": 0.0,
+   "mse_f": 0.0
+  },
+  "id": "retention_float.cost_of_discarding_3",
+  "op": "cost_of_discarding",
+  "tol": 1e-09
+ },
+ {
+  "args": [
+   [
+    -0.5,
+    0.5
+   ],
+   [
+    0.0,
+    0.0
+   ],
+   0.5
+  ],
+  "expect": {
+   "delta": 0.0,
+   "mse_c": 0.25,
+   "mse_f": 0.25
+  },
+  "id": "retention_float.cost_of_discarding_2",
+  "op": "cost_of_discarding",
+  "tol": 1e-09
  }
 ]

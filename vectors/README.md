@@ -76,8 +76,13 @@ Zeros (`go/kappa/zeros.go`):
   `sz_typed_key(val, sign) -> {val, sign}`,
   `signed_zero_value_eq(v1,s1,v2,s2) -> bool` (value-equal),
   `signed_zero_typed_distinct(v1,s1,v2,s2) -> bool` (val/sign differ),
-  `recip_zero_sign(sign) -> 1|-1`,
-  `recip_zero_distinguishes_signed(s1, s2) -> bool`.
+  - `recip_zero_sign(sign) -> 1|-1`,
+    `recip_zero_distinguishes_signed(s1, s2) -> bool`.
+
+    Deliberately NOT an exact vector: `zeros.reciprocal_signed_zero_edge` (the
+    native-float ±0 reciprocal that raises or yields ∓inf) is language-specific.
+    The exact contract uses the `(val, sign)` model above instead (matching the
+    Lean `Sz`); implement that, and document any native float ±0 edge separately.
 
 Non-closure (`go/kappa/nonclosure.go`):
 - `obs_sum(v0, v1) -> int`, `norm(v0, v1) -> int` (L1).
@@ -98,6 +103,19 @@ Retention (`go/kappa/retention.go`):
 - `saturation_demo(T, seed, d, sigma0..sigmaN) -> [rows]` (floats; tol) —
   `Var(r)/d^2` saturates near `1/12` while the first-difference estimator tracks
   `2*sigma^2`.
+- `build_increment(T, seed, sigma_ind) -> [floats]` (tol) — deterministic
+  differential increments (SplitMix64 + Box-Muller).
+- `collapse_vs_anchor(values, d) -> {coll,full,rs}` (floats; tol) — collapsed /
+  anchored / remainder splits.
+- `first_difference_noise_var(dx) -> float` (tol) — `Var(dx[t+1]-dx[t])/2`.
+- `variance(x) -> float` (tol) — sample variance.
+- `rmse(a, b) -> float` (tol) — root-mean-square error.
+- `cost_of_discarding(values, target, d) -> {delta,mse_c,mse_f}` (tol) —
+  MSE(collapsed,target) - MSE(anchored,target) and the two MSEs.
+
+Multi-list ops pass their lists as **nested JSON arrays** in `args` (e.g.
+`variance` args = `[[x0,x1,...]]`). `collapse_identity_demo` and
+`saturation_demo` use flat args (values…, d).
 
 ## Running it
 
@@ -107,10 +125,17 @@ Go reference runner (checks the Go core against these vectors):
 cd go && go run ./cmd/vectorcheck          # reads ../vectors
 # or, from the repo root:
 go -C go run ./cmd/vectorcheck              # default ../vectors (CWD is go/ under -C)
+
+# Ruby (stdlib only):
+ruby vectors/runner_ruby/run.rb
+
+# Rust (cargo; serde_json + num-rational):
+cd vectors/runner_rust && cargo run -- ../   # pass the vectors directory
 ```
 
 Exit 0 iff every case passes (exact or within tolerance). `go test ./...` runs
-the Go unit tests that mirror the Python `verify_core.py` checks.
+the Go unit tests that mirror the Python `verify_core.py` checks. All three
+reference runners (Go/Ruby/Rust) must pass the same vectors.
 
 Regenerating the vectors (after changing the Python core):
 

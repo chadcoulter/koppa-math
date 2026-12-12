@@ -53,6 +53,12 @@ func canonical(v any) any {
 			out[i] = canonical(e)
 		}
 		return out
+	case []float64:
+		out := make([]any, len(x))
+		for i, e := range x {
+			out[i] = e
+		}
+		return out
 	case map[string]string:
 		out := make(map[string]any, len(x))
 		for k, e := range x {
@@ -169,6 +175,31 @@ func argString(args []any, i int) string {
 		return s
 	}
 	return ""
+}
+
+func toFloat(e any) float64 {
+	switch v := e.(type) {
+	case float64:
+		return v
+	case json.Number:
+		f, _ := v.Float64()
+		return f
+	case int64:
+		return float64(v)
+	}
+	return 0
+}
+
+func argList(args []any, i int) []float64 {
+	arr, ok := args[i].([]any)
+	if !ok {
+		return nil
+	}
+	out := make([]float64, len(arr))
+	for j, e := range arr {
+		out[j] = toFloat(e)
+	}
+	return out
 }
 
 func parseZeroSource(s string) kappa.ZeroSource {
@@ -336,6 +367,32 @@ func runOp(op string, args []any) (any, error) {
 			sigmas[i] = argFloat(args, 3+i)
 		}
 		return canonical(kappa.SaturationDemo(T, uint64(seed), sigmas, d)), nil
+	case "build_increment":
+		T := int(argInt(args, 0))
+		seed := uint64(argInt(args, 1))
+		sigma := argFloat(args, 2)
+		return canonical(kappa.BuildIncrement(T, seed, sigma)), nil
+	case "variance":
+		return canonical(kappa.Variance(argList(args, 0))), nil
+	case "rmse":
+		return canonical(kappa.RMSE(argList(args, 0), argList(args, 1))), nil
+	case "first_difference_noise_var":
+		return canonical(kappa.FirstDifferenceNoiseVar(argList(args, 0))), nil
+	case "collapse_vs_anchor":
+		values := argList(args, 0)
+		d := argFloat(args, 1)
+		coll, full, rs := kappa.CollapseVsAnchor(kappa.RatSlice(values), kappa.RatFromFloat(d))
+		return canonical(map[string]any{
+			"coll": kappa.ToFloatSlice(coll),
+			"full": kappa.ToFloatSlice(full),
+			"rs":   kappa.ToFloatSlice(rs),
+		}), nil
+	case "cost_of_discarding":
+		values := argList(args, 0)
+		target := argList(args, 1)
+		d := argFloat(args, 2)
+		delta, mseC, mseF := kappa.CostOfDiscarding(values, target, d)
+		return canonical(map[string]any{"delta": delta, "mse_c": mseC, "mse_f": mseF}), nil
 	}
 	return nil, fmt.Errorf("unknown op %q", op)
 }

@@ -26,7 +26,7 @@ from kappa_core.zeros import (
 from kappa_core.nonclosure import (
     classify_2x2, min_norm_zero_fiber, null_direction_invisible, four_states_demo,
 )
-from kappa_core.retention import anchor_split, collapse_identity_demo, saturation_demo
+from kappa_core.retention import anchor_split, collapse_identity_demo, saturation_demo, build_increment, collapse_vs_anchor, first_difference_noise_var, variance, rmse, cost_of_discarding
 
 
 def frac(fr):
@@ -176,6 +176,37 @@ def retention_cases():
     return cases
 
 
+def retention_helper_cases():
+    cases = []
+    for T, seed, sigma in [(8, 1, 0.5), (8, 2, 0.3), (16, 7, 1.0)]:
+        cases.append({"id": f"retention_float.build_increment_{T}_{seed}_{sigma}", "op": "build_increment",
+                      "args": [T, seed, sigma], "expect": build_increment(T, seed, sigma), "tol": 1e-9})
+    for x in [[1.0, 2.0, 3.0, 4.0], [0.5, -0.5, 0.5, -0.5], [3.0]]:
+        cases.append({"id": f"retention_float.variance_{len(x)}", "op": "variance",
+                      "args": [x], "expect": variance(x), "tol": 1e-9})
+    for a, b in [([1.0, 2.0, 3.0], [1.0, 2.0, 3.0]), ([0.0, 0.0], [3.0, 4.0]), ([1.5, 2.5], [1.0, 3.0])]:
+        cases.append({"id": f"retention_float.rmse_{len(a)}", "op": "rmse",
+                      "args": [a, b], "expect": rmse(a, b), "tol": 1e-9})
+    for dx in [[1.0, 2.0, 3.0, 4.0], [0.1, 0.2, 0.15, 0.3]]:
+        cases.append({"id": f"retention_float.first_diff_{len(dx)}", "op": "first_difference_noise_var",
+                      "args": [dx], "expect": first_difference_noise_var(dx), "tol": 1e-9})
+    for values, d in [([0.37, -1.2, 2.5], 0.25), ([1.0, 2.0, 3.0, 4.0], 1.0), ([-0.5, 0.5], 0.5)]:
+        coll, full, rs = collapse_vs_anchor(values, d)
+        cases.append({"id": f"retention_float.collapse_vs_anchor_{len(values)}", "op": "collapse_vs_anchor",
+                      "args": [values, d],
+                      "expect": {"coll": [float(c) for c in coll],
+                                 "full": [float(f) for f in full],
+                                 "rs": [float(r) for r in rs]}, "tol": 1e-9})
+    for values, target, d in [([0.37, -1.2, 2.5], [0.0, 0.0, 0.0], 0.25),
+                             ([1.0, 2.0, 3.0], [1.0, 2.0, 3.0], 1.0),
+                             ([-0.5, 0.5], [0.0, 0.0], 0.5)]:
+        delta, mse_c, mse_f = cost_of_discarding(values, target, d)
+        cases.append({"id": f"retention_float.cost_of_discarding_{len(values)}", "op": "cost_of_discarding",
+                      "args": [values, target, d],
+                      "expect": {"delta": delta, "mse_c": mse_c, "mse_f": mse_f}, "tol": 1e-9})
+    return cases
+
+
 def retention_float_cases():
     values = [0.37, -1.2, 2.5, 0.0, -0.0, 3.14159, -7.5, 1.0]
     d = 0.25
@@ -195,7 +226,7 @@ def main():
         "zeros.json": zeros_cases(),
         "nonclosure.json": nonclosure_cases(),
         "retention.json": retention_cases(),
-        "retention_float.json": retention_float_cases(),
+        "retention_float.json": retention_float_cases() + retention_helper_cases(),
     }
     manifest = {"spec": "koppa-core-vector/1",
                 "description": "Language-agnostic conformance vectors for the koppa core (Go/Rust/Ruby/...). "
