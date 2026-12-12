@@ -244,8 +244,10 @@ riskier.
 1. **Lean-formalized** — `lean/AnchoredState.lean` (0dx/1/0dx theorems, 8 A10 laws, epoch
    monotonicity, A8 determinism; no `sorry`/`axiom`). Next: the A9 public-state transition matrix
    and the remaining spec/prose (`κ` type, A7, structural rules); R-03 attached.
-2. Fix T1 defects (P2/P3/M2/M3/S3); complete **CLSCT/P7** (affine constraint families + monotone
-   closure) and verify its monotonicity/injectivity behavior.
+2. T1 defects (P2/P3/M2/M3/S3) fixed in `panel/seats/T1/T1_sct_fixed.py` with regression
+   tests + a mutation harness (`T1_fixes_test.py`, 7/7 gates); the original `T1_sct.py` is
+   left unmodified as the prototype. Next: complete **CLSCT/P7** (affine constraint families +
+   monotone closure) and verify its monotonicity/injectivity behavior.
 3. **S3 is complete** (27/27 checks; the four capabilities are measured in the Edges section) — next, replace grid-relative "determined" with continuous exactness.
 4. Re-run every seat/script; apply the verification ladder (artifacts exist, exit 0, 8-key JSON,
    re-run, compare to ground truth); consolidate.

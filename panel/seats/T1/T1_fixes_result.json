@@ -1,0 +1,85 @@
+{
+  "all_pass": true,
+  "checks": {
+    "M2_detail": {
+      "skip_present": true,
+      "zero_pivot_undef": true
+    },
+    "M2_mut_detail": {
+      "mutant_caught": true,
+      "original_passes": true
+    },
+    "M2_mutation_caught": true,
+    "M2_regression": true,
+    "M3_detail": "closed=24/24 gap_closed=True",
+    "M3_mut_detail": {
+      "mutant_caught": true,
+      "original_passes": true
+    },
+    "M3_mutation_caught": true,
+    "M3_regression": true,
+    "P2_global_nullity": true,
+    "P2_rows": [
+      [
+        "causal f<16 N32",
+        16,
+        16,
+        16,
+        true
+      ],
+      [
+        "harmonic f<16 N32",
+        17,
+        17,
+        17,
+        true
+      ],
+      [
+        "backward causal f<16 N32",
+        17,
+        17,
+        17,
+        true
+      ],
+      [
+        "N64 demo",
+        40,
+        40,
+        40,
+        true
+      ]
+    ],
+    "P3_detail": {
+      "all_closed": false,
+      "bad": [
+        1,
+        2,
+        3
+      ],
+      "inconsistent": [
+        1,
+        2,
+        3
+      ],
+      "undef": [
+        1,
+        2,
+        3
+      ]
+    },
+    "P3_observed_inconsistency": true,
+    "S3_detail": {
+      "demo": {
+        "additivity_on_closed_scopes": true,
+        "joint_scaling_exact": true,
+        "nullity_scale_invariant": true,
+        "rule_dependent": true,
+        "x_only_scaling_affine_not_linear": true
+      },
+      "gate": true,
+      "real": true,
+      "tautological_code_removed": true
+    },
+    "S3_real_gate": true
+  }
+}
