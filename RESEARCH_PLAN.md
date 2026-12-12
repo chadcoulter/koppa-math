@@ -49,6 +49,50 @@ whole initiative: the core math, the stigma/non-closure model, the panels, and t
   cause is a separate question from the set); **S3 extension**: Box×Range circular arc,
   minimal-conflicting-subset/unsat-core, existential projection, disjunction.
 
+## Edges — documented, proven, described internally
+Each edge is recorded with its **internal mechanism** (what happens inside it) and its **verification
+status**; none is defined by contrasting it with the surrounding general case. Status labels:
+*Lean-proven* = kernel-checked; *prototype-verified* = exit-0 script with named checks/cross-checks;
+*spec-level* = Lean formalization pending.
+
+- **The four resolution states, by what each contains internally** (S1/S2, prototype-verified):
+  - *Determined* — the intersection collapses to exactly one consistent position. S1 33/33 incl.
+    6/6 analytic-vs-grid and the closure laws; S2 narrows 441→121→92→9→1.
+  - *Bracket* — two or more consistent positions; the intersection is a proper non-empty set. S1
+    bracket {(2,2),(4,4)}; S2 a 3720-pose bracket and a 2-point bracket.
+  - *Inconsistent* — the intersection is empty: the observations jointly force a contradiction.
+    Internally Res returns ∅, and the minimal-conflict search names the smallest conflicting subset
+    (S2 names [1,5]). S1 contradiction E→∅; S2 ∅ + minimal conflict.
+  - *Unconstrained* — S(o)=X, the whole space; internally an empty observation gives X and a
+    tautology is a no-op. S2 empty obs = X, tautology no-op.
+  - Resolving a single point returns its whole consistent set, not a fabricated value — S1
+    Res({(3,3)}) returns the segment.
+- **Stigma boundaries, by internal behavior** (seats A/B/G, prototype-verified):
+  - A boundary never blocks recomputation; only a fully-closed scope blocks. Internally a
+    boundary/⊥ stays open and re-resolves, and a fully_closed stamp placed on a boundary is
+    rejected. A catches the rejected stamp; B catches a stale sub-scope via per-sub-scope
+    validation; G shows partiality/domain (eager aborts, partial retains and re-resolves, ⊥ open,
+    fully-closed control).
+  - ⊥ (bottom/non-termination) is a valid open state that stays open and never closes — G keeps
+    ⊥ open; I works with open systems.
+- **Circular-arc edge (Box×Range):** box ∩ disk is the part of the box inside the disk — a circular
+  segment/arc, not a rectangle. S3 grid-cross-checks it (in progress).
+- **Minimal-conflicting-subset / unsat-core:** from an empty intersection, the smallest subset of
+  observations still inconsistent. S2 names [1,5]; S3 implements and checks minimality (in progress).
+- **Existential projection for occluded strips:** a pose is consistent if some hidden value works;
+  internally quantify out the hidden dimension (keeps the valid strip poses, e.g. 1281 vs 21 for a
+  naive fixed-y=0). S2; S3.
+- **Disjunction for disconnected brackets:** a disjunctive observation is a union — S=64 vs a single
+  bbox=351, with 32+32=64 exact. S2; S3.
+- **Set-not-injective:** two observations can yield the same consistent set, so attribution/cause is
+  a separate question from the set (S2: [O] vs [O,tautology]). Prototype-verified.
+- **Tolerance as part of the observation:** the consistent-set size depends on tolerance (1/5/13/29/49
+  for tol 0.01→0.20). S2, prototype-verified.
+- **"Determined" is relative to the grid's resolution**; continuous exactness is the goal — the
+  documented scope of the grid method (S2).
+- **T1 defects** (P2/P3/M2/M3/S3) and the **spec-level `0dx`/`1/0dx`** (Lean-pending) are documented
+  open with their status: T1 defects are implementation targets; `0dx`/`1/0dx` needs Lean formalization.
+
 ## Open gaps / research targets
 - Formalize in Lean the spec-level and prose pieces: the `0dx`/`1/0dx` anchored state (attach R-03),
   the closure/reopening algebra A8/A9/A10 + transition matrix/structural rules, and
