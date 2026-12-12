@@ -1,0 +1,224 @@
+[
+ {
+  "args": [],
+  "expect": {
+   "bracket": "bracket",
+   "determined": "determined",
+   "inconsistent": "inconsistent",
+   "unconstrained": "unconstrained"
+  },
+  "id": "nonclosure.four_states_demo",
+  "op": "four_states_demo"
+ },
+ {
+  "args": [],
+  "expect": {
+   "erased": true,
+   "erasure_per_component": [
+    2,
+    -2
+   ],
+   "invisible_to_residual": true,
+   "min_norm_norm": 0,
+   "min_norm_obs": 0,
+   "min_norm_repr": [
+    0,
+    0
+   ],
+   "same_observation": true,
+   "true": [
+    2,
+    -2
+   ],
+   "true_norm": 4,
+   "true_obs": 0
+  },
+  "id": "nonclosure.min_norm_zero_fiber",
+  "op": "min_norm_zero_fiber"
+ },
+ {
+  "args": [],
+  "expect": {
+   "indistinguishable_by_observation": true,
+   "null_direction": [
+    1,
+    -1
+   ],
+   "null_nonzero": true,
+   "null_obs": 0,
+   "zero_obs": 0
+  },
+  "id": "nonclosure.null_direction_invisible",
+  "op": "null_direction_invisible"
+ },
+ {
+  "args": [
+   1,
+   0,
+   0,
+   1,
+   2,
+   3,
+   0,
+   1
+  ],
+  "expect": {
+   "solution": [
+    {
+     "den": 1,
+     "num": 2
+    },
+    {
+     "den": 1,
+     "num": 3
+    }
+   ],
+   "state": "determined"
+  },
+  "id": "nonclosure.classify_determined",
+  "op": "classify_2x2"
+ },
+ {
+  "args": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   1
+  ],
+  "expect": {
+   "bounds": [
+    {
+     "den": 1,
+     "num": 0
+    },
+    {
+     "den": 1,
+     "num": 1
+    }
+   ],
+   "bracket_x0": [
+    {
+     "den": 1,
+     "num": 0
+    },
+    {
+     "den": 1,
+     "num": 1
+    }
+   ],
+   "bracket_x1": [
+    {
+     "den": 1,
+     "num": 0
+    },
+    {
+     "den": 1,
+     "num": 1
+    }
+   ],
+   "free_parameter": "x1",
+   "null_direction": [
+    -1,
+    1
+   ],
+   "particular": [
+    {
+     "den": 1,
+     "num": 1
+    },
+    {
+     "den": 1,
+     "num": 0
+    }
+   ],
+   "state": "bracket"
+  },
+  "id": "nonclosure.classify_bracket",
+  "op": "classify_2x2"
+ },
+ {
+  "args": [
+   1,
+   0,
+   0,
+   0,
+   1,
+   1,
+   0,
+   1
+  ],
+  "expect": {
+   "note": "0 = nonzero",
+   "state": "inconsistent"
+  },
+  "id": "nonclosure.classify_inconsistent",
+  "op": "classify_2x2"
+ },
+ {
+  "args": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "expect": {
+   "note": "no constraining equations",
+   "state": "unconstrained"
+  },
+  "id": "nonclosure.classify_unconstrained",
+  "op": "classify_2x2"
+ },
+ {
+  "args": [
+   1,
+   2,
+   2,
+   4,
+   3,
+   6,
+   -1,
+   2
+  ],
+  "expect": {
+   "note": "contradictory equations",
+   "state": "inconsistent"
+  },
+  "id": "nonclosure.classify_bracket_neg",
+  "op": "classify_2x2"
+ },
+ {
+  "args": [
+   -1,
+   2,
+   3,
+   -1,
+   0,
+   1,
+   0,
+   1
+  ],
+  "expect": {
+   "solution": [
+    {
+     "den": 5,
+     "num": 2
+    },
+    {
+     "den": 5,
+     "num": 1
+    }
+   ],
+   "state": "determined"
+  },
+  "id": "nonclosure.classify_determined_neg",
+  "op": "classify_2x2"
+ }
+]

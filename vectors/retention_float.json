@@ -1,0 +1,69 @@
+[
+ {
+  "args": [
+   0.37,
+   -1.2,
+   2.5,
+   0.0,
+   -0.0,
+   3.14159,
+   -7.5,
+   1.0,
+   0.25
+  ],
+  "expect": {
+   "anchored_recon_rms_error_vs_input": 0.0,
+   "anchored_reconstructs_exactly": true,
+   "collapse_error_equals_remainder_rms": true,
+   "collapse_rms_error_vs_input": 0.06795929673341239,
+   "remainder_rms": 0.06795929673341239
+  },
+  "id": "retention_float.collapse_identity_demo",
+  "op": "collapse_identity_demo",
+  "tol": 1e-09
+ },
+ {
+  "args": [
+   512,
+   7,
+   0.02,
+   0.02,
+   0.08,
+   0.5,
+   1.0
+  ],
+  "expect": [
+   {
+    "first_difference_estimate": 0.000729278442180275,
+    "remainder_variance_over_d2": 0.08308765700042484,
+    "sigma_ind": 0.02,
+    "true_increment_variance": 0.0008,
+    "uniform_limit_1_over_12": 0.08333333333333333
+   },
+   {
+    "first_difference_estimate": 0.011566721760349319,
+    "remainder_variance_over_d2": 0.08469385868152368,
+    "sigma_ind": 0.08,
+    "true_increment_variance": 0.0128,
+    "uniform_limit_1_over_12": 0.08333333333333333
+   },
+   {
+    "first_difference_estimate": 0.4383666487915209,
+    "remainder_variance_over_d2": 0.0823048566448187,
+    "sigma_ind": 0.5,
+    "true_increment_variance": 0.5,
+    "uniform_limit_1_over_12": 0.08333333333333333
+   },
+   {
+    "first_difference_estimate": 1.7409552344593766,
+    "remainder_variance_over_d2": 0.08527012099971137,
+    "sigma_ind": 1.0,
+    "true_increment_variance": 2.0,
+    "uniform_limit_1_over_12": 0.08333333333333333
+   }
+  ],
+  "id": "retention_float.saturation_demo",
+  "op": "saturation_demo",
+  "tol": 1e-09
+ }
+]

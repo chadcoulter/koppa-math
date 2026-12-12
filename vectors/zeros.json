@@ -1,0 +1,584 @@
+[
+ {
+  "args": [
+   "shared",
+   3,
+   7
+  ],
+  "expect": {
+   "U": 3,
+   "V": 7,
+   "result": "ratio"
+  },
+  "id": "zeros.resolve_typed_shared_3_7",
+  "op": "resolve_typed"
+ },
+ {
+  "args": [
+   "shared",
+   0,
+   1
+  ],
+  "expect": {
+   "U": 0,
+   "V": 1,
+   "result": "ratio"
+  },
+  "id": "zeros.resolve_typed_shared_0_1",
+  "op": "resolve_typed"
+ },
+ {
+  "args": [
+   "shared",
+   5,
+   0
+  ],
+  "expect": {
+   "U": 5,
+   "V": 0,
+   "result": "ratio"
+  },
+  "id": "zeros.resolve_typed_shared_5_0",
+  "op": "resolve_typed"
+ },
+ {
+  "args": [
+   "shared",
+   -2,
+   4
+  ],
+  "expect": {
+   "U": -2,
+   "V": 4,
+   "result": "ratio"
+  },
+  "id": "zeros.resolve_typed_shared_-2_4",
+  "op": "resolve_typed"
+ },
+ {
+  "args": [
+   "independent",
+   3,
+   7
+  ],
+  "expect": {
+   "result": "indeterminate"
+  },
+  "id": "zeros.resolve_typed_independent_3_7",
+  "op": "resolve_typed"
+ },
+ {
+  "args": [
+   "independent",
+   0,
+   1
+  ],
+  "expect": {
+   "result": "indeterminate"
+  },
+  "id": "zeros.resolve_typed_independent_0_1",
+  "op": "resolve_typed"
+ },
+ {
+  "args": [
+   "independent",
+   5,
+   0
+  ],
+  "expect": {
+   "result": "indeterminate"
+  },
+  "id": "zeros.resolve_typed_independent_5_0",
+  "op": "resolve_typed"
+ },
+ {
+  "args": [
+   "independent",
+   -2,
+   4
+  ],
+  "expect": {
+   "result": "indeterminate"
+  },
+  "id": "zeros.resolve_typed_independent_-2_4",
+  "op": "resolve_typed"
+ },
+ {
+  "args": [
+   "nonzero",
+   3,
+   7
+  ],
+  "expect": {
+   "U": 3,
+   "V": 7,
+   "result": "nonzero_or_none"
+  },
+  "id": "zeros.resolve_typed_nonzero_3_7",
+  "op": "resolve_typed"
+ },
+ {
+  "args": [
+   "nonzero",
+   0,
+   1
+  ],
+  "expect": {
+   "U": 0,
+   "V": 1,
+   "result": "nonzero_or_none"
+  },
+  "id": "zeros.resolve_typed_nonzero_0_1",
+  "op": "resolve_typed"
+ },
+ {
+  "args": [
+   "nonzero",
+   5,
+   0
+  ],
+  "expect": {
+   "U": 5,
+   "V": 0,
+   "result": "nonzero_or_none"
+  },
+  "id": "zeros.resolve_typed_nonzero_5_0",
+  "op": "resolve_typed"
+ },
+ {
+  "args": [
+   "nonzero",
+   -2,
+   4
+  ],
+  "expect": {
+   "U": -2,
+   "V": 4,
+   "result": "nonzero_or_none"
+  },
+  "id": "zeros.resolve_typed_nonzero_-2_4",
+  "op": "resolve_typed"
+ },
+ {
+  "args": [
+   "none",
+   3,
+   7
+  ],
+  "expect": {
+   "U": 3,
+   "V": 7,
+   "result": "nonzero_or_none"
+  },
+  "id": "zeros.resolve_typed_none_3_7",
+  "op": "resolve_typed"
+ },
+ {
+  "args": [
+   "none",
+   0,
+   1
+  ],
+  "expect": {
+   "U": 0,
+   "V": 1,
+   "result": "nonzero_or_none"
+  },
+  "id": "zeros.resolve_typed_none_0_1",
+  "op": "resolve_typed"
+ },
+ {
+  "args": [
+   "none",
+   5,
+   0
+  ],
+  "expect": {
+   "U": 5,
+   "V": 0,
+   "result": "nonzero_or_none"
+  },
+  "id": "zeros.resolve_typed_none_5_0",
+  "op": "resolve_typed"
+ },
+ {
+  "args": [
+   "none",
+   -2,
+   4
+  ],
+  "expect": {
+   "U": -2,
+   "V": 4,
+   "result": "nonzero_or_none"
+  },
+  "id": "zeros.resolve_typed_none_-2_4",
+  "op": "resolve_typed"
+ },
+ {
+  "args": [],
+  "expect": 0,
+  "id": "zeros.value_key_zero",
+  "op": "value_key_zero"
+ },
+ {
+  "args": [
+   "intrinsic"
+  ],
+  "expect": {
+   "source": "intrinsic",
+   "value": 0
+  },
+  "id": "zeros.typed_key_zero_intrinsic",
+  "op": "typed_key_zero"
+ },
+ {
+  "args": [
+   "inherited_shared"
+  ],
+  "expect": {
+   "source": "inherited_shared",
+   "value": 0
+  },
+  "id": "zeros.typed_key_zero_inherited_shared",
+  "op": "typed_key_zero"
+ },
+ {
+  "args": [
+   "inherited_independent"
+  ],
+  "expect": {
+   "source": "inherited_independent",
+   "value": 0
+  },
+  "id": "zeros.typed_key_zero_inherited_independent",
+  "op": "typed_key_zero"
+ },
+ {
+  "args": [
+   "inherited_shared",
+   "inherited_shared"
+  ],
+  "expect": false,
+  "id": "zeros.typed_vs_value_inherited_shared_inherited_shared",
+  "op": "typed_vs_value_key_conflates"
+ },
+ {
+  "args": [
+   "inherited_shared",
+   "inherited_independent"
+  ],
+  "expect": true,
+  "id": "zeros.typed_vs_value_inherited_shared_inherited_independent",
+  "op": "typed_vs_value_key_conflates"
+ },
+ {
+  "args": [
+   "inherited_shared",
+   "intrinsic"
+  ],
+  "expect": true,
+  "id": "zeros.typed_vs_value_inherited_shared_intrinsic",
+  "op": "typed_vs_value_key_conflates"
+ },
+ {
+  "args": [
+   "inherited_independent",
+   "inherited_shared"
+  ],
+  "expect": true,
+  "id": "zeros.typed_vs_value_inherited_independent_inherited_shared",
+  "op": "typed_vs_value_key_conflates"
+ },
+ {
+  "args": [
+   "inherited_independent",
+   "inherited_independent"
+  ],
+  "expect": false,
+  "id": "zeros.typed_vs_value_inherited_independent_inherited_independent",
+  "op": "typed_vs_value_key_conflates"
+ },
+ {
+  "args": [
+   "inherited_independent",
+   "intrinsic"
+  ],
+  "expect": true,
+  "id": "zeros.typed_vs_value_inherited_independent_intrinsic",
+  "op": "typed_vs_value_key_conflates"
+ },
+ {
+  "args": [
+   "intrinsic",
+   "inherited_shared"
+  ],
+  "expect": true,
+  "id": "zeros.typed_vs_value_intrinsic_inherited_shared",
+  "op": "typed_vs_value_key_conflates"
+ },
+ {
+  "args": [
+   "intrinsic",
+   "inherited_independent"
+  ],
+  "expect": true,
+  "id": "zeros.typed_vs_value_intrinsic_inherited_independent",
+  "op": "typed_vs_value_key_conflates"
+ },
+ {
+  "args": [
+   "intrinsic",
+   "intrinsic"
+  ],
+  "expect": false,
+  "id": "zeros.typed_vs_value_intrinsic_intrinsic",
+  "op": "typed_vs_value_key_conflates"
+ },
+ {
+  "args": [
+   0,
+   false
+  ],
+  "expect": 0,
+  "id": "zeros.sz_value_key_0_0",
+  "op": "sz_value_key"
+ },
+ {
+  "args": [
+   0,
+   false
+  ],
+  "expect": {
+   "sign": false,
+   "val": 0
+  },
+  "id": "zeros.sz_typed_key_0_0",
+  "op": "sz_typed_key"
+ },
+ {
+  "args": [
+   0,
+   true
+  ],
+  "expect": 0,
+  "id": "zeros.sz_value_key_0_1",
+  "op": "sz_value_key"
+ },
+ {
+  "args": [
+   0,
+   true
+  ],
+  "expect": {
+   "sign": true,
+   "val": 0
+  },
+  "id": "zeros.sz_typed_key_0_1",
+  "op": "sz_typed_key"
+ },
+ {
+  "args": [
+   5,
+   false
+  ],
+  "expect": 5,
+  "id": "zeros.sz_value_key_5_0",
+  "op": "sz_value_key"
+ },
+ {
+  "args": [
+   5,
+   false
+  ],
+  "expect": {
+   "sign": false,
+   "val": 5
+  },
+  "id": "zeros.sz_typed_key_5_0",
+  "op": "sz_typed_key"
+ },
+ {
+  "args": [
+   -3,
+   true
+  ],
+  "expect": -3,
+  "id": "zeros.sz_value_key_-3_1",
+  "op": "sz_value_key"
+ },
+ {
+  "args": [
+   -3,
+   true
+  ],
+  "expect": {
+   "sign": true,
+   "val": -3
+  },
+  "id": "zeros.sz_typed_key_-3_1",
+  "op": "sz_typed_key"
+ },
+ {
+  "args": [
+   0,
+   false,
+   0,
+   true
+  ],
+  "expect": true,
+  "id": "zeros.signed_zero_value_eq_0_0_0_1",
+  "op": "signed_zero_value_eq"
+ },
+ {
+  "args": [
+   0,
+   false,
+   0,
+   true
+  ],
+  "expect": true,
+  "id": "zeros.signed_zero_typed_distinct_0_0_0_1",
+  "op": "signed_zero_typed_distinct"
+ },
+ {
+  "args": [
+   0,
+   true,
+   0,
+   false
+  ],
+  "expect": true,
+  "id": "zeros.signed_zero_value_eq_0_1_0_0",
+  "op": "signed_zero_value_eq"
+ },
+ {
+  "args": [
+   0,
+   true,
+   0,
+   false
+  ],
+  "expect": true,
+  "id": "zeros.signed_zero_typed_distinct_0_1_0_0",
+  "op": "signed_zero_typed_distinct"
+ },
+ {
+  "args": [
+   5,
+   false,
+   5,
+   false
+  ],
+  "expect": true,
+  "id": "zeros.signed_zero_value_eq_5_0_5_0",
+  "op": "signed_zero_value_eq"
+ },
+ {
+  "args": [
+   5,
+   false,
+   5,
+   false
+  ],
+  "expect": false,
+  "id": "zeros.signed_zero_typed_distinct_5_0_5_0",
+  "op": "signed_zero_typed_distinct"
+ },
+ {
+  "args": [
+   0,
+   false,
+   5,
+   false
+  ],
+  "expect": false,
+  "id": "zeros.signed_zero_value_eq_0_0_5_0",
+  "op": "signed_zero_value_eq"
+ },
+ {
+  "args": [
+   0,
+   false,
+   5,
+   false
+  ],
+  "expect": true,
+  "id": "zeros.signed_zero_typed_distinct_0_0_5_0",
+  "op": "signed_zero_typed_distinct"
+ },
+ {
+  "args": [
+   0,
+   true,
+   0,
+   true
+  ],
+  "expect": true,
+  "id": "zeros.signed_zero_value_eq_0_1_0_1",
+  "op": "signed_zero_value_eq"
+ },
+ {
+  "args": [
+   0,
+   true,
+   0,
+   true
+  ],
+  "expect": false,
+  "id": "zeros.signed_zero_typed_distinct_0_1_0_1",
+  "op": "signed_zero_typed_distinct"
+ },
+ {
+  "args": [
+   false
+  ],
+  "expect": 1,
+  "id": "zeros.recip_zero_sign_0",
+  "op": "recip_zero_sign"
+ },
+ {
+  "args": [
+   true
+  ],
+  "expect": -1,
+  "id": "zeros.recip_zero_sign_1",
+  "op": "recip_zero_sign"
+ },
+ {
+  "args": [
+   false,
+   true
+  ],
+  "expect": true,
+  "id": "zeros.recip_zero_dist_0_1",
+  "op": "recip_zero_distinguishes_signed"
+ },
+ {
+  "args": [
+   true,
+   false
+  ],
+  "expect": true,
+  "id": "zeros.recip_zero_dist_1_0",
+  "op": "recip_zero_distinguishes_signed"
+ },
+ {
+  "args": [
+   false,
+   false
+  ],
+  "expect": false,
+  "id": "zeros.recip_zero_dist_0_0",
+  "op": "recip_zero_distinguishes_signed"
+ },
+ {
+  "args": [
+   true,
+   true
+  ],
+  "expect": false,
+  "id": "zeros.recip_zero_dist_1_1",
+  "op": "recip_zero_distinguishes_signed"
+ }
+]

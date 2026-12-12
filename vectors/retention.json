@@ -1,0 +1,261 @@
+[
+ {
+  "args": [
+   1,
+   2,
+   1,
+   2
+  ],
+  "expect": {
+   "kappa_ceil": {
+    "den": 2,
+    "num": -1
+   },
+   "kappa_floor": {
+    "den": 1,
+    "num": 0
+   },
+   "q": 1,
+   "r": {
+    "den": 1,
+    "num": 0
+   },
+   "tie": false
+  },
+  "id": "retention.anchor_split_0",
+  "op": "anchor_split"
+ },
+ {
+  "args": [
+   1,
+   2,
+   1,
+   2
+  ],
+  "expect": true,
+  "id": "retention.anchor_split_recombines_0",
+  "op": "anchor_split_recombines"
+ },
+ {
+  "args": [
+   1,
+   4,
+   1,
+   2
+  ],
+  "expect": {
+   "kappa_ceil": {
+    "den": 4,
+    "num": -1
+   },
+   "kappa_floor": {
+    "den": 4,
+    "num": 1
+   },
+   "q": 0,
+   "r": {
+    "den": 4,
+    "num": 1
+   },
+   "tie": true
+  },
+  "id": "retention.anchor_split_1",
+  "op": "anchor_split"
+ },
+ {
+  "args": [
+   1,
+   4,
+   1,
+   2
+  ],
+  "expect": true,
+  "id": "retention.anchor_split_recombines_1",
+  "op": "anchor_split_recombines"
+ },
+ {
+  "args": [
+   7,
+   1,
+   3,
+   1
+  ],
+  "expect": {
+   "kappa_ceil": {
+    "den": 1,
+    "num": -2
+   },
+   "kappa_floor": {
+    "den": 1,
+    "num": 1
+   },
+   "q": 2,
+   "r": {
+    "den": 1,
+    "num": 1
+   },
+   "tie": false
+  },
+  "id": "retention.anchor_split_2",
+  "op": "anchor_split"
+ },
+ {
+  "args": [
+   7,
+   1,
+   3,
+   1
+  ],
+  "expect": true,
+  "id": "retention.anchor_split_recombines_2",
+  "op": "anchor_split_recombines"
+ },
+ {
+  "args": [
+   -7,
+   1,
+   3,
+   1
+  ],
+  "expect": {
+   "kappa_ceil": {
+    "den": 1,
+    "num": -1
+   },
+   "kappa_floor": {
+    "den": 1,
+    "num": 2
+   },
+   "q": -3,
+   "r": {
+    "den": 1,
+    "num": 2
+   },
+   "tie": false
+  },
+  "id": "retention.anchor_split_3",
+  "op": "anchor_split"
+ },
+ {
+  "args": [
+   -7,
+   1,
+   3,
+   1
+  ],
+  "expect": true,
+  "id": "retention.anchor_split_recombines_3",
+  "op": "anchor_split_recombines"
+ },
+ {
+  "args": [
+   0,
+   1,
+   5,
+   1
+  ],
+  "expect": {
+   "kappa_ceil": {
+    "den": 1,
+    "num": -5
+   },
+   "kappa_floor": {
+    "den": 1,
+    "num": 0
+   },
+   "q": 0,
+   "r": {
+    "den": 1,
+    "num": 0
+   },
+   "tie": false
+  },
+  "id": "retention.anchor_split_4",
+  "op": "anchor_split"
+ },
+ {
+  "args": [
+   0,
+   1,
+   5,
+   1
+  ],
+  "expect": true,
+  "id": "retention.anchor_split_recombines_4",
+  "op": "anchor_split_recombines"
+ },
+ {
+  "args": [
+   1,
+   3,
+   1,
+   2
+  ],
+  "expect": {
+   "kappa_ceil": {
+    "den": 6,
+    "num": -1
+   },
+   "kappa_floor": {
+    "den": 3,
+    "num": 1
+   },
+   "q": 0,
+   "r": {
+    "den": 3,
+    "num": 1
+   },
+   "tie": false
+  },
+  "id": "retention.anchor_split_5",
+  "op": "anchor_split"
+ },
+ {
+  "args": [
+   1,
+   3,
+   1,
+   2
+  ],
+  "expect": true,
+  "id": "retention.anchor_split_recombines_5",
+  "op": "anchor_split_recombines"
+ },
+ {
+  "args": [
+   5,
+   2,
+   2,
+   1
+  ],
+  "expect": {
+   "kappa_ceil": {
+    "den": 2,
+    "num": -3
+   },
+   "kappa_floor": {
+    "den": 2,
+    "num": 1
+   },
+   "q": 1,
+   "r": {
+    "den": 2,
+    "num": 1
+   },
+   "tie": false
+  },
+  "id": "retention.anchor_split_6",
+  "op": "anchor_split"
+ },
+ {
+  "args": [
+   5,
+   2,
+   2,
+   1
+  ],
+  "expect": true,
+  "id": "retention.anchor_split_recombines_6",
+  "op": "anchor_split_recombines"
+ }
+]
