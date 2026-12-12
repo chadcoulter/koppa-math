@@ -55,17 +55,14 @@ def _solve_2x2(m, y, bounds):
     if not nonzero:
         return ResolutionState.UNCONSTRAINED, {"note": "no constraining equations"}
 
-    def proportional(c0, c1, t0, t1):
-        # exists k with (c1,t1) = k*(c0,t0)
-        if c0 == 0 and t0 == 0:
-            return (c1 == 0 and t1 == 0)
-        if c0 == 0:
-            return False
-        k = Fraction(c1, c0)
-        return k * t0 == t1
+    def row_proportional(ra, rb, ry, ba, bb, by):
+        # row (ra,rb,ry) proportional to base (ba,bb,by) <=> all 2x2 minors vanish
+        return (ra * bb - rb * ba == 0
+                and ra * by - ry * ba == 0
+                and rb * by - ry * bb == 0)
 
     base = nonzero[0]
-    if not all(proportional(r[0], r[1], r[2], base[2]) for r in nonzero):
+    if not all(row_proportional(r[0], r[1], r[2], base[0], base[1], base[2]) for r in nonzero):
         return ResolutionState.INCONSISTENT, {"note": "contradictory equations"}
 
     # consistent rank 1 -> one DOF -> bracket over the free parameter

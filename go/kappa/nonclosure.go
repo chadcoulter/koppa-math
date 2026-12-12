@@ -50,16 +50,17 @@ func ratMinMax(u, v *big.Rat) [2]*big.Rat {
 	return [2]*big.Rat{new(big.Rat).Set(v), new(big.Rat).Set(u)}
 }
 
-// proportional reports exists k with (c1,t1) = k*(c0,t0).
-func proportional(c0, c1, t0, t1 *big.Rat) bool {
-	if c0.Sign() == 0 && t0.Sign() == 0 {
-		return c1.Sign() == 0 && t1.Sign() == 0
-	}
-	if c0.Sign() == 0 {
-		return false
-	}
-	k := new(big.Rat).Quo(c1, c0)
-	return ratEq(new(big.Rat).Mul(k, t0), t1)
+// rowProportional reports whether row (ra,rb,ry) is proportional to base
+// (ba,bb,by): all 2x2 minors vanish. (The old check only compared rb/ra*ry to
+// base.y, which mislabels consistent rank-1 systems as contradictory.)
+func rowProportional(ra, rb, ry, ba, bb, by *big.Rat) bool {
+	m1 := new(big.Rat).Mul(ra, bb)
+	m1.Sub(m1, new(big.Rat).Mul(rb, ba))
+	m2 := new(big.Rat).Mul(ra, by)
+	m2.Sub(m2, new(big.Rat).Mul(ry, ba))
+	m3 := new(big.Rat).Mul(rb, by)
+	m3.Sub(m3, new(big.Rat).Mul(ry, bb))
+	return m1.Sign() == 0 && m2.Sign() == 0 && m3.Sign() == 0
 }
 
 // Classify2x2 classifies a 2x2 linear system (exact rationals).
@@ -96,7 +97,7 @@ func Classify2x2(m [4]int64, y [2]int64, bounds [2]int64) (ResolutionState, Repo
 	}
 	base := nonzero[0]
 	for _, r := range nonzero {
-		if !proportional(rat(r.a), rat(r.b), r.y, base.y) {
+		if !rowProportional(rat(r.a), rat(r.b), r.y, rat(base.a), rat(base.b), base.y) {
 			return Inconsistent, Report{State: Inconsistent, Note: "contradictory equations"}
 		}
 	}

@@ -54,13 +54,12 @@ module Kopt
     nonzero = rows.reject { |ra, rb, _| ra == 0 && rb == 0 }
     return { "state" => "unconstrained", "note" => "no constraining equations" } if nonzero.empty?
     base = nonzero[0]
-    proportional = lambda do |c0, c1, t0, t1|
-      return (c1 == 0 && t1 == 0) if c0 == 0 && t0 == 0
-      return false if c0 == 0
-      (c1 / c0 * t0) == t1
+    row_prop = lambda do |ra, rb, ry, ba, bb, by|
+      ra * bb - rb * ba == 0 && ra * by - ry * ba == 0 && rb * by - ry * bb == 0
     end
     nonzero.each do |ra, rb, ry|
-      unless proportional.call(Rational(ra), Rational(rb), ry, base[2])
+      unless row_prop.call(Rational(ra), Rational(rb), Rational(ry),
+                           Rational(base[0]), Rational(base[1]), Rational(base[2]))
         return { "state" => "inconsistent", "note" => "contradictory equations" }
       end
     end
@@ -163,7 +162,7 @@ module Kopt
 
   def rmse(a, b)
     n = [a.size, b.size].min
-    Math.sqrt(a.each_index.map { |i| (a[i] - b[i])**2 }.sum(0.0) / n)
+    Math.sqrt((0...n).map { |i| (a[i] - b[i])**2 }.sum(0.0) / n)
   end
 
   def run_op(op, args)

@@ -171,13 +171,12 @@ function classify2x2(m, y, bounds) {
     return { state: "inconsistent", note: "0 = nonzero" };
   const nonzero = rows.filter(([ra, rb]) => !req(ra, zero) || !req(rb, zero));
   if (nonzero.length === 0) return { state: "unconstrained", note: "no constraining equations" };
-  const proportional = (c0, c1, t0, t1) => {
-    if (req(c0, zero) && req(t0, zero)) return req(c1, zero) && req(t1, zero);
-    if (req(c0, zero)) return false;
-    return req(rmul(rdiv(c1, c0), t0), t1);
-  };
+  const rowProp = (ra, rb, ry, ba, bb, by) =>
+    req(rsub(rmul(ra, bb), rmul(rb, ba)), zero) &&
+    req(rsub(rmul(ra, by), rmul(ry, ba)), zero) &&
+    req(rsub(rmul(rb, by), rmul(ry, bb)), zero);
   const base = nonzero[0];
-  if (!nonzero.every(([ra, rb, ry]) => proportional(ra, rb, ry, base[2])))
+  if (!nonzero.every(([ra, rb, ry]) => rowProp(ra, rb, ry, base[0], base[1], base[2])))
     return { state: "inconsistent", note: "contradictory equations" };
   const freeIsX0 = req(base[0], zero);
   const nullDir = freeIsX0 ? [base[1], rneg(base[0])] : [rneg(base[1]), base[0]];

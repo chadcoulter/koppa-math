@@ -188,8 +188,52 @@
    2
   ],
   "expect": {
-   "note": "contradictory equations",
-   "state": "inconsistent"
+   "bounds": [
+    {
+     "den": 1,
+     "num": -1
+    },
+    {
+     "den": 1,
+     "num": 2
+    }
+   ],
+   "bracket_x0": [
+    {
+     "den": 1,
+     "num": -1
+    },
+    {
+     "den": 1,
+     "num": 5
+    }
+   ],
+   "bracket_x1": [
+    {
+     "den": 1,
+     "num": -1
+    },
+    {
+     "den": 1,
+     "num": 2
+    }
+   ],
+   "free_parameter": "x1",
+   "null_direction": [
+    -2,
+    1
+   ],
+   "particular": [
+    {
+     "den": 1,
+     "num": 3
+    },
+    {
+     "den": 1,
+     "num": 0
+    }
+   ],
+   "state": "bracket"
   },
   "id": "nonclosure.classify_bracket_neg",
   "op": "classify_2x2"

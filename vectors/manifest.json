@@ -4,7 +4,8 @@
     "zeros.json",
     "nonclosure.json",
     "retention.json",
-    "retention_float.json"
+    "retention_float.json",
+    "edge.json"
   ],
   "description": "Language-agnostic conformance vectors for the koppa core (Go/Rust/Ruby/...). Rationals are {\"num\":int,\"den\":int}; floats appear only in retention_float.json with a per-case tol.",
   "spec": "koppa-core-vector/1"

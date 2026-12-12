@@ -139,10 +139,15 @@ python3 vectors/runner_python/run.py
 node vectors/runner_node/src/runner.js
 ```
 
-Exit 0 iff every case passes (exact or within tolerance). `go test ./...` runs
-the Go unit tests that mirror the Python `verify_core.py` checks. All five
-reference runners (Go/Ruby/Rust/Python/Node) must pass the same 1031 vectors.
-The Python runner delegates to `kappa_core` (anchor/zeros/nonclosure/retention)
+Exit 0 iff every case passes (exact or within tolerance). The suite is 1031
+core vectors plus `vectors/edge.json` (77 edge cases: div-by-zero, floor-division
+negatives, `anchor_split` ties/negatives, all four classify states including a
+free-x0 bracket and contradictory-y, signed zero, and float edges) = 1108 cases.
+`go test ./...` runs the Go unit tests; `python3 tests/test_core_edges.py` runs
+an independent hand-computed check of the core (catches logic errors that
+self-generated vectors could encode — e.g. the classify proportionality bug).
+All five reference runners (Go/Ruby/Rust/Python/Node) must pass the same 1108
+vectors. The Python runner delegates to `kappa_core` (anchor/zeros/nonclosure/retention)
 with thin adapters; the Node runner ships the core as a library
 (`vectors/runner_node/src/koppa.js`, also the package `main`) with the same
 adapters, so it is reusable, not just a checker.

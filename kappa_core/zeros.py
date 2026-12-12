@@ -69,9 +69,11 @@ def signed_zero_typed_distinct(a: float, b: float) -> bool:
 
 
 def reciprocal_signed_zero_edge(a: float):
-    """Documented arithmetic edge: 1/-0.0 = -inf, 1/+0.0 = +inf, 1/0.0 raises.
-
-    Returns a string describing the outcome (no exception escapes).
+    """Documented arithmetic edge (Python semantics): 1.0/0.0 and 1.0/-0.0 both
+    raise ZeroDivisionError -- Python floats do not yield inf. The sign of a zero
+    is still distinguishable (signed_zero_typed_distinct, and the recip_zero_sign
+    / recip_zero_distinguishes_signed vector ops model it), but performing the
+    division itself raises. Returns a string describing the outcome (no escape).
     """
     import math
     try:

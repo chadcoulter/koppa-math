@@ -106,17 +106,16 @@ fn classify_2x2(m: [i64; 4], y: [i64; 2], bounds: [i64; 2]) -> Value {
     }
     let base = nonzero[0];
     let zero = Rational64::new(0, 1);
-    let proportional = |c0: Rational64, c1: Rational64, t0: Rational64, t1: Rational64| -> bool {
-        if c0 == zero && t0 == zero {
-            return c1 == zero && t1 == zero;
-        }
-        if c0 == zero {
-            return false;
-        }
-        (c1 / c0) * t0 == t1
+    let row_prop = |ra: Rational64, rb: Rational64, ry: Rational64,
+                    ba: Rational64, bb: Rational64, by: Rational64| -> bool {
+        let m1 = ra * bb - rb * ba;
+        let m2 = ra * by - ry * ba;
+        let m3 = rb * by - ry * bb;
+        m1 == zero && m2 == zero && m3 == zero
     };
     for &(ra, rb, ry) in &nonzero {
-        if !proportional(Rational64::new(ra, 1), Rational64::new(rb, 1), ry, base.2) {
+        if !row_prop(Rational64::new(ra, 1), Rational64::new(rb, 1), ry,
+                     Rational64::new(base.0, 1), Rational64::new(base.1, 1), base.2) {
             return json!({ "state": "inconsistent", "note": "contradictory equations" });
         }
     }
