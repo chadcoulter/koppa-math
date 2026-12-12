@@ -258,13 +258,35 @@ riskier.
    the in-span boundary (C7) is the known falsifier.
 
 **Mid-term — formalize and integrate**
-6. Formalize the resolution operator / Galois connection / set-inclusion invariants; place the stigma
-   in the calculus (`e`/`π`/a dedicated stigma field); build **durable stigma** (persistence/restart replay).
+6. ~~Formalize the resolution operator / Galois connection / set-inclusion invariants; place the stigma
+   in the calculus (`e`/`π`/a dedicated stigma field); build **durable stigma** (persistence/restart replay).~~ **Done** — see "Done — mid-term item 6" below.
 7. Exact-to-zero decrement in the real `qminsky` crate; real-processor large-register op-count/clock
    vs exact eager.
 8. Integrate anchoring state + stigma + set-resolution into a runtime prototype (simulation) with the
    photonic compute stack; measure the **functional** differential (partial-work avoidance,
    no-fabrication, correct partiality) on the workload.
+
+**Done — mid-term item 6**
+- Resolution operator / Galois connection / set-inclusion (`lean/ResolutionAlgebra.lean`): S:P(O)->P(X)
+  antitone with companion T, galois unit/counit, sT/tS idempotent closure operators, four-state
+  classifier, and minimal cores subset-but-not-equal-to-minimum-deletions on a 6-observation case
+  (core1_ne_repair / repair5_ne_core / core1_repair_distinct; consistentB all_six=false, drop_O5=true,
+  core1=false, singletons=true). Finite scope; general lattice is the Mathlib milestone. Axiom-free
+  (propext/Quot.sound only). All six lean/*.lean compile exit 0.
+- Stigma in the calculus (`lean/AnchoredState.lean`): Cfg gained a `stigma` field (Stigma: kind
+  closed|boundary, value/(a,b)/kappa, receipt, epoch, fingerprint); new laws reopen_blocked_by_closed_stigma,
+  reopen_not_blocked_by_boundary_stigma, stamp_fully_closed_on_boundary_rejected, stigma_persists_*,
+  law_provenance_monotone_includes_stigma, reopen_boundaryCfg_ok; prior 8 closure laws + A8 determinism
+  preserved. Axiom-free; file compiles exit 0.
+- Durable stigma / restart replay (`panel/seats/J/J_durable_stigma.py` + J_measured.json + note): incremental
+  evaluator with per-scope kind+taint stigma on a sparse DAG, append-only journal + atomic snapshot,
+  crash/restart/replay; functional differential vs full-recompute oracle and vs a value-only key.
+  Verified: exit 0, byte-stable (sha cd4dd49e…), 8 keys, all_pass true, 0 mismatches vs oracle,
+  controls fire (value-only key fails on forced-equal inputs = cache-in-disguise while kind+taint
+  succeeds; root-only passes while sub-scope stale; 1/0 distinct from 0/0; bot never blocked;
+  fully-closed unchanged blocked with 0 work and force-reopen same-value; torn journal line rejected;
+  reconstruction equals full recompute from replayed leaves). Simulation only — no wall-time/throughput
+  claim; small hand-built DAG.
 
 **Long-term — new repo + build**
 9. Stand up **CLSCT** and the **set-resolution predictor** as a new repo with tests (the genuinely-new
@@ -280,7 +302,7 @@ riskier.
 - A9 public-state transition matrix + remaining spec/prose (`κ` type, A7, structural rules); R-03 attached (anchored state + A10 already Lean-proven).
 - Complete CLSCT; fix T1 defects.
 - Continuous exactness for "determined" (S3 is complete) + CLSCT/T1 defects.
-- Durable stigma / restart-replay prototype.
+- Durable stigma / restart-replay prototype — **done** (`panel/seats/J`, exit 0 / byte-stable / all controls fire); see "Done — mid-term item 6" below.
 
 ## Parent summary
 Koppa is an anchoring-state / non-closure math initiative: a Lean-proven core (deferred pairs,
@@ -291,7 +313,7 @@ and RTP contracts, a 9-seat stigma panel, and applied threads in robotics (Fouri
 stigma), a new transform (SCT close-to-variant, with CLSCT/P7 the path to a genuinely new transform),
 and set-math resolution (predict/narrow the consistent set, validate candidates), and a noise/remainder/actors panel (N1–N5: retention-as-default, typed-provenance attribution, non-closure/open-reporting — representational rather than a new estimator, with the in-span unmodeled actor as the boundary/falsifier). The plan: kernel-check
 the remaining spec/prose gaps — the A9 transition matrix, `κ` type, A7, structural rules, RTP
-(near-term) — complete CLSCT and fix T1 defects, formalize the resolution operator/stigma/durable-
-stigma and integrate into a simulated runtime (mid-term), and stand up CLSCT + set-resolution as a
+(near-term) — complete CLSCT and fix T1 defects, formalize the resolution operator/stigma and build durable stigma (done, item 6) and
+integrate into a simulated runtime (mid-term, item 8), and stand up CLSCT + set-resolution as a
 new repo (long-term). The durable value is functional — partial-work avoidance, no-fabrication,
 correct partiality, shift-invariance — measured on the workload.

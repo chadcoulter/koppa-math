@@ -1,0 +1,559 @@
+{
+  "application": "Durable stigma for partially-closed results: an incremental evaluator with a per-scope kind+taint stigma (marker: kind closed|boundary, value/(a,b)/kappa, receipt, epoch, input fingerprint) on a sparse DAG, persisted to an append-only journal + atomic snapshot and replayed after a simulated crash/restart, with the functional differential measured against a full-recompute oracle and against a value-only key.",
+  "end_user": "runtime/engineer maintaining cached derived results under non-closure (partial closure, boundaries, nontermination) who must resume still-valid scopes, re-open stale or boundary ones, and prove after a crash/restart that the reconstructed state matches a full recompute and that no stale or fabricated value was served.",
+  "use_cases": [
+    "incremental recompute with per-sub-scope kind+taint stigma on a sparse DAG (resume valid scopes, reopen stale/boundary ones)",
+    "durable stigma across process death: append-only journal + atomic snapshot, reload+replay, continue with 0 mismatches vs oracle",
+    "crash-safety: torn journal lines rejected, last good atomic snapshot used, no fabricated values from partial writes",
+    "root-only vs per-sub-scope validation demonstration (root-only passes while a sub-scope is stale)",
+    "value-only key control demonstrating a cache-in-disguise (0/0 collapsed to 0) and kind+taint stigma succeeding",
+    "boundary 1/0 re-resolution and \u22a5/nontermination staying open; fully-closed blocking and force-reopen controls"
+  ],
+  "baseline": {
+    "full_recompute_oracle": "re-run the entire DAG from the leaves after every update, with no stigma reuse (independent oracle; 0 mismatches target)",
+    "value_only_key": "input fingerprint from the projected value only (boundary 0/0 projects to 0, kappa and taint dropped) \u2014 a cache in disguise",
+    "root_only_check": "validates only the root scope's stigma/value, ignoring sub-scope stigmas",
+    "note": "baselines are correctness references, not wall-time; no speedup claim is made"
+  },
+  "measured": {
+    "sequence": {
+      "scopes": 3,
+      "leaves": 4,
+      "steps": 7,
+      "key_mode": "kind_taint",
+      "totals": {
+        "resumed": 8,
+        "reopened": 13,
+        "blocked_steps": 1,
+        "mismatch_steps": 0
+      },
+      "work_avoided_scopes": 8,
+      "full_recompute_scope_evaluations": 21,
+      "incremental_scope_evaluations": 13,
+      "0_mismatches_vs_oracle": true,
+      "final_root": "Bnd(rem=0,kappa=0)",
+      "final_root_matches_oracle": true,
+      "per_step": [
+        {
+          "step": 0,
+          "changes": "initial",
+          "force_reopened": [],
+          "root_before": "Num(31/5)",
+          "root_after": "Num(31/5)",
+          "oracle_root": "Num(31/5)",
+          "state": "fully_closed",
+          "resumed": [],
+          "reopened": [
+            "m1",
+            "d",
+            "s"
+          ],
+          "blocked": false,
+          "work_done": 3,
+          "mismatched_scopes": [],
+          "match_oracle": true,
+          "note": "initial build (no stigma)"
+        },
+        {
+          "step": 1,
+          "changes": {
+            "y": "Num(10)"
+          },
+          "force_reopened": [],
+          "root_before": "Num(31/5)",
+          "root_after": "Num(61/10)",
+          "oracle_root": "Num(61/10)",
+          "state": "fully_closed",
+          "resumed": [
+            "m1"
+          ],
+          "reopened": [
+            "d",
+            "s"
+          ],
+          "blocked": false,
+          "work_done": 2,
+          "mismatched_scopes": [],
+          "match_oracle": true
+        },
+        {
+          "step": 2,
+          "changes": {
+            "z": "Num(4)"
+          },
+          "force_reopened": [],
+          "root_before": "Num(61/10)",
+          "root_after": "Num(121/10)",
+          "oracle_root": "Num(121/10)",
+          "state": "fully_closed",
+          "resumed": [
+            "d"
+          ],
+          "reopened": [
+            "m1",
+            "s"
+          ],
+          "blocked": false,
+          "work_done": 2,
+          "mismatched_scopes": [],
+          "match_oracle": true
+        },
+        {
+          "step": 3,
+          "changes": {
+            "x": "Num(3)",
+            "w": "Num(5)"
+          },
+          "force_reopened": [],
+          "root_before": "Num(121/10)",
+          "root_after": "Num(203/10)",
+          "oracle_root": "Num(203/10)",
+          "state": "fully_closed",
+          "resumed": [],
+          "reopened": [
+            "m1",
+            "d",
+            "s"
+          ],
+          "blocked": false,
+          "work_done": 3,
+          "mismatched_scopes": [],
+          "match_oracle": true
+        },
+        {
+          "step": 4,
+          "changes": "unchanged",
+          "force_reopened": [],
+          "root_before": "Num(203/10)",
+          "root_after": "Num(203/10)",
+          "oracle_root": "Num(203/10)",
+          "state": "fully_closed",
+          "resumed": [
+            "m1",
+            "d",
+            "s"
+          ],
+          "reopened": [],
+          "blocked": true,
+          "work_done": 0,
+          "mismatched_scopes": [],
+          "match_oracle": true
+        },
+        {
+          "step": 5,
+          "changes": {
+            "y": "Num(0)"
+          },
+          "force_reopened": [],
+          "root_before": "Num(203/10)",
+          "root_after": "Bnd(rem=0,kappa=0)",
+          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "state": "partially_closed",
+          "resumed": [
+            "m1"
+          ],
+          "reopened": [
+            "d",
+            "s"
+          ],
+          "blocked": false,
+          "work_done": 2,
+          "mismatched_scopes": [],
+          "match_oracle": true
+        },
+        {
+          "step": 6,
+          "changes": {
+            "y": "Num(0)"
+          },
+          "force_reopened": [
+            "s"
+          ],
+          "root_before": "Bnd(rem=0,kappa=0)",
+          "root_after": "Bnd(rem=0,kappa=0)",
+          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "state": "partially_closed",
+          "resumed": [
+            "m1",
+            "d"
+          ],
+          "reopened": [
+            "s"
+          ],
+          "blocked": false,
+          "work_done": 1,
+          "mismatched_scopes": [],
+          "match_oracle": true
+        }
+      ]
+    },
+    "value_only_key_control": {
+      "label": "value-only key control (cache in disguise)",
+      "sequence_totals": {
+        "resumed": 8,
+        "reopened": 13,
+        "blocked_steps": 0,
+        "mismatch_steps": 0
+      },
+      "sequence_mismatch_steps": 0,
+      "sequence_wrong_steps": [],
+      "forced_equal_case": {
+        "scenario": "0 * 0/0 boundary vs 0 * 0: value-only key cannot tell them apart",
+        "pass0_m": "Num(0)",
+        "pass1_m_truth": "Num(0)",
+        "pass1_root_truth": "Num(1)",
+        "kind_taint": {
+          "m_reopened": true,
+          "q_reopened": true,
+          "m_value": "Num(0)",
+          "q_value": "Num(1)",
+          "matches_oracle": true
+        },
+        "value_only_control": {
+          "m_resumed_not_reopened": true,
+          "q_resumed_not_reopened": true,
+          "m_value": "Bnd(rem=0,kappa=0)",
+          "q_value": "Bnd(rem=0,kappa=0)",
+          "q_truth": "Num(1)",
+          "wrong_value": true,
+          "stale_m_kind": "boundary",
+          "stale_m_value": "Bnd(rem=0,kappa=0)",
+          "collides_with_Num0": true
+        },
+        "note": "value-only key returns a confident WRONG root (Bnd(rem=0,kappa=0) vs truth Num(1)): a cache in disguise. kind+taint stigma reopens m and q and matches the oracle."
+      },
+      "note": "on the main sequence the value-only key happens to be right because every changed leaf changes a projected value; it fails on forced-equal inputs (0 * 0/0 vs 0 * 0), where it resumes a stale boundary and returns a confident wrong root"
+    },
+    "root_only_control": {
+      "scenario": "root value unchanged (6/5) while sub-scopes d and m1 changed",
+      "root_before": "Num(6/5)",
+      "root_after": "Num(6/5)",
+      "root_value_unchanged": true,
+      "root_only_check_passes": true,
+      "root_only_check_is_insufficient": true,
+      "root_only_reused_values": {
+        "m1": "Num(6)",
+        "d": "Num(1/5)",
+        "s": "Num(6/5)",
+        "c": "Num(1/5)"
+      },
+      "root_only_wrong_scopes": [
+        "d",
+        "c",
+        "m1"
+      ],
+      "root_only_would_serve_stale": true,
+      "sub_scope_reopened": [
+        "m1",
+        "d",
+        "s",
+        "c"
+      ],
+      "per_subscope_validation_catches": true,
+      "per_subscope_wrong_scopes": [],
+      "root_matches_oracle": true,
+      "d_correct": true,
+      "c_correct": true,
+      "note": "root-only check passes (root still 6/5) but d and c are stale (1/5 vs 1/10); per-sub-scope validation reopens d, m1, s and c and every sub-result is correct"
+    },
+    "value_only_micro": {
+      "scenario": "0 * 0/0 boundary vs 0 * 0: value-only key cannot tell them apart",
+      "pass0_m": "Num(0)",
+      "pass1_m_truth": "Num(0)",
+      "pass1_root_truth": "Num(1)",
+      "kind_taint": {
+        "m_reopened": true,
+        "q_reopened": true,
+        "m_value": "Num(0)",
+        "q_value": "Num(1)",
+        "matches_oracle": true
+      },
+      "value_only_control": {
+        "m_resumed_not_reopened": true,
+        "q_resumed_not_reopened": true,
+        "m_value": "Bnd(rem=0,kappa=0)",
+        "q_value": "Bnd(rem=0,kappa=0)",
+        "q_truth": "Num(1)",
+        "wrong_value": true,
+        "stale_m_kind": "boundary",
+        "stale_m_value": "Bnd(rem=0,kappa=0)",
+        "collides_with_Num0": true
+      },
+      "note": "value-only key returns a confident WRONG root (Bnd(rem=0,kappa=0) vs truth Num(1)): a cache in disguise. kind+taint stigma reopens m and q and matches the oracle."
+    },
+    "boundary_and_bot": {
+      "boundary": {
+        "scenario": "(x/y)+(z*w), y: 0 -> 2 -> 0",
+        "root_at_1_over_0": "Bnd(rem=0,kappa=0)",
+        "d_at_1_over_0": "Bnd(rem=1,kappa=1)",
+        "boundary_is_1_over_0_distinct": true,
+        "root_after_0_to_2": "Num(13/2)",
+        "root_exact_after_0_to_2": "Num(13/2)",
+        "root_after_2_to_0": "Bnd(rem=0,kappa=0)",
+        "root_matches_oracle_after_2_to_0": true,
+        "reopened_on_return_to_0": [
+          "d",
+          "s"
+        ],
+        "resumed_on_return_to_0": [
+          "m1"
+        ],
+        "no_stale_value": true,
+        "zero_zero_distinct_from_one_zero": true,
+        "zero_zero_repr": "Bnd(rem=0,kappa=0)",
+        "one_zero_repr": "Bnd(rem=1,kappa=1)",
+        "fully_closed_stamp_on_boundary_rejected": true
+      },
+      "bot": {
+        "scenario": "x/(nonterminating y) + z*w",
+        "root": "Bot",
+        "bot_scopes": [
+          "d",
+          "s"
+        ],
+        "open_scopes_no_stigma": [
+          "d",
+          "s"
+        ],
+        "bot_stays_open_no_stigma": true,
+        "bot_not_blocked": true,
+        "second_pass_reopens_same_scopes": [
+          "d",
+          "s"
+        ],
+        "bot_no_stigma_after_second_pass": true,
+        "bot_still_not_blocked": true,
+        "never_silently_closed": true,
+        "root_not_fully_closed": true
+      },
+      "fully_closed_blocking": {
+        "scenario": "3*4, unchanged input",
+        "first_pass_reopened": [
+          "c1"
+        ],
+        "unchanged_pass_blocked": true,
+        "unchanged_pass_reopened": [],
+        "unchanged_pass_resumed": [
+          "c1"
+        ],
+        "unchanged_pass_work_done": 0,
+        "force_reopen_scope": [
+          "c1"
+        ],
+        "force_reopen_same_value": true,
+        "blocked_means_no_reopen": true
+      },
+      "force_reopen_control": {
+        "scenario": "boundary scope d force-reopened with unchanged inputs",
+        "reopened": [
+          "d"
+        ],
+        "value_stable": true,
+        "epoch_bumped": true
+      }
+    },
+    "durability": {
+      "scenario": "persist journal+receipts, crash mid-update, restart, reload+replay, continue",
+      "store_layout": [
+        "journal.jsonl (append-only, fsync, per-line seq)",
+        "snapshot.json (atomic replace, seq checkpoint)",
+        "CRASH marker"
+      ],
+      "checkpoint_seq": 7,
+      "journal_lines_good": 10,
+      "journal_lines_torn_rejected": 1,
+      "torn_line_rejected": true,
+      "journal_lines_after_checkpoint_replayed": 3,
+      "replayed_entries": [
+        "leaves:w,x,y,z",
+        "m1",
+        "s"
+      ],
+      "snapshot_epoch": 2,
+      "reconstructed_epoch": 4,
+      "reconstructed_matches_full_recompute_from_replayed_leaves": true,
+      "update2_present_after_replay": true,
+      "uncommitted_update3_not_present": true,
+      "continued_update_matches_oracle": true,
+      "continued_resumed": [
+        "m1"
+      ],
+      "continued_reopened": [
+        "d",
+        "s"
+      ],
+      "restarts": 1,
+      "journal_bytes": 2331,
+      "snapshot_bytes": 1301,
+      "retained_store_bytes": 3632,
+      "journal_entries": 10,
+      "stigmas_persisted": 3,
+      "receipts_retained": 3,
+      "note": "reload the atomic checkpoint, replay the good journal lines after it (leaves+stigmas), drop the torn line, and continue; 0 mismatches vs the oracle, and the uncommitted update is not resurrected"
+    },
+    "key_observations": {
+      "kind_taint_stigma": {
+        "resumed": 8,
+        "reopened": 13,
+        "blocked_steps": 1,
+        "mismatch_steps": 0,
+        "work_avoided_scopes": 8,
+        "full_recompute_scope_evals": 21,
+        "incremental_scope_evals": 13,
+        "final_root": "Bnd(rem=0,kappa=0)",
+        "final_root_matches_oracle": true
+      },
+      "value_only_key": {
+        "sequence_mismatch_steps": 0,
+        "forced_equal_wrong_root": true,
+        "forced_equal_value": "Bnd(rem=0,kappa=0)",
+        "forced_equal_truth": "Num(1)",
+        "forced_equal_stale_scope_resumed": true,
+        "verdict": "fails (cache-in-disguise) on forced-equal inputs; succeeds where inputs actually change"
+      },
+      "root_only_check": {
+        "passes": true,
+        "wrong_scopes_it_serves": [
+          "d",
+          "c",
+          "m1"
+        ],
+        "per_subscope_wrong_scopes": [],
+        "verdict": "insufficient: passes while d and c are stale"
+      },
+      "boundary_1_over_0": {
+        "scenario": "(x/y)+(z*w), y: 0 -> 2 -> 0",
+        "root_at_1_over_0": "Bnd(rem=0,kappa=0)",
+        "d_at_1_over_0": "Bnd(rem=1,kappa=1)",
+        "boundary_is_1_over_0_distinct": true,
+        "root_after_0_to_2": "Num(13/2)",
+        "root_exact_after_0_to_2": "Num(13/2)",
+        "root_after_2_to_0": "Bnd(rem=0,kappa=0)",
+        "root_matches_oracle_after_2_to_0": true,
+        "reopened_on_return_to_0": [
+          "d",
+          "s"
+        ],
+        "resumed_on_return_to_0": [
+          "m1"
+        ],
+        "no_stale_value": true,
+        "zero_zero_distinct_from_one_zero": true,
+        "zero_zero_repr": "Bnd(rem=0,kappa=0)",
+        "one_zero_repr": "Bnd(rem=1,kappa=1)",
+        "fully_closed_stamp_on_boundary_rejected": true
+      },
+      "bot": {
+        "scenario": "x/(nonterminating y) + z*w",
+        "root": "Bot",
+        "bot_scopes": [
+          "d",
+          "s"
+        ],
+        "open_scopes_no_stigma": [
+          "d",
+          "s"
+        ],
+        "bot_stays_open_no_stigma": true,
+        "bot_not_blocked": true,
+        "second_pass_reopens_same_scopes": [
+          "d",
+          "s"
+        ],
+        "bot_no_stigma_after_second_pass": true,
+        "bot_still_not_blocked": true,
+        "never_silently_closed": true,
+        "root_not_fully_closed": true
+      },
+      "fully_closed_blocking": {
+        "scenario": "3*4, unchanged input",
+        "first_pass_reopened": [
+          "c1"
+        ],
+        "unchanged_pass_blocked": true,
+        "unchanged_pass_reopened": [],
+        "unchanged_pass_resumed": [
+          "c1"
+        ],
+        "unchanged_pass_work_done": 0,
+        "force_reopen_scope": [
+          "c1"
+        ],
+        "force_reopen_same_value": true,
+        "blocked_means_no_reopen": true
+      },
+      "force_reopen_control": {
+        "scenario": "boundary scope d force-reopened with unchanged inputs",
+        "reopened": [
+          "d"
+        ],
+        "value_stable": true,
+        "epoch_bumped": true
+      },
+      "durability_crash_restart": {
+        "scenario": "persist journal+receipts, crash mid-update, restart, reload+replay, continue",
+        "store_layout": [
+          "journal.jsonl (append-only, fsync, per-line seq)",
+          "snapshot.json (atomic replace, seq checkpoint)",
+          "CRASH marker"
+        ],
+        "checkpoint_seq": 7,
+        "journal_lines_good": 10,
+        "journal_lines_torn_rejected": 1,
+        "torn_line_rejected": true,
+        "journal_lines_after_checkpoint_replayed": 3,
+        "replayed_entries": [
+          "leaves:w,x,y,z",
+          "m1",
+          "s"
+        ],
+        "snapshot_epoch": 2,
+        "reconstructed_epoch": 4,
+        "reconstructed_matches_full_recompute_from_replayed_leaves": true,
+        "update2_present_after_replay": true,
+        "uncommitted_update3_not_present": true,
+        "continued_update_matches_oracle": true,
+        "continued_resumed": [
+          "m1"
+        ],
+        "continued_reopened": [
+          "d",
+          "s"
+        ],
+        "restarts": 1,
+        "journal_bytes": 2331,
+        "snapshot_bytes": 1301,
+        "retained_store_bytes": 3632,
+        "journal_entries": 10,
+        "stigmas_persisted": 3,
+        "receipts_retained": 3,
+        "note": "reload the atomic checkpoint, replay the good journal lines after it (leaves+stigmas), drop the torn line, and continue; 0 mismatches vs the oracle, and the uncommitted update is not resurrected"
+      }
+    },
+    "totals": {
+      "resumed_kind_taint": 8,
+      "reopened_kind_taint": 13,
+      "resumed_value_only": 8,
+      "reopened_value_only": 13,
+      "mismatches_kind_taint": 0,
+      "mismatches_value_only_sequence": 0,
+      "value_only_forced_equal_wrong": true,
+      "value_only_forced_equal_value": "Bnd(rem=0,kappa=0)",
+      "value_only_forced_equal_truth": "Num(1)",
+      "work_avoided_scopes": 8,
+      "full_recompute_scope_evaluations": 21,
+      "incremental_scope_evaluations": 13
+    },
+    "all_pass": true
+  },
+  "demo_path": "panel/seats/J/J_durable_stigma.py",
+  "bottom_line": "Per-scope kind+taint stigma on a sparse DAG gives correct partial-work avoidance (resume valid scopes, reopen stale/boundary ones, 0 mismatches vs a full-recompute oracle) while a value-only key is a cache in disguise (wrong value on 0/0 vs 0) and a root-only check passes while a sub-scope is stale. Only a fully closed result blocks re-open by default; boundaries re-resolve and bot stays open. Persistence (append-only journal + atomic snapshot) survives a simulated crash: the torn line is rejected, the last good snapshot is replayed, and continuation still matches the oracle.",
+  "falsifier": {
+    "check": "kind+taint stigma must show 0 mismatches vs the full-recompute oracle at every step; a value-only key MUST produce a wrong value on forced-equal inputs (Num(0) vs Bnd(0,0)); a root-only check MUST pass while a sub-scope is stale; a boundary root MUST NOT be blocked and must re-resolve; a bot scope MUST have no stigma and the root must not be fully closed; a fully closed root with unchanged inputs MUST be blocked with 0 reopens, and force-reopen MUST recompute; a torn journal line MUST be rejected and the reconstructed state must equal a full recompute from the last good snapshot.",
+    "control": "force-reopen the fully-closed scope c1 (recomputes to the same value) and force-reopen the boundary scope d (recomputes, new epoch); the value-only control must fail while kind+taint succeeds."
+  },
+  "simulation_only": true,
+  "hardware_claim": false,
+  "wall_time_claim": false,
+  "cost_note": "functional only: resumed/reopened counts, work avoided vs full recompute, mismatches. Fingerprinting is real work that amortizes only under partial reuse; a full re-walk has no advantage, and no wall-time or throughput number is claimed."
+}
