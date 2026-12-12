@@ -15,12 +15,20 @@ whole initiative: the core math, the stigma/non-closure model, the panels, and t
   quotient-rule numerator identity; total-division identity, zero-divisor anchor `(0,a)`, injectivity
   at zero, `0/0` distinct; shared-vs-independent zero dispatch (`lean/Basic.lean`,
   `ZeroRemainder.lean`, `ZeroProvenance.lean`).
+- **Lean-proven — anchoring state + A10** (`lean/AnchoredState.lean`, no `sorry`/`axiom`): the
+  anchored state `A = (R, κ, τ, π, e)` and `0dx`/`1/0dx`/`0/0dx` — the quotient collapses while the
+  anchor retains the numerator, `n = 0*0 + n`, `0/0dx` indeterminate and distinct from `n/0dx`,
+  `κ` retained and distinguishing anchors — plus the A10 closure/reopening algebra: the 8 executable
+  laws (EXTEND preserves the receipt, duplicate CLOSE is a no-op, REOPEN epoch+1 with retention,
+  RECLOSE fresh receipt, CLOSE/REOPEN not inverses, stale reopen rejected, REOPEN-on-OPEN
+  undefined, provenance monotone), epoch monotonicity, and A8 determinism.
 - **Worked/falsification checks:** `tools/worked_examples.py`, exit 0, 20/20 (division, quotient
   rule, time shift, recomputation, closure laws).
-- **Spec-level (new in-repo, Lean formalization pending):** `0dx`/`1/0dx` as an anchored state;
-  recomputation/time-shift semantics; link to A9/A10. (R-03 was "TO ATTACH".)
-- **Prose contracts (Lean formalization pending):** closure/reopening algebra (A8/A9/A10), transition
-  matrix, structural rules; RTP NP-completeness + PO-1..PO-12 (set-calculus proof artifacts).
+- **Remaining spec-level (Lean pending):** recomputation/time-shift semantics, the formal type of
+  `κ`, A7 executable recomputation, and the full A9 public-state transition matrix (12 off-diagonal
+  transitions). (R-03 was "TO ATTACH"; the anchored-state and A10 derivations are now attached.)
+- **Prose contracts (Lean formalization pending):** the structural rules (A8) and
+  RTP NP-completeness + PO-1..PO-12 (set-calculus proof artifacts).
 - **Prior panel (A–F, koppa × photonic compute):** 6 seats, simulation (no hardware). Cross-seat
   synthesis: the anchor's durable value is **functional** — partial-work avoidance, no-fabrication,
   correct partiality, shift-invariance — and that is what survives end to end: B fold 47–191× gives
@@ -96,13 +104,20 @@ status**; none is defined by contrasting it with the surrounding general case. S
   for tol 0.01→0.20). S2, prototype-verified.
 - **"Determined" is relative to the grid's resolution**; continuous exactness is the goal — the
   documented scope of the grid method (S2).
-- **T1 defects** (P2/P3/M2/M3/S3) and the **spec-level `0dx`/`1/0dx`** (Lean-pending) are documented
-  open with their status: T1 defects are implementation targets; `0dx`/`1/0dx` needs Lean formalization.
+- **Anchoring state + A10 edges (Lean-proven, `lean/AnchoredState.lean`):** the quotient collapses
+  while the anchor retains the numerator (`0dx` is a boundary, not a collapsed zero); `0/0dx` is
+  indeterminate and distinct from `n/0dx`; `κ` distinguishes anchors with the same `(q,r)`; EXTEND
+  preserves the receipt, duplicate CLOSE emits none, REOPEN increments the epoch once and supersedes
+  the old receipt into provenance, RECLOSE emits a fresh receipt, CLOSE/REOPEN are not inverses, a
+  stale receipt and REOPEN-on-OPEN are rejected, and provenance/horizon do not move backward.
+- **T1 defects** (P2/P3/M2/M3/S3) remain implementation targets; the **spec-level remainder** —
+  the `κ` type, A7 recomputation, and the full A9 public-state transition matrix — is Lean-pending.
 
 ## Open gaps / research targets
-- Formalize in Lean the spec-level and prose pieces: the `0dx`/`1/0dx` anchored state (attach R-03),
-  the closure/reopening algebra A8/A9/A10 + transition matrix/structural rules, and
-  RTP NP-completeness + PO-1..12 — moving them from proposal/prose to kernel-checked.
+- Lean-formalize what remains: the **A9 public-state transition matrix** (12 off-diagonal
+  transitions), the **`κ` type**, **A7 recomputation**, the structural rules (A8), and
+  RTP NP-completeness + PO-1..12 — the `0dx`/`1/0dx` anchored state and the A10 algebra are done
+  (`lean/AnchoredState.lean`).
 - `κ` needs a formal type, and the stigma needs a place in the calculus (a field of `e`/`π`/a
   dedicated stigma value) — the open calculus question; **durable stigma** across restart;
   receipt-as-capability.
@@ -118,8 +133,9 @@ status**; none is defined by contrasting it with the surrounding general case. S
 
 ## Phased research plan
 **Near-term — harden and close gaps**
-1. Lean-formalize the spec-level `0dx`/`1/0dx` anchored state and A8/A10 closure/reopening +
-   transition matrix; attach R-03 and move proposal/prose to kernel-checked.
+1. **Lean-formalized** — `lean/AnchoredState.lean` (0dx/1/0dx theorems, 8 A10 laws, epoch
+   monotonicity, A8 determinism; no `sorry`/`axiom`). Next: the A9 public-state transition matrix
+   and the remaining spec/prose (`κ` type, A7, structural rules); R-03 attached.
 2. Fix T1 defects (P2/P3/M2/M3/S3); complete **CLSCT/P7** (affine constraint families + monotone
    closure) and verify its monotonicity/injectivity behavior.
 3. **S3 is complete** (27/27 checks; the four capabilities are measured in the Edges section) — next, replace grid-relative "determined" with continuous exactness.
@@ -142,19 +158,21 @@ status**; none is defined by contrasting it with the surrounding general case. S
    iterate on the open questions.
 
 ## Recommended next experiments
-- Lean formalization of `0dx`/`1/0dx` + A8/A10 (attach R-03).
+- A9 public-state transition matrix + remaining spec/prose (`κ` type, A7, structural rules); R-03 attached (anchored state + A10 already Lean-proven).
 - Complete CLSCT; fix T1 defects.
 - Continuous exactness for "determined" (S3 is complete) + CLSCT/T1 defects.
 - Durable stigma / restart-replay prototype.
 
 ## Parent summary
 Koppa is an anchoring-state / non-closure math initiative: a Lean-proven core (deferred pairs,
-quotient rule, zero provenance, total division, `0/0` distinct), a spec-level `0dx`/`1/0dx` anchored
-state awaiting Lean formalization, prose closure/reopening and RTP contracts, a 9-seat stigma panel,
-and applied threads in robotics (Fourier-style transform + stigma), a new transform (SCT close-to-variant,
-with CLSCT/P7 the path to a genuinely new transform), and set-math resolution (predict/narrow the
-consistent set, validate candidates). The plan: kernel-check the spec/prose gaps (near-term), complete
-CLSCT and S3 and fix T1 defects, then formalize the resolution operator/stigma/durable-stigma and
-integrate into a simulated runtime, and stand up CLSCT + set-resolution as a new repo. The durable
-value is functional — partial-work avoidance, no-fabrication, correct partiality, shift-invariance —
-measured on the workload.
+quotient rule, zero provenance, total division, `0/0` distinct), a Lean-proven anchoring state and
+A10 closure/reopening algebra (`lean/AnchoredState.lean`: the `0dx`/`1/0dx`/`0/0dx` theorems and
+the 8 closure laws, epoch monotonicity, A8 determinism, no `sorry`/`axiom`), prose structural-rule
+and RTP contracts, a 9-seat stigma panel, and applied threads in robotics (Fourier-style transform +
+stigma), a new transform (SCT close-to-variant, with CLSCT/P7 the path to a genuinely new transform),
+and set-math resolution (predict/narrow the consistent set, validate candidates). The plan: kernel-check
+the remaining spec/prose gaps — the A9 transition matrix, `κ` type, A7, structural rules, RTP
+(near-term) — complete CLSCT and fix T1 defects, formalize the resolution operator/stigma/durable-
+stigma and integrate into a simulated runtime (mid-term), and stand up CLSCT + set-resolution as a
+new repo (long-term). The durable value is functional — partial-work avoidance, no-fabrication,
+correct partiality, shift-invariance — measured on the workload.
