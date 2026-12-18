@@ -1,0 +1,201 @@
+{
+  "application": "Extension work on the koppa core: \u03ba as an origin-indexed typed datum (E1), the retention theorem schema (E2), and the in-span/out-of-span identifiability boundary (E12).",
+  "baseline": "The pinned verified core (koppa-math/kappa_core + lean/KappaCore.lean) that the extensions build on; and the collapsed/value-only or min-norm baselines the extension theorems contrast against.",
+  "bottom_line": "The extension project is structured functionally (core/ = pinned verified foundation; extensions/ grouped by E1/E2/E12). E2 (retention schema), E12 (in-span invisible / out-of-span caught / min-norm erasure), and E1 (origin-indexed \u03ba, injective by origin+value, dispatch by origin) are built and verified; E1's full algebra is implemented \u2014 a total order + lattice on \u03ba (order/lattice axioms) and the discrete\u2194continuous anchor law (anchor_split as the floor decomposition of the continuous v/d), Python-verified against the pinned core and the retention vectors. (Lean kernel-check of the order/lattice is done: `lean lean/E1_KappaOrigin.lean` exits 0 with no sorry/axiom \u2014 refl/antisymm/trans/total + comm/assoc/idem/absorb.) The full ordered FIELD is now implemented too: a \u211a-valued field on determinate \u03ba with origin-aware +/\u2212/\u00d7/\u00f7 and indeterminate propagation \u2014 Lean kernel-checks the \u03ba structural layer (`lean lean/E1b_KappaField.lean`: propagation/determinacy/origin-combination/value-faithfulness, no sorry/axiom) and Python verifies the \u211a field axioms + order compatibility; indeterminate origins propagate and are outside the field (field axioms blocked for indeterminate operands by construction). The E12 prototype seed (N5 C7 boundary) is done \u2014 `lean/E12b_PrototypeSeed.lean` (kernel-checked) + a Python check. Next: more experiments (item 5).",
+  "demo_path": "python3 verify/verify_all.py  (exit 0, deterministic, writes MEASURED.json). Lean: lean lean/E2_RetentionSchema.lean, lean/E12_InSpan.lean, lean/E1_KappaOrigin.lean, lean/E1b_KappaField.lean, lean/E12b_PrototypeSeed.lean (exit 0, no sorry/axiom).",
+  "end_user": "A koppa extension developer / researcher building on the verified core, adding origin-indexed \u03ba, retention schemas, and identifiability theorems.",
+  "falsifier": "Any check above failing, a Lean file exiting nonzero or containing sorry/axiom, or a non-byte-identical re-run, falsifies the corresponding piece. E1's order + anchor law are claimed as implemented and verified (order/lattice axioms, anchor law over the retention cases and seeded rationals), and the ordered FIELD is claimed and verified \u2014 determinate \u03ba form \u211a (field axioms + order compatibility via Lean structural layer + Python); indeterminate origins propagate and are outside the field (field axioms blocked for indeterminate operands by construction). Any check failing, a Lean file exiting nonzero or with sorry/axiom, or a non-byte-identical re-run falsifies the corresponding piece.",
+  "measured": {
+    "E1": {
+      "anchor_law_cases": 317,
+      "anchor_law_failures": 0,
+      "anchor_law_holds": true,
+      "different_origin_same_value_distinguishable": true,
+      "field": {
+        "determinacy_rule": true,
+        "field_axioms": {
+          "add_assoc": true,
+          "add_comm": true,
+          "add_identity": true,
+          "additive_inverse": true,
+          "distrib": true,
+          "holds": true,
+          "inverse_recombines": true,
+          "kappa_add_assoc": true,
+          "kappa_add_comm": true,
+          "kappa_additive_inverse_value": true,
+          "kappa_distrib": true,
+          "kappa_inverse_recombines_value": true,
+          "kappa_mul_assoc": true,
+          "kappa_mul_comm": true,
+          "mul_assoc": true,
+          "mul_comm": true,
+          "mul_identity": true,
+          "multiplicative_inverse_exists": true,
+          "provenance_note": "inverse/additive-identity at \u03ba level hold on values; the \u03ba result carries the operand provenance (INHERITED_SHARED if shared), so \u03ba-equality to the NONZERO identity holds for NONZERO operands \u2014 value-wise it always holds."
+        },
+        "field_axioms_hold": true,
+        "note": "field = \u211a on determinate \u03ba (value map is a field homomorphism); indeterminate origins propagate and are outside the field (field axioms blocked for indeterminate operands by construction); core Lean has Rat but no Field/\u211a lemmas, so full \u211a field axioms are Python-verified and the \u03ba propagation/classification layer is Lean-kernel-checkable.",
+        "order_field_axioms": {
+          "add_compatible": true,
+          "antisymmetric": true,
+          "holds": true,
+          "mul_positive_compatible": true,
+          "reflexive": true,
+          "total": true,
+          "transitive": true
+        },
+        "order_field_holds": true,
+        "propagation_rule": true,
+        "value_faithful_add": true,
+        "value_faithful_mul": true,
+        "value_faithful_sub": true
+      },
+      "independent_indeterminate": true,
+      "injective_by_origin_value": true,
+      "intrinsic_indeterminate": true,
+      "lattice_axioms": true,
+      "next": "full ordered FIELD with origin-aware +/-/x (needs defining origin-aware arithmetic); not yet claimed",
+      "nonzero_retains": true,
+      "order_axioms_detail": {
+        "antisymmetric": true,
+        "holds": true,
+        "reflexive": true,
+        "total": true,
+        "transitive": true
+      },
+      "order_total_axioms": true,
+      "shared_cancels": true
+    },
+    "E12": {
+      "in_span_actor": [
+        1,
+        0
+      ],
+      "in_span_invisible": true,
+      "in_span_residual": [
+        0,
+        0.0
+      ],
+      "min_norm_erasure": {
+        "erased": true,
+        "erasure_per_component": [
+          2,
+          -2
+        ],
+        "min_norm_repr": [
+          0,
+          0
+        ],
+        "same_observation": true,
+        "true": [
+          2,
+          -2
+        ]
+      },
+      "modeled_span": "x-axis (s=(1,0))",
+      "out_of_span_actor": [
+        0,
+        1
+      ],
+      "out_of_span_caught": true,
+      "out_of_span_residual": [
+        0,
+        1.0
+      ],
+      "prototype_seed": {
+        "matrix": "[[1,1],[1,1]] (collinear, rank 1)",
+        "n5c7_erased": true,
+        "n5c7_out_nonzero": true,
+        "n5c7_same_observation": true,
+        "n5c7_zero_observation": true,
+        "null_invisible": true,
+        "out_caught": true
+      }
+    },
+    "E2": {
+      "anchor_injective_property": true,
+      "anchor_separates_at_zero": true,
+      "example": {
+        "a": 1,
+        "anchor_equal": false,
+        "anchors": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "c": 2,
+        "quot_equal": true
+      },
+      "quotient_constant_at_zero": true,
+      "recombines_all": true
+    },
+    "core_checks": [
+      {
+        "check": "core division identity",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "core kappa distinguished",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "core typed dispatch shared",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "core typed dispatch independent",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "core four states",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "core collapse identity",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "core min-norm erasure",
+        "detail": "",
+        "pass": true
+      }
+    ],
+    "n_checks": 29,
+    "n_pass": 29
+  },
+  "use_cases": [
+    {
+      "exact_formula": "quot a 0 = quot c 0 = 0; anchor a 0 = (0,a); a = (a/b)*b + a%b",
+      "falsifier": "If the quotient is not constant at zero, or the anchor does not separate, or recombination fails, the retention schema is wrong.",
+      "id": "E2-retention-schema",
+      "result": "E2 schema: quotient_constant_at_zero=True, anchor_separates_at_zero=True, recombines_all=True",
+      "what_it_does": "Collapsed quotient is non-injective (collapses at zero); anchored pair is injective and recombines (q*b+r=a)."
+    },
+    {
+      "exact_formula": "kernel={(t,-t)}: obs=0; (1,0) obs=1\u22600; min-norm (0,0) erases (2,-2)",
+      "falsifier": "If an in-span actor is caught, an out-of-span actor is invisible, min-norm does not erase, or a prototype-seed N5 C7 fact fails, the boundary is wrong.",
+      "id": "E12-inspan-outofspan",
+      "result": "E12 demo: in_span_invisible=True, out_of_span_caught=True, min_norm erasure True; prototype_seed True (N5 C7 2x2 reflection)",
+      "what_it_does": "An unmodeled actor in the observation's kernel is invisible (residual 0); out-of-span is caught (residual nonzero); min-norm erases the true null value. Prototype seed (N5 C7): concrete 2x2 M=[[1,1],[1,1]] rank-1 reflection with witnesses (1,-1)/(2,-2)/(0,0)/(1,0), kernel-checked in lean/E12b_PrototypeSeed.lean"
+    },
+    {
+      "exact_formula": "KappaO(o,v) injective by (o,v); resolveO by origin",
+      "falsifier": "If \u03ba is not injective by (origin,value), dispatch misfires by origin, the field axioms/order compatibility fail on determinate \u03ba, or an indeterminate operand yields a field element instead of propagating, E1 is wrong.",
+      "id": "E1-kappa-origin",
+      "result": "E1 schema: dispatch/injectivity True; order_total_axioms True; lattice_axioms True; anchor_law_holds True over 317 cases (retention + fixed + seeded randoms); field value_faithful True, propagation/determinacy True, field_axioms_hold True, order_field_holds True",
+      "what_it_does": "\u03ba as an origin-indexed typed datum; injective by (origin,value); dispatch by origin (shared cancels / independent-intrinsic indeterminate / nonzero retains). Full algebra: a total order + lattice on \u03ba (order/lattice axioms), and the discrete\u2194continuous anchor law (anchor_split is the floor decomposition of the continuous v/d: q=floor, r=v-qd in [0,d), kappa_floor=r, kappa_ceil=r-d, tie iff 2r=d, v=q*d+r). Ordered FIELD: determinate \u03ba (nonzero/inherited_shared) form \u211a under origin-aware +/\u2212/\u00d7/\u00f7 (value-faithful, field axioms, value-order compatible); indeterminate origins (intrinsic/inherited_independent) propagate and are outside the field."
+    }
+  ]
+}
