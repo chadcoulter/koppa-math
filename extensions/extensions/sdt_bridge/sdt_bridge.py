@@ -26,7 +26,7 @@ from fractions import Fraction
 from typing import Literal, get_args
 
 # Import koppa-math core
-from koppa_extension.core import anchor_split as core_anchor_split
+from ..core import anchor_split as core_anchor_split
 
 # Type for κ origins
 Origin = Literal["intrinsic", "inherited_shared", "inherited_independent", "nonzero"]

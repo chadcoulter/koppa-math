@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from enum import Enum
 from fractions import Fraction
 
-from koppa_extension.core import anchor_split
+from ..extensions.extensions.core import anchor_split
 
 
 class Origin(Enum):
