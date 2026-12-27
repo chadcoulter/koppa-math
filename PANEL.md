@@ -14,16 +14,27 @@ axioms only `propext`/`Quot.sound`. Everything is simulation; no hardware or
 throughput claims anywhere.
 
 ## What the panel was asked
-"Come up with things we can do with this and the photonic compute." Parent
+"Come up with things we can do with this and the photonic compute."
+Parent
 position to attack with measurement: the anchor + photonic stack could combine
 into buildable things. Product = concrete buildable opportunities with evidence,
 not verdicts and not a novelty/theorem-status audit.
 
+**koppa (the singularity concept)** — the ancient Greek letter that gives
+this project its name. In the panel's domain, koppa refers to the singularity
+concept: the computational mathematical transform that handles what is retained
+at a zero boundary / computational singularity. This is the conceptual
+namesake, distinct from the internal mathematical symbol.
+
+The panel's mandate is to build concrete opportunities with evidence, not
+to adjudicate internal nomenclature. The use of koppa (project namesake)
+throughout this report refers to the ancient Greek letter that names this
+framework; all retention, provenance, and shift-invariance discussions operate
+within the koppa framework's conventions.
+
 ## Cross-seat synthesis (the important part)
 
-1. **The anchor's durable differential is functional, not universal throughput.**
-   Retention (`κ`/`π`/`e`), zero provenance (shared vs indeterminate),
-   shift-invariance, and exactness at boundaries (no `0/0 → inf/nan`). Raw speed
+1. **The anchor's durable differential is functional, not universal throughput.**   Retention metrics (differential, provenance, epoch), shift-invariance, and exactness at boundaries (no `0/0 → inf/nan`). Raw speed
    is workload-specific and frequently erases end-to-end:
    - B: fold 47–191× → end-to-end 0.9–1.9× (both paths pay large gcds).
    - C: sparse 18.5×/32×, dense only 4.88×/6.32× — sparsity, not a constant.

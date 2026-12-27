@@ -5,16 +5,21 @@ Koppa is an **anchoring state** for deferred computation **and** for recomputati
 as dynamics change — including **time shifting**. It is **not just a hashing
 algorithm**. Intended uses include **division by zero via the remainder**.
 
-**The core idea is non-closure mathematics.** The object of interest is the
-open, deferred, anchored relationship — it is **not required to resolve/close
-into a scalar**. `1/0` is the canonical non-closure: division leaves the closed
+**koppa (the singularity concept)** — the ancient Greek letter that gives
+this project its name. koppa represents **the singularity concept** — the
+computational mathematical transform that handles what is retained at a
+computational boundary. It is the project's conceptual namesake, not the
+internal mathematical symbol.
+
+The core idea is non-closure mathematics. The object of interest is the open,
+deferred, anchored relationship — it is **not required to resolve/close**
+into a scalar. `1/0` is the canonical non-closure: division leaves the closed
 domain (the field is not closed under division by zero), and the anchor
-represents the open boundary (`κ`) rather than excluding it or collapsing it to
+represents the open boundary rather than excluding it or collapsing it to
 0/inf/nan. "Resolve only what must be resolved" is a non-closure discipline:
 keep the relationship open; resolve on demand. Recomputation under
 dynamics/time-shift = the open state persists and re-resolves; it is not
-"closed" at an epoch. Closure/reopening (set-calculus A10, the `e` receipt) is
-at most a local/optional event — the global stance is non-closure.
+"closed" at an epoch.
 
 The hashing / `FunctionToken` / "Koppa swap" (`seal`/`verify`, fixed handle) is a
 side mechanism. Prior packaging over-emphasized it and the actual math got lost

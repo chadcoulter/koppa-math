@@ -24,19 +24,25 @@ Set Calculus closure/reopening layer.
 
 ## 1. Sources and what is actually known
 
-- **koppa-0.1.1** (`/mnt/c/Users/ccoulter/Koppa_Libraries/koppa-0.1.1/`):
-  `Ratio(a,b)` is the deferred state for `b/a`; `quotient_derivative(da,db)`
-  returns `(a², b'a − ba')`; `ProjPair` carries `p`, zero multiplicity `z`,
-  and `zero_tag`, with shared-zero cancellation only when tags match and
-  `INDETERMINATE_0_0` for independent zeros; `DeferredChain`/`LazyRelational`
-  compose without resolving. The 0.1.1 README is explicit: this is standard
-  log-domain/projective practice with a type-level interface, not a new calculus.
-- **REDSigm / Koppa deck** (`.../projects/koppa/slides/DECK.md`,
-  `notes/PRESENTER.md`): Koppa = "first change", `0dx` = zero-boundary
-  resolution that **retains** the relationship (distinguishing zero/null/undefined/differential);
-  `1/0dx` = reciprocal resolution via the anchored differential/remainder.
-  `sources/REGISTER.md` marks R-03 (`0dx`/`1/0dx` formal examples) **TO ATTACH**
-  — i.e. no canonical derivation existed when this spec was written.
+### koppa (the ancient Greek letter / project namesake)
+- **koppa** (Ϙ) is the project namesake — the ancient Greek alphabet letter (numeric value 90 in isopsephy) that gives this project its name
+- koppa represents **the singularity concept** — the computational mathematical transform that handles what is retained at a computational boundary
+- This is the **project identity / conceptual namesake**; it provides the name for the entire framework
+
+### koppa-0.1.1 (the source library)
+- `Ratio(a,b)` is the deferred state for `b/a`; `quotient_derivative(da,db)` returns `(a², b'a − ba')`; `ProjPair` carries `p`, zero multiplicity `z`, and `zero_tag`, with shared-zero cancellation only when tags match and `INDETERMINATE_0_0` for independent zeros; `DeferredChain`/`LazyRelational` compose without resolving. The 0.1.1 README is explicit: this is standard log-domain/projective practice with a type-level interface, not a new calculus.
+
+### The anchoring state (q, r, koppa-compound)
+- The koppa-math framework works with an anchoring state composed of three parts: (q, r, koppa-compound)
+- **q** = quotient (collapses to 0 at zero denominator)
+- **r** = remainder (retained dividend at zero)
+- **koppa-compound** = the zero-boundary datum that distinguishes anchors otherwise looking the same (e.g., `anchor 1 0 = (0,1)` vs `anchor 2 0 = (0,2)`)
+- This structure — the anchoring state — is the mathematical object the framework works with
+- It is **the koppa framework's core structure**: the project name invokes the ancient koppa letter, and the internal mathematical structure uses koppa as its zero-boundary component, organized within the koppa framework
+
+### REDSigm / Koppa deck
+- `Koppa = "first change"`, `0dx` = zero-boundary resolution that **retains** the relationship (distinguishing zero/null/undefined/differential); `1/0dx` = reciprocal resolution via the anchored differential/remainder.
+- `sources/REGISTER.md` marks R-03 (`0dx`/`1/0dx` formal examples) **TO ATTACH** — i.e. no canonical derivation existed when this spec was written.
 - **Set Calculus Core** (`.../set-calculus/docs/set-calculus-core/`):
   `ANCHOR_FOUNDATIONAL_SPACE.md` (Anchor signature `A = <X,E,Ω+,Ω−,K,Σ_A,B,P,T,Adm>`,
   axioms A1–A10, provenance order `≤_P`, closure is propagation bounds not deletion),
