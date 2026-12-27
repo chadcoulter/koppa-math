@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Python runner: checks kappa_core (the Python core) against the shared
+"""Python runner: checks koppa_core (the Python core) against the shared
 language-agnostic vectors in ../vectors (manifest.json + per-op case files).
 
 This is the fourth reference runner alongside Go (go/cmd/vectorcheck), Ruby
@@ -16,19 +16,19 @@ from fractions import Fraction
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__)))))
 
-from kappa_core.anchor import (
+from koppa_core.anchor import (
     div_anchor, division_identity, one_over_zero_dx, zero_over_zero_dx,
-    division_identity_at_zero, one_over_zero_injective, kappa_distinguished,
-    nonzero_kappa_is_not_collapsed, collapse_recombines_exact,
+    division_identity_at_zero, one_over_zero_injective, koppa_distinguished,
+    nonzero_koppa_is_not_collapsed, collapse_recombines_exact,
 )
-from kappa_core.zeros import (
+from koppa_core.zeros import (
     Prov, ZeroSource, resolve_typed, value_key_zero, typed_key_zero,
     signed_zero_value_eq, typed_vs_value_key_conflates,
 )
-from kappa_core.nonclosure import (
+from koppa_core.nonclosure import (
     classify_2x2, min_norm_zero_fiber, null_direction_invisible, four_states_demo,
 )
-from kappa_core.retention import (
+from koppa_core.retention import (
     anchor_split, collapse_identity_demo, saturation_demo, build_increment,
     variance, rmse, first_difference_noise_var, collapse_vs_anchor,
     cost_of_discarding,
@@ -102,18 +102,18 @@ def run_op(op, args):
         return division_identity(args[0], args[1])
     if op == "one_over_zero_dx":
         a = one_over_zero_dx(args[0], args[1])
-        return {"q": a.q, "r": a.r, "kappa": a.kappa}
+        return {"q": a.q, "r": a.r, "koppa": a.koppa}
     if op == "zero_over_zero_dx":
         a = zero_over_zero_dx(args[0])
-        return {"q": a.q, "r": a.r, "kappa": a.kappa}
+        return {"q": a.q, "r": a.r, "koppa": a.koppa}
     if op == "division_identity_at_zero":
         return division_identity_at_zero(args[0])
     if op == "one_over_zero_injective":
         return one_over_zero_injective(args[0], args[1], args[2])
-    if op == "kappa_distinguished":
-        return kappa_distinguished(args[0], args[1], args[2], args[3])
-    if op == "nonzero_kappa_is_not_collapsed":
-        return nonzero_kappa_is_not_collapsed(args[0], args[1], args[2])
+    if op == "koppa_distinguished":
+        return koppa_distinguished(args[0], args[1], args[2], args[3])
+    if op == "nonzero_koppa_is_not_collapsed":
+        return nonzero_koppa_is_not_collapsed(args[0], args[1], args[2])
     if op == "collapse_recombines_exact":
         return collapse_recombines_exact(args[0], args[1])
     # ---- zeros ----

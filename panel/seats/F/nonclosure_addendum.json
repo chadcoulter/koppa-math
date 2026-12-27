@@ -5,7 +5,7 @@
   "end_user": "DFT/verification engineer authoring test benches and coverage checks (F1b); quality/regulatory analyst or batch-release owner deciding accept/reject/quarantine (F3b); for the design-space level, broad R&D deciding what to build next.",
   "use_cases": [
     "incremental re-check after an SA0 fault report: re-open the faulted scope plus scopes whose operands changed, resume the rest with their epoch-0 stigma, report per-scope status",
-    "retaining a computed_boundary (zero divisor) or boundary (total=0) stigma with kappa instead of collapsing it to 0 or 100%",
+    "retaining a computed_boundary (zero divisor) or boundary (total=0) stigma with koppa instead of collapsing it to 0 or 100%",
     "retest arrival in a batch: re-open exactly the retested record, re-decide it, keep the other 239 as they were",
     "audit/decision reports that state which scopes are closed, which are open, which are partially closed, and which were re-opened by which event",
     "a stale-cache regression test: job-keyed reuse must go clean on every fault, proving the stigma is load-bearing"
@@ -35,7 +35,7 @@
         "anchor_vs_pinv_max_abs_diff": 0.0,
         "reinit_max_err_recovery_window": 0.6291901543198352,
         "anchor_max_err_recovery_window": 0.047688757322736086,
-        "retained_kappa": [
+        "retained_koppa": [
           -0.17620457502937598,
           5.99
         ]
@@ -375,7 +375,7 @@
         {
           "state": "boundary",
           "stigma_kind": "computed_boundary | boundary",
-          "resume": "yes if in_fp matches; kappa retained",
+          "resume": "yes if in_fp matches; koppa retained",
           "reopen": "yes when inputs move (re-resolve, do not copy)"
         },
         {
@@ -402,7 +402,7 @@
         "value",
         "kind",
         "producer",
-        "kappa",
+        "koppa",
         "tainted_by",
         "in_fp",
         "receipt",
@@ -416,8 +416,8 @@
       "F1: a static provenance check becomes an incremental scoped re-check with per-scope status, a dirty set that localises the fault, and 101/240 scope evaluations with 139 resumes",
       "F1: the masked-fault class is explained as same-value/different-provenance (taint {r4}) rather than numerical cancellation",
       "F3: a batch policy becomes per-record scopes in mixed states (closed computed / open boundary / resolved by retest); a retest is a scoped input change, not a reason to re-decide the batch",
-      "F2: the retained kappa is already a stigma; a per-sensor ledger (last valid measurement, epoch, input key) would let a dropout re-open the measurement scope while the predictor resumes (not separately demoed here)",
-      "F4-F8: specifiable open-scope semantics (what is open, what kappa retains, what re-opens it) but no present data/instrument, so they stay SPECULATIVE"
+      "F2: the retained koppa is already a stigma; a per-sensor ledger (last valid measurement, epoch, input key) would let a dropout re-open the measurement scope while the predictor resumes (not separately demoed here)",
+      "F4-F8: specifiable open-scope semantics (what is open, what koppa retains, what re-opens it) but no present data/instrument, so they stay SPECULATIVE"
     ],
     "prior_numbers_retained": true,
     "prototypes": {
@@ -476,7 +476,7 @@
       "id": "F2_control_sensor_dropout",
       "title": "Control: a zero-gain sensor is absence of information",
       "speculative": false,
-      "nonclosure_addendum": "the retained kappa is already a stigma; a per-sensor ledger would re-open the measurement scope and resume the predictor on a dropout (not separately demoed; prior parity 0.0 stands)",
+      "nonclosure_addendum": "the retained koppa is already a stigma; a per-sensor ledger would re-open the measurement scope and resume the predictor on a dropout (not separately demoed; prior parity 0.0 stands)",
       "status": "concrete",
       "next_step": "small F2b ledger demo reusing the F2 loop, or fold into the F1b harness"
     },
@@ -494,10 +494,10 @@
       "id": "F4_photonics_lo_dropout",
       "title": "Photonic link: LO dropout / homodyne 0\u00f70",
       "speculative": true,
-      "nonclosure_addendum": "open scope with kappa = retained LO reference and a reason code, re-resolved on the next LO epoch instead of NaN/inf 'link dead'; specifiable, not demoable without a link model/reference tap",
+      "nonclosure_addendum": "open scope with koppa = retained LO reference and a reason code, re-resolved on the next LO epoch instead of NaN/inf 'link dead'; specifiable, not demoable without a link model/reference tap",
       "status": "SPECULATIVE",
       "instrument": "monitored-LO link with a reference-power tap and a blind calibration sweep (real hardware campaign); a simulation pre-test would still be labeled SPECULATIVE",
-      "next_step": "cheapest next demo if commissioned (reuses F1b/F2 event+kappa machinery)"
+      "next_step": "cheapest next demo if commissioned (reuses F1b/F2 event+koppa machinery)"
     },
     {
       "rank": 5,
@@ -524,7 +524,7 @@
       "id": "F7_physics_resting_contact",
       "title": "Physics/game: resting contact with zero relative velocity",
       "speculative": true,
-      "nonclosure_addendum": "open constraint scope with the normal direction and impulse bound (kappa), re-resolved after a time shift; no NaN state to scrub",
+      "nonclosure_addendum": "open constraint scope with the normal direction and impulse bound (koppa), re-resolved after a time shift; no NaN state to scrub",
       "status": "SPECULATIVE",
       "instrument": "rigid-body engine with a high-friction planar contact sweep and a torque sensor",
       "next_step": "needs a solver sweep with a torque sensor"

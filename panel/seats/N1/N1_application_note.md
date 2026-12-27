@@ -11,7 +11,7 @@
 It builds a measurement where noise enters through a **differential/increment** `dx`, and compares two ways of holding the same data:
 
 * **collapsed scalar** — one anchor-aligned number per sample (`C = q·d`), remainder discarded; and a **naive zero-phase low-pass** baseline whose residual is computed but not kept as a typed object.
-* **anchored (koppa-style) representation** — every sample kept as `dx = q·d + r` with the retained remainder `r`, the boundary datum `kappa`, and a provenance type on any exact zero.
+* **anchored (koppa-style) representation** — every sample kept as `dx = q·d + r` with the retained remainder `r`, the boundary datum `koppa`, and a provenance type on any exact zero.
 
 It demonstrates, on a 1D signal+noise record and a 2D adjacent-sensor grid:
 
@@ -49,8 +49,8 @@ Anchored representation per sample:
 ```
 q = floor(dx / d)              quotient, anchor-aligned coarse part
 r = dx - q·d                   retained remainder, r ∈ [0, d)
-kappa_floor = r                signed distance to the lower anchor
-kappa_ceil  = r - d            signed distance to the upper anchor
+koppa_floor = r                signed distance to the lower anchor
+koppa_ceil  = r - d            signed distance to the upper anchor
 tie         r == d/2 exactly   quotient ambiguous → non-closure (bracket)
 zero_kind   provenance of an exact remainder zero:
             'shared' (equal operands cancelled) | 'independent' (one side genuinely zero)
@@ -73,7 +73,7 @@ Because `dx = q·d + r` by construction, the collapse `C = q·d` has error `dx �
 * `anchored_reconstruct_rms_error_vs_dx ≤ 6.2e-18` (floating-point round-off) on all rows — the anchored form loses nothing.
 * `Var(r)` grows with the anchor: `2e-6` at `d=0.005` → `3.3e-2` at `d=0.6`.
 
-What this means: the remainder is not an error term to be minimized — it is **the part of the measurement the collapse throws away**, and it is a first-class object (per-sample, typed, measurable). The quotient/remainder split itself is a decomposition any careful method has; what the anchored form adds is that `r`, `kappa`, and zero provenance are **retained as data** rather than being consumed into one number.
+What this means: the remainder is not an error term to be minimized — it is **the part of the measurement the collapse throws away**, and it is a first-class object (per-sample, typed, measurable). The quotient/remainder split itself is a decomposition any careful method has; what the anchored form adds is that `r`, `koppa`, and zero provenance are **retained as data** rather than being consumed into one number.
 
 The primary-RMSE columns (`q`-only vs exact recombination) are both ≈ `0.108` here, i.e. at the noise floor `√(2·σ_ind²) ≈ 0.113`. That is expected and is not a finding of value: with white noise this large, the anchor choice barely moves the primary error. The informative E1 quantities are the identity, the reconstruction exactness, and `Var(r)`/`Var(r)/d²`.
 
@@ -142,7 +142,7 @@ Each row was asserted by `exp3()` and passes (6/6). Edges are described by their
 | **Shared zero cancels** | An identical term in both operands subtracts to exactly 0 in `dx`; the differential removes it by construction. | verified: `dx − 1.25 < 1e-15` |
 | **Independent zero survives** | An offset present in one channel only is not cancelled; `dx` retains it. | verified: `dx == 1.25 − 0.31` |
 | **Exact-zero remainder typed by provenance** | `r == 0.0` carries no magnitude information, so its type comes from the operands that produced it, not from the value. Same `r` types as `shared` or `independent` depending on tags. | verified: both types returned for `r == 0.0` |
-| **Exact anchor tie → non-closure** | At `r == d/2` the quotient and the `kappa` datum are equidistant from two anchors; the split depends on the tie rule. The prototype reports `bracket = [q·d, (q+1)·d]` and `report_bracket_not_point=True` rather than choosing a side. | verified: `tie=True`, `|kappa_floor| == |kappa_ceil|`, bracket contains the value |
+| **Exact anchor tie → non-closure** | At `r == d/2` the quotient and the `koppa` datum are equidistant from two anchors; the split depends on the tie rule. The prototype reports `bracket = [q·d, (q+1)·d]` and `report_bracket_not_point=True` rather than choosing a side. | verified: `tie=True`, `|koppa_floor| == |koppa_ceil|`, bracket contains the value |
 | **Underdetermined: primary below anchor** | If the primary amplitude is below `d`, the quotient carries no primary and the remainder carries all of it; the q/r labels are not identifiable. The prototype flags `quotient_informative=False`, `report_bracket_open=True`. | verified: `max|dx| < d`, `quotient_informative=False` |
 | **Remainder saturation (not a defect, a mechanism)** | `d ≪ σ` ⇒ fractional part uniform ⇒ `Var(r) → d²/12`, amplitude-blind. | verified: `Var(r)/d²` flat 0.080–0.088 across σ_ind 0.02–1.0 |
 | **Collinear regressors** | Rank deficiency in the 2×2 normal equations; determinant 0. | verified: `det = 0`, `separable=False`, bracket returned |
@@ -154,7 +154,7 @@ Each row was asserted by `exp3()` and passes (6/6). Edges are described by their
 ## 6. Baselines, and what the anchored form adds vs any careful method
 
 * **Collapsed scalar (`C = q·d`)** and a **naive zero-phase low-pass** with its residual discarded are correct baselines, not strawmen. The q·d+r split is a decomposition any careful method has; centered differencing and shared-noise cancellation in a difference are standard.
-* What the **anchored representation** adds beyond that: `r`, `kappa`, and zero provenance are **first-class retained objects** (measurable per sample, attributable, keepable open), an exact zero is **typed** rather than collapsed, and an ambiguous tie or a rank-deficient split yields a **bracket/open report** instead of a forced point.
+* What the **anchored representation** adds beyond that: `r`, `koppa`, and zero provenance are **first-class retained objects** (measurable per sample, attributable, keepable open), an exact zero is **typed** rather than collapsed, and an ambiguous tie or a rank-deficient split yields a **bracket/open report** instead of a forced point.
 * What it does **not** add: it does not create information that is not in `dx`. A collinear split stays collinear; `Var(r)` stays saturated; a slow primary with a fine anchor leaves the primary error at the noise floor. Those are conditions on when the representation helps, not deficiencies of it.
 
 ---

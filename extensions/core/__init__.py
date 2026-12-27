@@ -1,4 +1,4 @@
-"""Pinned verified core (from koppa-math/kappa_core). Re-exports the four modules.
+"""Pinned verified core (from koppa-math/koppa_core). Re-exports the four modules.
 
 Upstream changes are re-vendored deliberately; this is the pinned foundation the
 extension pieces import.
@@ -6,7 +6,7 @@ extension pieces import.
 from .anchor import (
     Anchor, div_anchor, division_identity, one_over_zero_dx, zero_over_zero_dx,
     division_identity_at_zero, one_over_zero_injective, koppa_distinguished,
-    nonzero_kooppa_not_collapsed, collapse_recombines_exact,
+    nonzero_koppa_is_not_collapsed, collapse_recombines_exact,
 )
 from .zeros import (
     Prov, ZeroSource, INDETERMINATE, resolve_typed, value_key_zero, typed_key_zero,
@@ -27,7 +27,7 @@ from .retention import (
 __all__ = [
     "Anchor", "div_anchor", "division_identity", "one_over_zero_dx",
     "zero_over_zero_dx", "division_identity_at_zero", "one_over_zero_injective",
-    "koppa_distinguished", "nonzero_kooppa_not_collapsed",
+    "koppa_distinguished", "nonzero_koppa_is_not_collapsed",
     "collapse_recombines_exact", "Prov", "ZeroSource", "INDETERMINATE",
     "resolve_typed", "value_key_zero", "typed_key_zero", "signed_zero_value_eq",
     "signed_zero_typed_distinct", "reciprocal_signed_zero_edge",

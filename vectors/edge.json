@@ -149,7 +149,7 @@
    0
   ],
   "expect": {
-   "kappa": 0,
+   "koppa": 0,
    "q": 0,
    "r": -5
   },
@@ -163,7 +163,7 @@
    1
   ],
   "expect": {
-   "kappa": 1,
+   "koppa": 1,
    "q": 0,
    "r": 3
   },
@@ -177,7 +177,7 @@
    2
   ],
   "expect": {
-   "kappa": 2,
+   "koppa": 2,
    "q": 0,
    "r": 0
   },
@@ -190,7 +190,7 @@
    0
   ],
   "expect": {
-   "kappa": 0,
+   "koppa": 0,
    "q": 0,
    "r": 0
   },
@@ -203,7 +203,7 @@
    1
   ],
   "expect": {
-   "kappa": 1,
+   "koppa": 1,
    "q": 0,
    "r": 0
   },
@@ -259,8 +259,8 @@
    0
   ],
   "expect": false,
-  "id": "edge.kappa_distinguished_21",
-  "op": "kappa_distinguished",
+  "id": "edge.koppa_distinguished_21",
+  "op": "koppa_distinguished",
   "tol": 0
  },
  {
@@ -271,8 +271,8 @@
    1
   ],
   "expect": true,
-  "id": "edge.kappa_distinguished_22",
-  "op": "kappa_distinguished",
+  "id": "edge.koppa_distinguished_22",
+  "op": "koppa_distinguished",
   "tol": 0
  },
  {
@@ -282,8 +282,8 @@
    0
   ],
   "expect": true,
-  "id": "edge.nonzero_kappa_is_not_collapsed_23",
-  "op": "nonzero_kappa_is_not_collapsed",
+  "id": "edge.nonzero_koppa_is_not_collapsed_23",
+  "op": "nonzero_koppa_is_not_collapsed",
   "tol": 0
  },
  {
@@ -293,8 +293,8 @@
    3
   ],
   "expect": true,
-  "id": "edge.nonzero_kappa_is_not_collapsed_24",
-  "op": "nonzero_kappa_is_not_collapsed",
+  "id": "edge.nonzero_koppa_is_not_collapsed_24",
+  "op": "nonzero_koppa_is_not_collapsed",
   "tol": 0
  },
  {
@@ -335,11 +335,11 @@
    1
   ],
   "expect": {
-   "kappa_ceil": {
+   "koppa_ceil": {
     "den": 1,
     "num": -1
    },
-   "kappa_floor": {
+   "koppa_floor": {
     "den": 1,
     "num": 1
    },
@@ -362,11 +362,11 @@
    1
   ],
   "expect": {
-   "kappa_ceil": {
+   "koppa_ceil": {
     "den": 1,
     "num": -1
    },
-   "kappa_floor": {
+   "koppa_floor": {
     "den": 1,
     "num": 1
    },
@@ -389,11 +389,11 @@
    1
   ],
   "expect": {
-   "kappa_ceil": {
+   "koppa_ceil": {
     "den": 2,
     "num": -1
    },
-   "kappa_floor": {
+   "koppa_floor": {
     "den": 2,
     "num": 1
    },
@@ -416,11 +416,11 @@
    1
   ],
   "expect": {
-   "kappa_ceil": {
+   "koppa_ceil": {
     "den": 1,
     "num": -2
    },
-   "kappa_floor": {
+   "koppa_floor": {
     "den": 1,
     "num": 0
    },
@@ -443,11 +443,11 @@
    1
   ],
   "expect": {
-   "kappa_ceil": {
+   "koppa_ceil": {
     "den": 1,
     "num": -2
    },
-   "kappa_floor": {
+   "koppa_floor": {
     "den": 1,
     "num": 0
    },
@@ -470,11 +470,11 @@
    2
   ],
   "expect": {
-   "kappa_ceil": {
+   "koppa_ceil": {
     "den": 6,
     "num": -1
    },
-   "kappa_floor": {
+   "koppa_floor": {
     "den": 3,
     "num": 1
    },

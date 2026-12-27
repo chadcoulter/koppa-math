@@ -14,10 +14,10 @@ no hardware or photonic claim.
 
 ## 1. Anchor → runtime primitive
 
-| Anchoring state A = (R, κ, τ, π, e) | Meaning in the math | Runtime construct in this engine |
+| Anchoring state A = (R, koppa, τ, π, e) | Meaning in the math | Runtime construct in this engine |
 |---|---|---|
 | `R` = deferred pair `(a,b)` for `r = b/a` | the unresolved ratio; the anchor that survives a time shift | `Dag` node stores `(a,b)`; `resolve(a,b)` returns `VALUE b/a` or `BOUNDARY` |
-| `κ` = zero-boundary datum | retained numerator/remainder when `a = 0` (a boundary, not a collapsed zero) | `resolve()` returns `BOUNDARY{kappa=b, quotient=0}`; `(0,1)`, `(0,2)`, `(0,0)` stay distinct |
+| `koppa` = zero-boundary datum | retained numerator/remainder when `a = 0` (a boundary, not a collapsed zero) | `resolve()` returns `BOUNDARY{koppa=b, quotient=0}`; `(0,1)`, `(0,2)`, `(0,0)` stay distinct |
 | `τ` = dynamics/time coordinate (epoch + active Context/Authority/rule profile) | the shifted dynamics applied to the invariant anchor | `Ledger.tau` (shift added to the anchor), `Ledger.epoch`, `Receipt.rule_profile` |
 | `π` = append-only monotone provenance (`≤_P`) | history grows, never rewritten | `Provenance` hash chain; `prefix_of()` proves `P_k ≤_P P_(k+1)` after every operation |
 | `e` = closure receipt | immutable record of one closure event | frozen `Receipt`: `rid, epoch, target, contract, rule_profile, horizon n*, evidence_horizon, state, value, pair_a/b, prov_head, witness` |

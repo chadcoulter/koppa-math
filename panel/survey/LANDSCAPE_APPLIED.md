@@ -23,7 +23,7 @@ status, not by contrast with the normal case.
 ## 1. One-page picture
 
 Koppa is an anchoring state that retains what a collapsed value discards: the zero-boundary datum
-κ, typed zero provenance, non-closure (report bracket / inconsistent / unconstrained rather than a
+koppa, typed zero provenance, non-closure (report bracket / inconsistent / unconstrained rather than a
 fabricated point), and a stigma that makes a partially closed result recomputable. The applied
 threads are four lenses on the same mechanics:
 
@@ -40,7 +40,7 @@ threads are four lenses on the same mechanics:
 - **Set resolution (S1–S3):** predict the consistent set S(o), narrow by intersection, resolve to
   a singleton or report ∅/X, and validate candidates by membership/residual/narrowing. S3 adds
   exact Box×Range arcs, minimal cores/repairs, existential projection, and disjunction.
-- **Noise/remainder (N1–N5):** retain (q, r, κ) instead of collapsing; attribute residuals via
+- **Noise/remainder (N1–N5):** retain (q, r, koppa) instead of collapsing; attribute residuals via
   typed provenance; report bracket/inconsistent instead of min-norm over-correction; integrate an
   unmodeled-influence and prior-conflict check.
 
@@ -55,7 +55,7 @@ state plus correct re-opening.
 **Built vs open at a glance.** Built/verified: R1–R3 stigma maps and plans, the SCT prototype, the
 S1–S3 set kernel and capabilities, N1–N5 estimator/attribution/bracketing, the Lean core and
 AnchoredState/A10. Open: full CLSCT, T1 P2/P3/M2/M3/S3 fixes, durable stigma/restart-replay, the
-calculus placement of stigma (e/π/sidecar), the κ type, A7/A9 formalization, continuous
+calculus placement of stigma (e/π/sidecar), the koppa type, A7/A9 formalization, continuous
 exactness/learned sets/scaling, exact-to-zero in the real `qminsky` crate and real-processor
 op-count, and end-to-end integration into a runtime/photonic pipeline. See §4.
 
@@ -116,14 +116,14 @@ set operations).
 
 | seat | what it is / does | key measured facts | status / named scope |
 |---|---|---|---|
-| **N1** noise model + signal/remainder separation | `(q,r,κ)` vs collapsed scalar; what the remainder carries that collapse discards; when separation is possible vs not (identifiable vs non-closure); `Var(r)` is not a noise meter. | `q·d+r` reproduces `dx` to ≤6.2e-18; collapse error = remainder RMS exactly; `Var(r)` saturates at `d²/12`, amplitude-blind (0.080–0.088 of `d²` across σ_ind 0.02→1.0) while first-difference tracks the floor (0.0017→1.878) and is invariant to shared noise 0→2.0; different bands (0.037/0.10) recover coefficients to 6.8e-4/7.9e-3; collinear (det=0) → no point, bracket `a∈[1.0,1.9]`; cost of discarding `r` grows ~195× (1.7e-4→3.3e-2); 6/6 edge assertions pass. | Prototype-verified. No SNR win when the noise floor dominates and there is one actor (2D per-increment SNR near 1: increment variance 7.7e-4 vs noise 1.3e-2) — the central claim is narrow: the anchored form preserves information and reports non-closure; it does not by itself improve SNR. Per-actor attribution is speculative/future instrument. |
-| **N2** remainder as information carrier | Recover a level/offset annihilated by differencing from the retained remainder/κ; identifiability (rank/nullity); when it fails. | Model `x=b+a·t+η`, `ker C=span{1}` annihilates `b`; with identical noise and `b` swept −1000…1000, quotient moves 4.55e-13 (machine precision) while baseline `b̂=0`, level error exactly `|b|` (collapse exactly blind); collapse level RMSE 3.0000 at every n; boundary remainder 0.2504 (n=64, theory 0.2471) / 0.1235 (n=256, theory 0.1246); E5 differential-only rank 1/nullity 1 (det 0) → absolute anchor rank 2 (det 383), `b1−b2` RMSE 0.2454 vs theory 0.2485; E6 bracket false-positive 0.0500 at b=0, 0.5 offset resolvable at σ≤1 not σ≥3; E7 common-mode c=3 → level bias 2.9996, iid coverage 0.0000; 27-style edges (signed zero, tie→sign flip, independent-zero bias `−b_ref`, structure mismatch leaks `a·t̄`). | Prototype-verified. The koppa estimator is ordinary OLS with an intercept — no new statistic. The gain is representational (typed/provenance-tagged retained level, retention as default, one non-closure rule across three collapses), separated explicitly from "what any careful method adds." |
+| **N1** noise model + signal/remainder separation | `(q,r,koppa)` vs collapsed scalar; what the remainder carries that collapse discards; when separation is possible vs not (identifiable vs non-closure); `Var(r)` is not a noise meter. | `q·d+r` reproduces `dx` to ≤6.2e-18; collapse error = remainder RMS exactly; `Var(r)` saturates at `d²/12`, amplitude-blind (0.080–0.088 of `d²` across σ_ind 0.02→1.0) while first-difference tracks the floor (0.0017→1.878) and is invariant to shared noise 0→2.0; different bands (0.037/0.10) recover coefficients to 6.8e-4/7.9e-3; collinear (det=0) → no point, bracket `a∈[1.0,1.9]`; cost of discarding `r` grows ~195× (1.7e-4→3.3e-2); 6/6 edge assertions pass. | Prototype-verified. No SNR win when the noise floor dominates and there is one actor (2D per-increment SNR near 1: increment variance 7.7e-4 vs noise 1.3e-2) — the central claim is narrow: the anchored form preserves information and reports non-closure; it does not by itself improve SNR. Per-actor attribution is speculative/future instrument. |
+| **N2** remainder as information carrier | Recover a level/offset annihilated by differencing from the retained remainder/koppa; identifiability (rank/nullity); when it fails. | Model `x=b+a·t+η`, `ker C=span{1}` annihilates `b`; with identical noise and `b` swept −1000…1000, quotient moves 4.55e-13 (machine precision) while baseline `b̂=0`, level error exactly `|b|` (collapse exactly blind); collapse level RMSE 3.0000 at every n; boundary remainder 0.2504 (n=64, theory 0.2471) / 0.1235 (n=256, theory 0.1246); E5 differential-only rank 1/nullity 1 (det 0) → absolute anchor rank 2 (det 383), `b1−b2` RMSE 0.2454 vs theory 0.2485; E6 bracket false-positive 0.0500 at b=0, 0.5 offset resolvable at σ≤1 not σ≥3; E7 common-mode c=3 → level bias 2.9996, iid coverage 0.0000; 27-style edges (signed zero, tie→sign flip, independent-zero bias `−b_ref`, structure mismatch leaks `a·t̄`). | Prototype-verified. The koppa estimator is ordinary OLS with an intercept — no new statistic. The gain is representational (typed/provenance-tagged retained level, retention as default, one non-closure rule across three collapses), separated explicitly from "what any careful method adds." |
 | **N3** attribution to actors via typed provenance | Attribute a residual to actors/zero-groups via typed provenance + per-actor stamps; isolate vs conflate; ambiguous attribution stays open. | `r[t]=Σ a[t][i]·g_i·z_group[i]`, unknowns are zero-groups. S1 3 independent zeros → exact (400,−200,700), 12/12 rows; S2 shared zero → one unknown solved 250, split 250/750; S5 `A+B=−200=C` key → value-only mis-assigns 2 samples to C (C mean −200 vs true −100), koppa exact; S6a identical `r=0` exclusive → determined z=0 vs co-active cancelling → bracket; S7 30 noisy solo LSQ errors 0.162/0.046/0.049 milli; S8 +5000 spike → flagged/excluded, zeros exact (value-only folds 5400→A, A mean 2900); S9 unstamped gain drift → inconsistent, no point; 27/27 self-checks, 11 cases. | Prototype-verified. Gain/zero gauge aliasing: a gain error is exactly absorbable into a zero, so attribution to the actor survives but the zero/gain split does not (not separated here). `d≥2` null space returns `open` (implemented, untriggered). Needs the fusion stack to expose per-sample stamps (SPECULATIVE); future instrument: log of active flag, stamped gain, zero-group id, zero type. |
-| **N4** non-closure / not over-correcting | Report honest per-actor state or global INCONSISTENT with named cause; show over-correction (min-norm) erasing real signal; what new info resolves. | 3 identical-profile actors, true (3,1,0), κ=0.7: sum 4.0005 determined, per-actor bracket `[0,4.000455]` width flat ~4.000 (N=20→320) while sum 1σ falls 0.003635→0.000228; E2 isolated channels dim 3→2→1 (residual dim is κ), actors bracket→determined (3.035804/0.954938/0.009207 vs true 3/1/0); E3 duplicate reads 1.5 apart → χ²=505.35 vs budget 139.18 INCONSISTENT/data_vs_model, bounds vs sum 5.001 INCONSISTENT/constraint_vs_data, non-negativity only → UNDERDETERMINED bracket `[0,5.000812]` (emptiness not width discriminates); E4 `θ=(2,−2)`≡`(0,0)` bit-identical dx, only sum determined, min-norm returns (0,0) — right for B, wrong by 2 for A, zero claimed variance; E5 increments determine actors (1.501715/−0.500022) with κ unobservable (ZERO_SHARED), levels κ=2.474966 (true 2.5); baseline min-norm (1.33321×3) vs true, per-actor errors 1.66679/0.33321/1.33321, erased magnitude 1.66679, null variance 0.0. Independent verify 13/13. | Prototype-verified. Fourier–Motzkin is exact but exponential in null-space dimension (demos k≤3, dim≤3); the χ² budget is conservative (`dof+6√(2·dof)+15`) because differenced rows aren't iid — a screen, not a calibrated tail test. The baseline is min-norm LS with pseudo-inverse covariance — correct on the identifiable projection, over-correcting only for the actor decomposition and κ; not a strawman, and the note states what any careful method also contributes. |
+| **N4** non-closure / not over-correcting | Report honest per-actor state or global INCONSISTENT with named cause; show over-correction (min-norm) erasing real signal; what new info resolves. | 3 identical-profile actors, true (3,1,0), koppa=0.7: sum 4.0005 determined, per-actor bracket `[0,4.000455]` width flat ~4.000 (N=20→320) while sum 1σ falls 0.003635→0.000228; E2 isolated channels dim 3→2→1 (residual dim is koppa), actors bracket→determined (3.035804/0.954938/0.009207 vs true 3/1/0); E3 duplicate reads 1.5 apart → χ²=505.35 vs budget 139.18 INCONSISTENT/data_vs_model, bounds vs sum 5.001 INCONSISTENT/constraint_vs_data, non-negativity only → UNDERDETERMINED bracket `[0,5.000812]` (emptiness not width discriminates); E4 `θ=(2,−2)`≡`(0,0)` bit-identical dx, only sum determined, min-norm returns (0,0) — right for B, wrong by 2 for A, zero claimed variance; E5 increments determine actors (1.501715/−0.500022) with koppa unobservable (ZERO_SHARED), levels koppa=2.474966 (true 2.5); baseline min-norm (1.33321×3) vs true, per-actor errors 1.66679/0.33321/1.33321, erased magnitude 1.66679, null variance 0.0. Independent verify 13/13. | Prototype-verified. Fourier–Motzkin is exact but exponential in null-space dimension (demos k≤3, dim≤3); the χ² budget is conservative (`dof+6√(2·dof)+15`) because differenced rows aren't iid — a screen, not a calibrated tail test. The baseline is min-norm LS with pseudo-inverse covariance — correct on the identifiable projection, over-correcting only for the actor decomposition and koppa; not a strawman, and the note states what any careful method also contributes. |
 | **N5** integrated multi-actor + adversarial edges | One end-to-end scenario combining noise elimination, remainder retention, provenance attribution, honest open reporting; then attack it (signed zero, independent/shared zeros, in-span unmodeled, prior conflict). | `dx_i=b_i+g_i·S+d_i·u+(e_0−e_i)`, LSQ on `[1,S,u]`, null-space brackets, prior-box inconsistent, unmodeled-influence check. C1 identifiable — B1 max err 0.0851, B2 0.000584, K RMS b/g/d 0.000201/0.000513/0.000584, noise elimination 0.044434→0.006140 (7.24×). C2 `u==S`/C3 constant S — B2 fabricates the non-identifiable split (A1 g 0.1652 vs truth 0.080), K brackets 9/9. C6 outside-basis unmodeled — B2 max err 0.6549, K flags all 3 and brackets 9/9. **C7 unmodeled fully in span (`w==S`) — no residual test sees it, K and B2 both fabricate (B2 0.8165, K 1.0004), K 2SE excludes truth 3/9.** C8 prior/data conflict — K inconsistent, B2 reports the data point. C4/C5 accidental matches. 45/45 numeric checks, byte-identical (sha 418db3dd…62ff). | Prototype-verified. **C7 is the boundary/primary falsifier:** an unmodeled actor fully in the span is invisible to residual tests — both K and B2 fabricate; K's 2SE excludes truth for 3/9. With a wide prior, K's prior check also passes. C4/C5 are accidental matches (K≈B2). Gain/zero gauge aliasing (N3); `d≥2` null space open (implemented, untriggered); FM exponential (N4). |
 
 **N1–N5 synthesis.** Koppa's contribution here is representational and structural, not a new
-estimator: retaining the `(q, r, κ)` remainder as a typed, provenance-tagged object, attributing
+estimator: retaining the `(q, r, koppa)` remainder as a typed, provenance-tagged object, attributing
 residuals to actors via typed zero provenance instead of value-only keys, and reporting honest
 bracket/inconsistent states instead of letting min-norm over-correction erase real signal. What it
 does not do: improve SNR in a single-actor noise-dominated regime (N1), add a statistic beyond
@@ -135,14 +135,14 @@ the falsifiers, not "limits" to apologise for — they bound where the represent
 - **Lean-proven core** (`lean/Basic.lean`, `ZeroRemainder.lean`, `ZeroProvenance.lean`): deferred-pair
   monoid; quotient-rule numerator identity; total-division identity, zero-divisor anchor `(0,a)`,
   injectivity at zero, `0/0` distinct; shared-vs-independent zero dispatch. No `sorry`/`axiom`.
-- **Lean-proven anchoring state + A10** (`lean/AnchoredState.lean`): `A = (R, κ, τ, π, e)` and
+- **Lean-proven anchoring state + A10** (`lean/AnchoredState.lean`): `A = (R, koppa, τ, π, e)` and
   `0dx`/`1/0dx`/`0/0dx`; the quotient collapses while the anchor retains the numerator;
-  `0/0dx` indeterminate and distinct from `n/0dx`; κ distinguishes anchors with the same `(q,r)`;
+  `0/0dx` indeterminate and distinct from `n/0dx`; koppa distinguishes anchors with the same `(q,r)`;
   the 8 A10 laws (EXTEND preserves receipt, duplicate CLOSE no-op, REOPEN epoch+1 with retention,
   RECLOSE fresh receipt, CLOSE/REOPEN not inverses, stale reopen rejected, REOPEN-on-OPEN undefined,
   provenance monotone); epoch monotonicity; A8 determinism. No `sorry`/`axiom`.
 - **Worked/falsification checks:** `tools/worked_examples.py`, exit 0, 20/20.
-- **Remaining spec-level:** recomputation/time-shift semantics, the formal type of κ, A7 executable
+- **Remaining spec-level:** recomputation/time-shift semantics, the formal type of koppa, A7 executable
   recomputation, the full A9 public-state transition matrix (12 off-diagonal transitions), structural
   rules (A8), RTP NP-completeness + PO-1..12 (markdown contracts, Lean pending).
 - **Calculus seam:** the stigma is a sidecar in prototypes; the open question is whether it lives in
@@ -156,8 +156,8 @@ the falsifiers, not "limits" to apologise for — they bound where the represent
 
 | seam | what connects | status | what it enables |
 |---|---|---|---|
-| **Stigma substrate** | C's A10 recompute engine (sparse 19.85×, 300 updates 0 mismatches, 45,377 resumes / 3,823 re-openings; dense ~1.11× no advantage); F's stigma resume/batch (20/20 vs 14/20 value-only; 17/40 fully closed + 23/40 partial, 0 false positives); R1/R2/R3 per-scope stigma and falsifiers; T1's 1-span resume / 1-reopen; A's π-replay rebuild (0 mismatches / 1994 steps); E's deferred register (900 resumed / 900 reopened, boundary kappa 600/600); H's lazy cells (5.0× re-observe with root stamp). | Prototype-verified across C/F/R1–R3/T1/A/E/H; the per-scope rules are consistent. The open part is durable persistence and the calculus placement (e/π/sidecar). | A single stigma engine can back the robotics maps/plans, the set resolver, and the deferred register. The differentiator is per-sub-scope validation and kind+taint keys; value-only/root-only keys are the falsifiers. |
-| **Retention ↔ transform partiality** | N1/N2's `(q, r, κ)` and the annihilated level (`ker C=span{1}`) ↔ R1/R2/R3's partial coefficients / unobserved bins / boundary scopes. | Prototype-verified. The koppa estimator is OLS+intercept; the robotics transforms are Fourier-style close-to-variant. | Retention-as-default is a representational choice, not a new estimator. It labels what a collapsed/zero-filled value discards, which is exactly what R1's zero-fill and R3's unobserved bins do. |
+| **Stigma substrate** | C's A10 recompute engine (sparse 19.85×, 300 updates 0 mismatches, 45,377 resumes / 3,823 re-openings; dense ~1.11× no advantage); F's stigma resume/batch (20/20 vs 14/20 value-only; 17/40 fully closed + 23/40 partial, 0 false positives); R1/R2/R3 per-scope stigma and falsifiers; T1's 1-span resume / 1-reopen; A's π-replay rebuild (0 mismatches / 1994 steps); E's deferred register (900 resumed / 900 reopened, boundary koppa 600/600); H's lazy cells (5.0× re-observe with root stamp). | Prototype-verified across C/F/R1–R3/T1/A/E/H; the per-scope rules are consistent. The open part is durable persistence and the calculus placement (e/π/sidecar). | A single stigma engine can back the robotics maps/plans, the set resolver, and the deferred register. The differentiator is per-sub-scope validation and kind+taint keys; value-only/root-only keys are the falsifiers. |
+| **Retention ↔ transform partiality** | N1/N2's `(q, r, koppa)` and the annihilated level (`ker C=span{1}`) ↔ R1/R2/R3's partial coefficients / unobserved bins / boundary scopes. | Prototype-verified. The koppa estimator is OLS+intercept; the robotics transforms are Fourier-style close-to-variant. | Retention-as-default is a representational choice, not a new estimator. It labels what a collapsed/zero-filled value discards, which is exactly what R1's zero-fill and R3's unobserved bins do. |
 | **Non-closure ↔ set resolution** | N4's null-space family ∩ prior box, emptiness-not-width inconsistency discrimination, and ⊥ ↔ S1/S2/S3's determined/bracket/∅/X, minimal cores, and projection. | Prototype-verified, with different engines (Fourier–Motzkin exact but exponential; grid + minimal-conflict search; exact rationals). | The same four states have a common vocabulary: determined / bracket / inconsistent / unconstrained. N4's "emptiness not width" and S2's ∅ vs bracket are the same discrimination; S3's core vs repair is the same minimal-inconsistent-subset question. |
 | **Provenance ↔ attribution / closure fingerprints** | N3's typed keys (actor, zero kind, sign) and S5/S8 mis-assignments ↔ R3's closure fingerprints of the odometry chain and R1/R2's kind+taint scope fingerprints ↔ N5 E1–E4 signed-zero/zero-provenance edges. | Prototype-verified; the fusion-stack stamp contract is SPECULATIVE. | A stigma input fingerprint is itself a typed provenance record. Value-only keys are the failure mode (N3 S5 2 samples; S8 spike folded into A; R1 S6 15.72%; R3 S4 stale `closed` 0.028 m). |
 | **Set not injective ↔ typed provenance** | S2's [O] vs [O,tautology] share a set → cause not identifiable from S ↔ N3's attribution when stamps exist. | Prototype-verified as two separate results; the combination is not yet built. | The set supplies the feasible region; provenance supplies the injectivity the set lacks. This is the cleanest conceptual seam in the landscape: attribution needs a stamp channel, not a bigger set. |
@@ -196,10 +196,10 @@ the falsifiers, not "limits" to apologise for — they bound where the represent
   per-sample stamps in a fusion stack (SPECULATIVE).
 - N4: Fourier–Motzkin exponential in null-space dimension (demos k≤3, dim≤3); χ² budget is a
   conservative screen, not a calibrated tail test; baseline is min-norm LS, correct on the
-  identifiable projection, over-correcting only for the actor decomposition and κ.
+  identifiable projection, over-correcting only for the actor decomposition and koppa.
 - N5: C7 in-span unmodeled is invisible to residual tests — both K and B2 fabricate; C4/C5 are
   accidental matches; C5's advantage is property-dependent (large offsets are resolved even by B1).
-- Formal substrate: A9 public-state transition matrix (12 off-diagonal), κ type, A7, structural rules,
+- Formal substrate: A9 public-state transition matrix (12 off-diagonal), koppa type, A7, structural rules,
   and NP-completeness + PO-1..12 are spec-level / Lean-pending. Stigma placement (e/π/sidecar) and
   durable stigma are open.
 
@@ -407,18 +407,18 @@ and keep the full CLSCT as a separate build.
 ### E5 — Differential/increment sensor with retained remainder and typed zero provenance
 
 **Question.** For a sensor/actuator whose measurement is a differential/increment dx carrying a buried
-level/offset that differencing annihilates, does the `(q, r, κ)` retention plus typed zero provenance
+level/offset that differencing annihilates, does the `(q, r, koppa)` retention plus typed zero provenance
 recover the buried level (or bracket it) where collapse/differencing is exactly blind, and where is it
 not identifiable?
 
 **Builds on.** N1 (`q·d+r` reproduces dx; collapse error = remainder RMS; `Var(r)` is not a noise
 meter), N2 (`ker C=span{1}` annihilates `b`; quotient moves 4.55e-13 vs baseline `b̂=0`; level error
 exactly `|b|`; rank/nullity; E5/E6/E7), N3 (typed provenance, signed zero, intrinsic vs inherited
-zero), N4 (bracket/inconsistent; κ unobservable in E5), N5 (integrated prototype; C1/C7).
+zero), N4 (bracket/inconsistent; koppa unobservable in E5), N5 (integrated prototype; C1/C7).
 
 **New mechanism.** A sensor telemetry model with per-sample `(value, sign, active flag, gain/zero-group
-id, zero type, scope/epoch)` and an anchored representation `dx = qL + r`, κ signed nearest-anchor
-residual. A recovery estimator uses the retained remainder/κ when the differencing operator annihilates
+id, zero type, scope/epoch)` and an anchored representation `dx = qL + r`, koppa signed nearest-anchor
+residual. A recovery estimator uses the retained remainder/koppa when the differencing operator annihilates
 the level, and reports bracket/inconsistent when rank/nullity says it is not identifiable. Add a second
 channel with different mixing (or a nonlinear interaction) only if it changes the span; otherwise it
 does not help.
@@ -434,7 +434,7 @@ and N5's B2 value-only careful fit as the "careful analyst" control. The baselin
 identifiable cases; the claim is about the annihilated/confounded cases.
 
 **Falsifiable benchmark.** (a) Recovery of `b` when it is annihilated by differencing, with error → 0
-as the remainder/κ information is sufficient; the collapsed baseline error equals `|b|` (N2's exact
+as the remainder/koppa information is sufficient; the collapsed baseline error equals `|b|` (N2's exact
 blindness). (b) Bracket contains truth 9/9 in underdetermined cases; no fabricated point. (c)
 Inconsistent when prior/data conflict (N5 C8-style). (d) A claim of universal recovery is falsified by
 any confounded/in-span case where the baseline and the koppa path both fail; report the identifiability

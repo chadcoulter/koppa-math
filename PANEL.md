@@ -77,7 +77,7 @@ Artifacts: `seats/A/koppa_zero_anchor.py`, `APPLICATION_NOTE.md`, `measured.json
 (10 theorems). Delta identity 0/1966 mismatches; division totality 0/2000; retention 0/500;
 shift ~198 ns/step flat vs replay up to 37.6 µs/step (up to ~190×); float64 sort displaces
 17/60 orderings vs exact. Controls 5/5 fire. Limits: no Mathlib (fractional delta proven
-cross-multiplied in Lean + exhaustive in Python); κ has no formal type; fold→end-to-end gcd erasure.
+cross-multiplied in Lean + exhaustive in Python); koppa has no formal type; fold→end-to-end gcd erasure.
 Artifacts: `seats/B/deferred_exact.py`, `DeferredAnchor.lean`, `seat_B_results.json`, `APPLICATION_NOTE.md`.
 
 **C — systems_runtime_compiler.** Recompute engine: A10 state machine (EXTEND/CLOSE/
@@ -131,9 +131,9 @@ Artifacts: `seats/F/F_application_note.md`, `F_design_space.json`, `F1/F2/F3_*.p
 2. **ML shift-invariant zero-safe normalization/CE** (D) ported into a real numpy/torch loop.
    First experiment: plug D's deferred norm/CE into real training on unnormalized batches;
    measure shift-invariance and non-finite counts vs logsumexp/float32.
-3. **Exact deferred arithmetic with remainder** (B) as the provable foundation; formalize `κ`
+3. **Exact deferred arithmetic with remainder** (B) as the provable foundation; formalize `koppa`
    as a type (closes the main gap) and prove the fractional delta in Lean (with Mathlib or a
-   dedicated lemma). First experiment: `κ` as an inductive/structured type + the cross-multiplied
+   dedicated lemma). First experiment: `koppa` as an inductive/structured type + the cross-multiplied
    identity promoted to the fractional form.
 4. **Quantum zero-state / branch-masking register** (E) with exact-to-zero `dec_branch` in the
    real crate. First experiment: replace the modular branch with an exact-to-zero one; measure
@@ -155,13 +155,13 @@ and `1/0dx` remains total with provenance.
 - D's shift-invariance doesn't transfer to numpy float64 real training.
 - E's exact-to-zero `dec_branch` doesn't hold under the real crate's modular semantics.
 - F1's provenance checker still misses cancellation-hidden faults.
-- Still open (from koppa-math + seats): formalize `κ`; discrete/continuous translation;
+- Still open (from koppa-math + seats): formalize `koppa`; discrete/continuous translation;
   RTP→anchor encoding lemma; durable receipts/crash recovery; dynamic graph; 256-bit ALU /
   `dt_verify` / numpy availability.
 
 ## Honesty block
 All simulation; no hardware/throughput claims. A: `dt_verify`/256-bit ALU absent; noise-dominated
-small scale; fixed O(k) bug. B: no Mathlib; κ no formal type; fold→end-to-end gcd erasure.
+small scale; fixed O(k) bug. B: no Mathlib; koppa no formal type; fold→end-to-end gcd erasure.
 C: in-memory, static DAG, O(n) leaf delta; single-machine Python. D: no numpy (ctypes sim);
 not a speed advantage on well-scaled data. E: `qminsky_dec_branch` modular (0→255), used explicit
 boundary+koppa; no runtime claim; masking-as-speedup SPECULATIVE. F: F2==pinv; F1 one hidden
@@ -176,5 +176,5 @@ The panel produced six concrete, verified application directions. The anchor's d
 retention, zero provenance, shift-invariance, and exactness at boundaries — not universal
 speedup, which is workload-specific and often erases end-to-end. Recommended first build is a
 zero-provenance deferred recompute engine (C+A) with crash injection; all demos were verified
-exit 0 against measured baselines and are simulation-only. Main open gaps: formalize `κ`, close
+exit 0 against measured baselines and are simulation-only. Main open gaps: formalize `koppa`, close
 durable/dynamic/RTP-encoding work, and confirm the sparse advantage under realistic DAG shapes.

@@ -16,25 +16,25 @@ whole initiative: the core math, the stigma/non-closure model, the panels, and t
   at zero, `0/0` distinct; shared-vs-independent zero dispatch (`lean/Basic.lean`,
   `ZeroRemainder.lean`, `ZeroProvenance.lean`).
 - **Lean-proven — anchoring state + A10** (`lean/AnchoredState.lean`, no `sorry`/`axiom`): the
-  anchored state `A = (R, κ, τ, π, e)` and `0dx`/`1/0dx`/`0/0dx` — the quotient collapses while the
+  anchored state `A = (R, koppa, τ, π, e)` and `0dx`/`1/0dx`/`0/0dx` — the quotient collapses while the
   anchor retains the numerator, `n = 0*0 + n`, `0/0dx` indeterminate and distinct from `n/0dx`,
-  `κ` retained and distinguishing anchors — plus the A10 closure/reopening algebra: the 8 executable
+  `koppa` retained and distinguishing anchors — plus the A10 closure/reopening algebra: the 8 executable
   laws (EXTEND preserves the receipt, duplicate CLOSE is a no-op, REOPEN epoch+1 with retention,
   RECLOSE fresh receipt, CLOSE/REOPEN not inverses, stale reopen rejected, REOPEN-on-OPEN
   undefined, provenance monotone), epoch monotonicity, and A8 determinism.
-- **Lean-proven — core kappa library** (`lean/KappaCore.lean`, no `sorry`/`axiom`): the division
-  anchor and its identity/zero/injectivity; the anchored value `(q,r,kappa)` at zero (`1/0dx`
-  retains `n`, `0/0dx` indeterminate and distinct, `1/0dx` injective in `n`, `kappa` retained and
+- **Lean-proven — core koppa library** (`lean/KoppaCore.lean`, no `sorry`/`axiom`): the division
+  anchor and its identity/zero/injectivity; the anchored value `(q,r,koppa)` at zero (`1/0dx`
+  retains `n`, `0/0dx` indeterminate and distinct, `1/0dx` injective in `n`, `koppa` retained and
   distinguishing, `n = 0*0+n`, recombination `q*d+r = a`); typed zero provenance vs value-keyed
   conflation (shared cancels / independent refuses / value-keyed conflates zeros / typed keys by
   source / signed zero value-equal but sign-distinct / reciprocal sign); and non-closure (the four
   states, a null direction invisible to the observation, min-norm erasing the true null value, a
-  bracket being non-singleton vs inconsistency being empty). The Python core `kappa_core/` implements
+  bracket being non-singleton vs inconsistency being empty). The Python core `koppa_core/` implements
   the same core and passes 36/36 deterministic checks (8-key JSON).
 - **Worked/falsification checks:** `tools/worked_examples.py`, exit 0, 20/20 (division, quotient
   rule, time shift, recomputation, closure laws).
 - **Remaining spec-level (Lean pending):** recomputation/time-shift semantics, the full origin-indexed
-  `κ` type and algebra (a structure + core properties are in `lean/KappaCore.lean`), A7 executable
+  `koppa` type and algebra (a structure + core properties are in `lean/KoppaCore.lean`), A7 executable
   recomputation, and the full A9 public-state transition matrix (12 off-diagonal
   transitions). (R-03 was "TO ATTACH"; the anchored-state and A10 derivations are now attached.)
 - **Prose contracts (Lean formalization pending):** the structural rules (A8) and
@@ -68,7 +68,7 @@ whole initiative: the core math, the stigma/non-closure model, the panels, and t
   minimal-conflicting-subset/unsat-core, existential projection, disjunction.
 - **Applied thread — noise / remainder / actors** (same repo; `panel/KOPPA_NOISE_REMAINDER_PANEL.md`
   + `panel/seats/N1..N5`, simulation/prototype only): N1 noise model + signal/remainder separation
-  (`(q,r,κ)` vs collapsed scalar; `q·d+r` reproduces `dx` to ≤6e-18 while collapse error = remainder
+  (`(q,r,koppa)` vs collapsed scalar; `q·d+r` reproduces `dx` to ≤6e-18 while collapse error = remainder
   RMS; `Var(r)` is not a noise meter — saturates at `d²/12`, amplitude-blind — while a first-
   difference estimator tracks the floor and cancels shared noise; collinear → bracket not point;
   cost of discarding `r` grows ~195×). N2 remainder as information carrier (recover the level/offset
@@ -134,11 +134,11 @@ status**; none is defined by contrasting it with the surrounding general case. S
   documented scope of the grid method (S2).
 - **Anchoring state + A10 edges (Lean-proven, `lean/AnchoredState.lean`):** the quotient collapses
   while the anchor retains the numerator (`0dx` is a boundary, not a collapsed zero); `0/0dx` is
-  indeterminate and distinct from `n/0dx`; `κ` distinguishes anchors with the same `(q,r)`; EXTEND
+  indeterminate and distinct from `n/0dx`; `koppa` distinguishes anchors with the same `(q,r)`; EXTEND
   preserves the receipt, duplicate CLOSE emits none, REOPEN increments the epoch once and supersedes
   the old receipt into provenance, RECLOSE emits a fresh receipt, CLOSE/REOPEN are not inverses, a
   stale receipt and REOPEN-on-OPEN are rejected, and provenance/horizon do not move backward.
-- **Remainder retention vs collapse (N1/N2, prototype-verified):** `(q,r,κ)` retains the remainder a
+- **Remainder retention vs collapse (N1/N2, prototype-verified):** `(q,r,koppa)` retains the remainder a
   collapse discards; `q·d+r` reproduces `dx` to ≤6e-18 with collapse error equal to the remainder
   RMS, and the cost of discarding `r` grows (~195×) as the anchor scale grows. `Var(r)` is not a
   noise meter — it saturates at `d²/12`, amplitude-blind, while a first-difference estimator tracks
@@ -159,17 +159,17 @@ status**; none is defined by contrasting it with the surrounding general case. S
   (C6), prior/data conflict is reported as inconsistent (C8); on identifiable designs the anchored
   estimator adds non-closure, not accuracy.
 - **T1 defects** (P2/P3/M2/M3/S3) remain implementation targets; the **spec-level remainder** —
-  the `κ` type, A7 recomputation, and the full A9 public-state transition matrix — is Lean-pending.
+  the `koppa` type, A7 recomputation, and the full A9 public-state transition matrix — is Lean-pending.
 
 ## Open gaps / research targets
 - Lean-formalize what remains: the **A9 public-state transition matrix** (12 off-diagonal
   transitions), **A7 recomputation**, the structural rules (A8), and
   RTP NP-completeness + PO-1..12 — the `0dx`/`1/0dx` anchored state, the A10 algebra, and the
-  core kappa library (division anchor, κ properties, typed provenance, non-closure/null/min-norm)
-  are done (`lean/AnchoredState.lean`, `lean/KappaCore.lean`).
+  core koppa library (division anchor, koppa properties, typed provenance, non-closure/null/min-norm)
+  are done (`lean/AnchoredState.lean`, `lean/KoppaCore.lean`).
 - The stigma still needs a place in the calculus (a field of `e`/`π`/a dedicated stigma value) —
-  the open calculus question (κ itself now has a formal structure and core properties in
-  `lean/KappaCore.lean`); **durable stigma** across restart; receipt-as-capability.
+  the open calculus question (koppa itself now has a formal structure and core properties in
+  `lean/KoppaCore.lean`); **durable stigma** across restart; receipt-as-capability.
 - **CLSCT/P7** is a working demonstration; full implementation is the next step; **T1 defects** to fix
   (P2 global per-scope nullity, P3 inconsistency→⊥/stigma, M2/M3 regression tests, tautological S3).
 - **Set-resolution**: S3 (Box×Range, minimal-conflicting-subset, existential projection, disjunction);
@@ -193,7 +193,7 @@ status**; none is defined by contrasting it with the surrounding general case. S
 
 Read-only survey of both repos + the four briefs (`LANDSCAPE.md`, `LANDSCAPE_MATH.md`,
 `LANDSCAPE_APPLIED.md` in `scratch/koppa-noise/`). Its execution claims were re-verified here:
-`tools/worked_examples.py` 20/20 exit 0, all five `lean/*.lean` (incl. `KappaCore.lean`) compile clean,
+`tools/worked_examples.py` 20/20 exit 0, all five `lean/*.lean` (incl. `KoppaCore.lean`) compile clean,
 `panel/seats/B/*.lean` compile, N1 and N4 deterministic, `N4_verify` 13/13.
 
 Themes: retention-as-default in four guises; typed provenance over value keys (a value-only or
@@ -208,16 +208,16 @@ leaves no residual signature; K and the baseline both fabricate; K's 2SE exclude
 S2 (the consistent set is not injective, so cause is not identifiable). Any new statistic that
 doesn't confront this boundary reproduces C7.
 
-Gaps by area: core (full origin-indexed κ algebra, anchor arithmetic, order field, discrete↔continuous
+Gaps by area: core (full origin-indexed koppa algebra, anchor arithmetic, order field, discrete↔continuous
 anchor law, integrated A5→A9→A10 interpreter); stigma (durable across restart, receipt-as-capability,
 DAG propagation, calibrated χ²); transform (full CLSCT, T1 P2/P3/M2/M3/S3, closed-limit equality
 measured not proved); set (continuous exactness, Galois connection, scaling); integration (no
-end-to-end runtime; mid-term item 7 unbuilt). κ now has a formal structure and core properties in
-`lean/KappaCore.lean` (built after this survey); E1 below (origin-indexed typed datum / full algebra)
+end-to-end runtime; mid-term item 7 unbuilt). koppa now has a formal structure and core properties in
+`lean/KoppaCore.lean` (built after this survey); E1 below (origin-indexed typed datum / full algebra)
 remains.
 
 Other potential experiments (beyond N1–N5), ranked. Math/formalization (E1–E12):
-E1 κ origin-indexed typed datum + anchor arithmetic (closes the biggest core gap); E2 retention
+E1 koppa origin-indexed typed datum + anchor arithmetic (closes the biggest core gap); E2 retention
 theorem schema (collapse non-injectivity vs anchor separation; verified seed); E3 discrete↔continuous
 anchor translation; E4 A9 as a 12-transition inductive with a total step; E5 A7 recomputation as a
 Lean function + delta cocycle; E6 substantive A8 (independence from provenance/receipt); E7 RTP as an
@@ -235,15 +235,15 @@ result is valid); E7 co-inductive partial observation in a streaming loop; E8 3D
 set-resolution hardening.
 
 Ranked cheap first moves: E2 retention schema (verified seed, generalizes the panel's retention claim);
-E12 in-span/out-of-span theorem (concrete Lean reflection + prototype seed); E1 κ full algebra (extends
-KappaCore's structure); then E3 translation and E5 A7+cocycle (small); E4/E7/E11/E9 are larger or
+E12 in-span/out-of-span theorem (concrete Lean reflection + prototype seed); E1 koppa full algebra (extends
+KoppaCore's structure); then E3 translation and E5 A7+cocycle (small); E4/E7/E11/E9 are larger or
 riskier.
 
 ## Phased research plan
 **Near-term — harden and close gaps**
 1. **Lean-formalized** — `lean/AnchoredState.lean` (0dx/1/0dx theorems, 8 A10 laws, epoch
    monotonicity, A8 determinism; no `sorry`/`axiom`). Next: the A9 public-state transition matrix
-   and the remaining spec/prose (`κ` type, A7, structural rules); R-03 attached.
+   and the remaining spec/prose (`koppa` type, A7, structural rules); R-03 attached.
 2. T1 defects (P2/P3/M2/M3/S3) fixed in `panel/seats/T1/T1_sct_fixed.py` with regression
    tests + a mutation harness (`T1_fixes_test.py`, 7/7 gates); the original `T1_sct.py` is
    left unmodified as the prototype. Next: complete **CLSCT/P7** (affine constraint families +
@@ -251,7 +251,7 @@ riskier.
 3. **S3 is complete** (27/27 checks; the four capabilities are measured in the Edges section) — next, replace grid-relative "determined" with continuous exactness.
 4. Re-run every seat/script; apply the verification ladder (artifacts exist, exit 0, 8-key JSON,
    re-run, compare to ground truth); consolidate.
-5. **N-panel first experiment** (retention-by-default `(q,r,κ)` estimator + typed-provenance
+5. **N-panel first experiment** (retention-by-default `(q,r,koppa)` estimator + typed-provenance
    attribution + honest open reporting, built on N1–N5): run it on the N5 C1/C2/C6/C8 conditions plus
    a deliberate in-span unmodeled actor (C7), against collapsed-scalar and min-norm baselines,
    measuring erased/attributed quantities (not wall-time). This tests the load-bearing claims cheaply;
@@ -271,7 +271,7 @@ riskier.
   composes A10 anchoring state (close/extend/reopen/reclose with receipts/epochs/horizon/
   provenance, matching the Lean closure laws), per-scope kind+taint stigma (per-sub-scope
   validation, only-fully-closed-blocks-reopen, boundary/bot rules), and four-state set
-  resolution (`kappa_core.nonclosure.classify_2x2`/`four_states_demo`/`min_norm_zero_fiber`)
+  resolution (`koppa_core.nonclosure.classify_2x2`/`four_states_demo`/`min_norm_zero_fiber`)
   where the resolution state drives the A10 phase/stigma kind (determined->CLOSED/closed,
   bracket->BOUNDARY/boundary, inconsistent->INCONSISTENT/inconsistent, unconstrained->OPEN/open).
   Verified: exit 0, byte-stable, 8 keys, all_pass true, 0 mismatches vs the full-recompute
@@ -282,7 +282,7 @@ riskier.
   root-correct-but-stale inputs while kind+taint per-sub-scope succeeds; 1/0 distinct from
   0/0; bot open never blocked/silently closed; fully-closed unchanged blocked with 0 work
   and force-reopen same-value; torn journal line rejected, reconstruction equals full
-  recompute, uncommitted update not resurrected). kappa_core imported and used (anchor,
+  recompute, uncommitted update not resurrected). koppa_core imported and used (anchor,
   nonclosure, zeros). Simulation only on a small hand-built workload — no wall-time,
   throughput, speedup, or dense/sparse claim.
 
@@ -294,7 +294,7 @@ riskier.
   core1=false, singletons=true). Finite scope; general lattice is the Mathlib milestone. Axiom-free
   (propext/Quot.sound only). All six lean/*.lean compile exit 0.
 - Stigma in the calculus (`lean/AnchoredState.lean`): Cfg gained a `stigma` field (Stigma: kind
-  closed|boundary, value/(a,b)/kappa, receipt, epoch, fingerprint); new laws reopen_blocked_by_closed_stigma,
+  closed|boundary, value/(a,b)/koppa, receipt, epoch, fingerprint); new laws reopen_blocked_by_closed_stigma,
   reopen_not_blocked_by_boundary_stigma, stamp_fully_closed_on_boundary_rejected, stigma_persists_*,
   law_provenance_monotone_includes_stigma, reopen_boundaryCfg_ok; prior 8 closure laws + A8 determinism
   preserved. Axiom-free; file compiles exit 0.
@@ -315,11 +315,11 @@ riskier.
     iterate on the open questions.
 
 ## Recommended next experiments
-- **N-panel first experiment** (retention-by-default `(q,r,κ)` estimator + typed-provenance attribution + honest open reporting, built on N1–N5): run on the N5 C1/C2/C6/C8 conditions plus a deliberate in-span unmodeled actor (C7), against collapsed-scalar and min-norm baselines, measuring erased/attributed quantities (not wall-time). The in-span boundary (C7) is the known falsifier.
+- **N-panel first experiment** (retention-by-default `(q,r,koppa)` estimator + typed-provenance attribution + honest open reporting, built on N1–N5): run on the N5 C1/C2/C6/C8 conditions plus a deliberate in-span unmodeled actor (C7), against collapsed-scalar and min-norm baselines, measuring erased/attributed quantities (not wall-time). The in-span boundary (C7) is the known falsifier.
 - Keep the N-panel falsifiers honest: no SNR win single-actor noise-dominated (N1); estimator is OLS+intercept (N2); in-span unmodeled invisible to residual tests (N5 C7); gain/zero aliasing (N3); Fourier–Motzkin exponential (N4).
-- Core kappa library is built (`kappa_core/` 36/36 deterministic checks + `lean/KappaCore.lean` 27 kernel-checked theorems); wire it into the N-panel first experiment (near-term item 5) so the seats/runtime import the shared anchor/provenance/non-closure core instead of re-deriving it.
-- Survey cheap first moves (beyond N1–N5): E2 retention theorem schema (verified seed); E12 in-span/out-of-span identifiability theorem (Lean reflection + prototype seed); E1 κ full algebra (extends KappaCore); then E3 translation and E5 A7+cocycle. (E4/E7/E11/E9 larger or riskier.)
-- A9 public-state transition matrix + remaining spec/prose (`κ` type, A7, structural rules); R-03 attached (anchored state + A10 already Lean-proven).
+- Core koppa library is built (`koppa_core/` 36/36 deterministic checks + `lean/KoppaCore.lean` 27 kernel-checked theorems); wire it into the N-panel first experiment (near-term item 5) so the seats/runtime import the shared anchor/provenance/non-closure core instead of re-deriving it.
+- Survey cheap first moves (beyond N1–N5): E2 retention theorem schema (verified seed); E12 in-span/out-of-span identifiability theorem (Lean reflection + prototype seed); E1 koppa full algebra (extends KoppaCore); then E3 translation and E5 A7+cocycle. (E4/E7/E11/E9 larger or riskier.)
+- A9 public-state transition matrix + remaining spec/prose (`koppa` type, A7, structural rules); R-03 attached (anchored state + A10 already Lean-proven).
 - Complete CLSCT; fix T1 defects.
 - Continuous exactness for "determined" (S3 is complete) + CLSCT/T1 defects.
 - Durable stigma / restart-replay prototype — **done** (`panel/seats/J`, exit 0 / byte-stable / all controls fire); see "Done — mid-term item 6" below.
@@ -332,7 +332,7 @@ the 8 closure laws, epoch monotonicity, A8 determinism, no `sorry`/`axiom`), pro
 and RTP contracts, a 9-seat stigma panel, and applied threads in robotics (Fourier-style transform +
 stigma), a new transform (SCT close-to-variant, with CLSCT/P7 the path to a genuinely new transform),
 and set-math resolution (predict/narrow the consistent set, validate candidates), and a noise/remainder/actors panel (N1–N5: retention-as-default, typed-provenance attribution, non-closure/open-reporting — representational rather than a new estimator, with the in-span unmodeled actor as the boundary/falsifier). The plan: kernel-check
-the remaining spec/prose gaps — the A9 transition matrix, `κ` type, A7, structural rules, RTP
+the remaining spec/prose gaps — the A9 transition matrix, `koppa` type, A7, structural rules, RTP
 (near-term) — complete CLSCT and fix T1 defects, formalize the resolution operator/stigma and build durable stigma and the integration runtime
 (done, items 6 and 8), and stand up CLSCT + set-resolution as a
 new repo (long-term). The durable value is functional — partial-work avoidance, no-fabrication,

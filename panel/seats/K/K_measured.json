@@ -1,5 +1,5 @@
 {
-  "application": "Integration runtime (mid-term item 8, simulation): composes A10 anchoring state (close/extend/reopen/reclose with receipts/epochs/horizon/provenance, matching the Lean closure laws), per-scope kind+taint stigma (per-sub-scope validation, only-fully-closed-blocks-reopen, boundary/bot rules), and four-state set resolution (kappa_core.nonclosure classify_2x2) where the resolution state drives the A10 phase/stigma kind, on one incremental evaluator, measured against a full-recompute oracle and value-only/root-only controls.",
+  "application": "Integration runtime (mid-term item 8, simulation): composes A10 anchoring state (close/extend/reopen/reclose with receipts/epochs/horizon/provenance, matching the Lean closure laws), per-scope kind+taint stigma (per-sub-scope validation, only-fully-closed-blocks-reopen, boundary/bot rules), and four-state set resolution (koppa_core.nonclosure classify_2x2) where the resolution state drives the A10 phase/stigma kind, on one incremental evaluator, measured against a full-recompute oracle and value-only/root-only controls.",
   "end_user": "runtime/engineer maintaining partially-closed cached results under non-closure who must resume valid scopes, re-open stale/boundary/inconsistent ones, apply A10 closure/receipt laws, and prove every served value matches an independent full-recompute oracle while a value-only key or root-only check cannot fabricate.",
   "use_cases": [
     "composition of A10 closure/receipts, per-scope kind+taint stigma, and four-state set resolution in one incremental runtime (determined->CLOSED/closed, bracket->BOUNDARY/boundary, inconsistent->INCONSISTENT/inconsistent, unconstrained->OPEN/open)",
@@ -12,7 +12,7 @@
   ],
   "baseline": {
     "full_recompute_oracle": "recompute every scope from the leaves after every update, with no stigma and no closure (independent oracle; 0 mismatches target)",
-    "value_only_key": "input fingerprint from the projected value only (boundary 0/0 projects to Num(0), kappa and taint dropped) \u2014 a cache in disguise",
+    "value_only_key": "input fingerprint from the projected value only (boundary 0/0 projects to Num(0), koppa and taint dropped) \u2014 a cache in disguise",
     "root_only_check": "validates only the root scope's stigma/value, ignoring sub-scope stigmas",
     "note": "baselines are correctness references and functional comparison counts, not wall-time"
   },
@@ -34,10 +34,10 @@
           0,
           0
         ],
-        "kappa_distinguished": true,
+        "koppa_distinguished": true,
         "one_over_zero_injective_same": true,
         "one_over_zero_injective_diff": false,
-        "zero_over_zero_kappa_distinct": true,
+        "zero_over_zero_koppa_distinct": true,
         "typed_vs_value_key_conflates": true,
         "all_anchor_checks_pass": true
       },
@@ -59,7 +59,7 @@
       "resumed_scopes": 13,
       "reopened_scopes": 14,
       "mismatch_steps": 0,
-      "final_root": "Bnd(rem=0,kappa=0)",
+      "final_root": "Bnd(rem=0,koppa=0)",
       "final_root_matches_oracle": true,
       "per_step": [
         {
@@ -228,8 +228,8 @@
           },
           "force_reopened": [],
           "root_before": "Num(31/5)",
-          "root_after": "Bnd(rem=0,kappa=0)",
-          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "root_after": "Bnd(rem=0,koppa=0)",
+          "oracle_root": "Bnd(rem=0,koppa=0)",
           "state": "partially_closed",
           "resumed": [
             "m1"
@@ -265,9 +265,9 @@
           "force_reopened": [
             "d"
           ],
-          "root_before": "Bnd(rem=0,kappa=0)",
-          "root_after": "Bnd(rem=0,kappa=0)",
-          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "root_before": "Bnd(rem=0,koppa=0)",
+          "root_after": "Bnd(rem=0,koppa=0)",
+          "oracle_root": "Bnd(rem=0,koppa=0)",
           "state": "partially_closed",
           "resumed": [
             "m1",
@@ -300,9 +300,9 @@
             "x": "Num(0)"
           },
           "force_reopened": [],
-          "root_before": "Bnd(rem=0,kappa=0)",
-          "root_after": "Bnd(rem=0,kappa=0)",
-          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "root_before": "Bnd(rem=0,koppa=0)",
+          "root_after": "Bnd(rem=0,koppa=0)",
+          "oracle_root": "Bnd(rem=0,koppa=0)",
           "state": "partially_closed",
           "resumed": [
             "m1"
@@ -337,9 +337,9 @@
           "force_reopened": [
             "d"
           ],
-          "root_before": "Bnd(rem=0,kappa=0)",
-          "root_after": "Bnd(rem=0,kappa=0)",
-          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "root_before": "Bnd(rem=0,koppa=0)",
+          "root_after": "Bnd(rem=0,koppa=0)",
+          "oracle_root": "Bnd(rem=0,koppa=0)",
           "state": "partially_closed",
           "resumed": [
             "m1",
@@ -537,8 +537,8 @@
           },
           "force_reopened": [],
           "root_before": "Num(31/5)",
-          "root_after": "Bnd(rem=0,kappa=0)",
-          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "root_after": "Bnd(rem=0,koppa=0)",
+          "oracle_root": "Bnd(rem=0,koppa=0)",
           "state": "partially_closed",
           "resumed": [
             "m1"
@@ -574,9 +574,9 @@
           "force_reopened": [
             "d"
           ],
-          "root_before": "Bnd(rem=0,kappa=0)",
-          "root_after": "Bnd(rem=0,kappa=0)",
-          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "root_before": "Bnd(rem=0,koppa=0)",
+          "root_after": "Bnd(rem=0,koppa=0)",
+          "oracle_root": "Bnd(rem=0,koppa=0)",
           "state": "partially_closed",
           "resumed": [
             "m1",
@@ -609,9 +609,9 @@
             "x": "Num(0)"
           },
           "force_reopened": [],
-          "root_before": "Bnd(rem=0,kappa=0)",
-          "root_after": "Bnd(rem=0,kappa=0)",
-          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "root_before": "Bnd(rem=0,koppa=0)",
+          "root_after": "Bnd(rem=0,koppa=0)",
+          "oracle_root": "Bnd(rem=0,koppa=0)",
           "state": "partially_closed",
           "resumed": [
             "m1"
@@ -646,9 +646,9 @@
           "force_reopened": [
             "d"
           ],
-          "root_before": "Bnd(rem=0,kappa=0)",
-          "root_after": "Bnd(rem=0,kappa=0)",
-          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "root_before": "Bnd(rem=0,koppa=0)",
+          "root_after": "Bnd(rem=0,koppa=0)",
+          "oracle_root": "Bnd(rem=0,koppa=0)",
           "state": "partially_closed",
           "resumed": [
             "m1",
@@ -788,15 +788,15 @@
         "value_only_control": {
           "m_resumed_not_reopened": true,
           "q_resumed_not_reopened": true,
-          "m_value": "Bnd(rem=0,kappa=0)",
-          "q_value": "Bnd(rem=0,kappa=0)",
+          "m_value": "Bnd(rem=0,koppa=0)",
+          "q_value": "Bnd(rem=0,koppa=0)",
           "q_truth": "Num(1)",
           "wrong_value": true,
           "stale_m_kind": "boundary",
-          "stale_m_value": "Bnd(rem=0,kappa=0)",
+          "stale_m_value": "Bnd(rem=0,koppa=0)",
           "collides_with_Num0": true
         },
-        "note": "value-only key returns a confident WRONG root (Bnd(rem=0,kappa=0) vs truth Num(1)): a cache in disguise. kind+taint stigma reopens m and q and matches the oracle."
+        "note": "value-only key returns a confident WRONG root (Bnd(rem=0,koppa=0) vs truth Num(1)): a cache in disguise. kind+taint stigma reopens m and q and matches the oracle."
       },
       "note": "fails on forced-equal inputs (0 * 0/0 vs 0 * 0): resumes a stale boundary and returns a confident wrong root; kind+taint reopens and matches the oracle"
     },
@@ -835,12 +835,12 @@
     "boundary_and_bot": {
       "boundary": {
         "scenario": "(x/y)+(z*w), y: 0 -> 2 -> 0",
-        "root_at_1_over_0": "Bnd(rem=0,kappa=0)",
-        "d_at_1_over_0": "Bnd(rem=1,kappa=1)",
+        "root_at_1_over_0": "Bnd(rem=0,koppa=0)",
+        "d_at_1_over_0": "Bnd(rem=1,koppa=1)",
         "boundary_is_1_over_0_distinct": true,
         "root_after_0_to_2": "Num(13/2)",
         "root_exact_after_0_to_2": "Num(13/2)",
-        "root_after_2_to_0": "Bnd(rem=0,kappa=0)",
+        "root_after_2_to_0": "Bnd(rem=0,koppa=0)",
         "root_matches_oracle_after_2_to_0": true,
         "reopened_on_return_to_0": [
           "d",
@@ -851,8 +851,8 @@
         ],
         "no_stale_value": true,
         "zero_zero_distinct_from_one_zero": true,
-        "zero_zero_repr": "Bnd(rem=0,kappa=0)",
-        "one_zero_repr": "Bnd(rem=1,kappa=1)",
+        "zero_zero_repr": "Bnd(rem=0,koppa=0)",
+        "one_zero_repr": "Bnd(rem=1,koppa=1)",
         "fully_closed_stamp_on_boundary_rejected": true
       },
       "bot": {

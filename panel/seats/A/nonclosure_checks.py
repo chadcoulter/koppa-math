@@ -9,7 +9,7 @@ remain the reference and are not re-derived from scratch.
 
   C1  Closure is a consumer choice, not a property of the anchor. Three closure
       policies on one open anchor give three different downstream outcomes
-      (retain kappa -> 5, collapse to zero -> 0, halt -> refused). No policy is
+      (retain koppa -> 5, collapse to zero -> 0, halt -> refused). No policy is
       derived from the anchor; a non-boundary anchor is not closable at all, so
       closure is local (only where a consumer needs a total value).
 
@@ -22,12 +22,12 @@ remain the reference and are not re-derived from scratch.
   C3  Partiality is explicit and the observation is productive. The deferred
       carrier is total at every step (no exception, no inf/NaN, no coercion);
       the eager resolve is undefined exactly at the a==0 steps; at those steps
-      the datum κ is retained and a collapsed zero would lose it; and the
+      the datum koppa is retained and a collapsed zero would lose it; and the
       observation at sampled prefixes is identical with or without the future
       shifts (no future knowledge required).
 
   C4  A10 under non-closure is local/optional. CLOSE is a receipt-bearing local
-      event (policy + closed value + witness flag) that leaves (a,b,κ) intact.
+      event (policy + closed value + witness flag) that leaves (a,b,koppa) intact.
       REOPEN is a NEW epoch that retains C_k in π, clears the active receipt and
       does NOT choose the new public resolution state: A9 recomputes it from
       (anchor, shifted dynamics), and that value differs from the closed policy
@@ -75,7 +75,7 @@ EIGHT_KEYS = ["application", "end_user", "use_cases", "baseline", "measured",
               "demo_path", "bottom_line", "falsifier"]
 K = 2000
 SEED = 7
-KAPPA_OPEN = 5  # n in n/0dx used by the closure-policy probes
+KOPPA_OPEN = 5  # n in n/0dx used by the closure-policy probes
 
 
 # ---------------------------------------------------------------------------
@@ -92,7 +92,7 @@ def with_event(anc: DeferredAnchor, ev: dict, epoch: int | None = None) -> Defer
     log.items = list(anc.log.items)
     log.items.append(ev)
     return DeferredAnchor(
-        anc.a, anc.b, anc.kappa, log, anc.length + 1,
+        anc.a, anc.b, anc.koppa, log, anc.length + 1,
         anc.epoch if epoch is None else epoch, anc.receipt,
     )
 
@@ -108,10 +108,10 @@ def close_value(anc: DeferredAnchor, policy: str):
         raise Refused("closure not required: a != 0, the ratio already resolves")
     if policy == "halt":
         raise Refused("consumer contract refuses a boundary value; closure undefined")
-    if policy == "retain_kappa":
-        if anc.kappa is None:
-            raise Refused("no retained datum kappa")
-        return anc.kappa
+    if policy == "retain_koppa":
+        if anc.koppa is None:
+            raise Refused("no retained datum koppa")
+        return anc.koppa
     if policy == "collapse_zero":
         return 0
     raise KeyError(policy)
@@ -129,7 +129,7 @@ def with_rewritten_event(anc: DeferredAnchor, idx: int, mutator) -> DeferredAnch
     log = type(anc.log)()
     log.items = [dict(e) for e in anc.log.items]
     log.items[idx] = mutator(dict(log.items[idx]))
-    return DeferredAnchor(anc.a, anc.b, anc.kappa, log, anc.length,
+    return DeferredAnchor(anc.a, anc.b, anc.koppa, log, anc.length,
                           anc.epoch, anc.receipt)
 
 
@@ -169,7 +169,7 @@ def make_stigma(anc: DeferredAnchor, receipt: dict | None = None,
         "open_scopes": open_scopes,
         "partial": bool(closed) and bool(open_scopes),
         "fully_closed": len(open_scopes) == 0,
-        "resume_point": {"a": anc.a, "b": anc.b, "kappa": anc.kappa,
+        "resume_point": {"a": anc.a, "b": anc.b, "koppa": anc.koppa,
                          "epoch": anc.epoch, "pi_length": anc.length,
                          "shift_index": shift_index},
         "note": ("division is closed at the total anchor; ratio.value is open "
@@ -193,7 +193,7 @@ def rebuild_stigma(anc: DeferredAnchor,
     """Rebuild the stigma from π + the anchor's current fields (no stored stigma).
 
     The OPEN scope is justified by π: a boundary event with a==0 records that
-    ratio.value is open and carries its kappa. The CLOSED division scope is the
+    ratio.value is open and carries its koppa. The CLOSED division scope is the
     anchor's total division (q,r) — not a π event, it is the representation.
     """
     last_boundary = None
@@ -216,11 +216,11 @@ def rebuild_stigma(anc: DeferredAnchor,
         "open_scopes": open_scopes,
         "partial": bool(closed) and bool(open_scopes),
         "fully_closed": len(open_scopes) == 0,
-        "resume_point": {"a": anc.a, "b": anc.b, "kappa": anc.kappa,
+        "resume_point": {"a": anc.a, "b": anc.b, "koppa": anc.koppa,
                          "epoch": anc.epoch, "pi_length": anc.length},
         "pi_open_scope_evidence": last_boundary is not None,
-        "pi_last_boundary_kappa": (None if last_boundary is None
-                                  else last_boundary["kappa"]),
+        "pi_last_boundary_koppa": (None if last_boundary is None
+                                  else last_boundary["koppa"]),
     }
 
 
@@ -228,20 +228,20 @@ def anchor_from_stigma(stigma: dict, log, length: int) -> DeferredAnchor:
     """Rebuild an anchor from stigma resume fields + a π log (no original chain
     head), then continue: the resume path."""
     rp = stigma["resume_point"]
-    return DeferredAnchor(rp["a"], rp["b"], rp["kappa"], log, length,
+    return DeferredAnchor(rp["a"], rp["b"], rp["koppa"], log, length,
                           rp["epoch"], None)
 
 
 def c5_partial_closure_stigma(deltas, states):
     # --- the natural partially-closed state of 1/0dx (n = 5) ---
-    O = DeferredAnchor(0, KAPPA_OPEN, kappa=KAPPA_OPEN)
+    O = DeferredAnchor(0, KOPPA_OPEN, koppa=KOPPA_OPEN)
     st = make_stigma(O, shift_index=0)
     ok, reason = validate_stigma(st)
     natural_partial = (ok and st["partial"] and not st["fully_closed"]
                        and [c["scope"] for c in st["closed_scopes"]] == ["division"]
                        and st["open_scopes"] == ["ratio.value"]
-                       and st["closed_scopes"][0]["value"] == [0, KAPPA_OPEN]
-                       and st["resume_point"]["kappa"] == KAPPA_OPEN)
+                       and st["closed_scopes"][0]["value"] == [0, KOPPA_OPEN]
+                       and st["resume_point"]["koppa"] == KOPPA_OPEN)
 
     # --- stigma is a projection of π: rebuild from π + current fields ---
     # (O has zero π, so its open scope is not a π fact; the boundary anchor is)
@@ -250,7 +250,7 @@ def c5_partial_closure_stigma(deltas, states):
     reb = rebuild_stigma(anchor_b)
     stb = make_stigma(anchor_b, shift_index=bidx)
     projection = (reb["pi_open_scope_evidence"]
-                  and reb["pi_last_boundary_kappa"] == anchor_b.kappa
+                  and reb["pi_last_boundary_koppa"] == anchor_b.koppa
                   and [c["scope"] for c in reb["closed_scopes"]]
                   == [c["scope"] for c in stb["closed_scopes"]]
                   and reb["open_scopes"] == stb["open_scopes"]
@@ -281,18 +281,18 @@ def c5_partial_closure_stigma(deltas, states):
     for j, (da, db, cause) in enumerate(deltas[bidx:]):
         resumed = resumed.shifted(da, db, cause)
         ref = states[bidx + j]
-        if (resumed.value, resumed.kappa, resumed.length) != (ref.value, ref.kappa, ref.length):
+        if (resumed.value, resumed.koppa, resumed.length) != (ref.value, ref.koppa, ref.length):
             resume_mismatches += 1
 
     # --- the stigma facts are recoverable from π + state: no separate state to lose ---
     facts_in_pi = (reb["pi_open_scope_evidence"]
-                   and reb["pi_last_boundary_kappa"] == anchor_b.kappa)
-    boundary_in_pi = any(ev["boundary"] and ev["kappa"] == anchor_b.kappa
+                   and reb["pi_last_boundary_koppa"] == anchor_b.koppa)
+    boundary_in_pi = any(ev["boundary"] and ev["koppa"] == anchor_b.koppa
                         for ev in anchor_b.events)
 
     return {
         "natural_partial_state_of_1_over_0dx": {
-            "anchor": {"a": O.a, "b": O.b, "kappa": O.kappa,
+            "anchor": {"a": O.a, "b": O.b, "koppa": O.koppa,
                        "q_r": list(O.q_r), "value": None},
             "stigma": st,
             "validated": ok,
@@ -358,11 +358,11 @@ def run_trace(deltas, anchor0=(2, 6)):
 # C1 — closure is a consumer choice
 # ---------------------------------------------------------------------------
 def c1_policies():
-    O = DeferredAnchor(0, KAPPA_OPEN, kappa=KAPPA_OPEN)
-    before = (O.a, O.b, O.kappa, O.digest())
+    O = DeferredAnchor(0, KOPPA_OPEN, koppa=KOPPA_OPEN)
+    before = (O.a, O.b, O.koppa, O.digest())
 
     outcomes = {}
-    for pol in ("retain_kappa", "collapse_zero"):
+    for pol in ("retain_koppa", "collapse_zero"):
         outcomes[pol] = {"ok": True, "value": close_value(O, pol)}
     try:
         close_value(O, "halt")
@@ -372,22 +372,22 @@ def c1_policies():
 
     # control: closure is NOT available where the ratio already resolves
     try:
-        close_value(DeferredAnchor(3, 9, kappa=None), "retain_kappa")
+        close_value(DeferredAnchor(3, 9, koppa=None), "retain_koppa")
         not_required = {"ok": True, "value": "unexpected"}
     except Refused as r:
         not_required = {"ok": False, "reason": str(r)}
 
     # closures must not mutate the open anchor (they are views/receipts)
-    unchanged = (O.a, O.b, O.kappa, O.digest()) == before
+    unchanged = (O.a, O.b, O.koppa, O.digest()) == before
 
     distinct = len({o["value"] for o in outcomes.values()
                     if o.get("ok") and o.get("value") is not None}) == 2
-    three_way = (outcomes["retain_kappa"]["value"] == 5
+    three_way = (outcomes["retain_koppa"]["value"] == 5
                  and outcomes["collapse_zero"]["value"] == 0
                  and outcomes["halt"]["ok"] is False)
 
     return {
-        "open_anchor": {"a": O.a, "b": O.b, "kappa": O.kappa,
+        "open_anchor": {"a": O.a, "b": O.b, "koppa": O.koppa,
                         "boundary": O.boundary, "value": None},
         "policies": outcomes,
         "three_distinct_outcomes": three_way and distinct,
@@ -423,13 +423,13 @@ def c2_audit(deltas, states, final_anc):
         b += ev["db"]
         assert (a, b) == (ev["a"], ev["b"]), "π replay diverged from anchor state"
         if ev["boundary"]:
-            replay.append({"a": a, "b": b, "kappa": ev["kappa"],
+            replay.append({"a": a, "b": b, "koppa": ev["koppa"],
                            "cause": ev["cause"]})
     boundary_events = [ev for ev in final_anc.events if ev["boundary"]]
-    kappa_recoverable = all(ev["kappa"] == ev["b"] for ev in boundary_events)
-    # κ is retained after leaving the boundary (history, not current field)
-    kappa_in_history_after_recovery = any(
-        ev["boundary"] and ev["kappa"] is not None for ev in final_anc.events
+    koppa_recoverable = all(ev["koppa"] == ev["b"] for ev in boundary_events)
+    # koppa is retained after leaving the boundary (history, not current field)
+    koppa_in_history_after_recovery = any(
+        ev["boundary"] and ev["koppa"] is not None for ev in final_anc.events
     )
 
     # tamper-evidence: rewrite one emitted receipt -> chain digest changes
@@ -444,8 +444,8 @@ def c2_audit(deltas, states, final_anc):
         "pi_strictly_increasing": strictly_increasing,
         "boundary_events_in_pi": len(boundary_events),
         "boundary_events_replayed_from_pi": len(replay),
-        "boundary_kappa_equals_datum": kappa_recoverable,
-        "kappa_retained_in_history_after_recovery": kappa_in_history_after_recovery,
+        "boundary_koppa_equals_datum": koppa_recoverable,
+        "koppa_retained_in_history_after_recovery": koppa_in_history_after_recovery,
         "receipt_tamper_detected": tamper_detectable,
         "close_events_in_default_trace": len(closures),
         "default_path_never_closes": len(closures) == 0,
@@ -472,11 +472,11 @@ def c3_partial_productivity(deltas, states, sample_prefixes):
     partial_domain_exact = boundary_idx == eager_undef
 
     # at a boundary: datum retained, not coerced to zero/inf/nan
-    retained = all(s.kappa is not None for s in states if s.boundary)
+    retained = all(s.koppa is not None for s in states if s.boundary)
     coerced = [i for i, s in enumerate(states, start=1)
                if s.value is not None and not isinstance(s.value, F)]
     collapsed_loses = sum(
-        1 for s in states if s.boundary and s.kappa != 0 and 0 != s.kappa
+        1 for s in states if s.boundary and s.koppa != 0 and 0 != s.koppa
     )
 
     # productive: observation at a prefix is identical with/without the future
@@ -489,11 +489,11 @@ def c3_partial_productivity(deltas, states, sample_prefixes):
         prefix_ok.append({
             "prefix": p,
             "same_value": base.value == s.value,
-            "same_kappa": base.kappa == s.kappa,
+            "same_koppa": base.koppa == s.koppa,
             "same_boundary": base.boundary == s.boundary,
         })
     prefixes_stable = all(
-        p["same_value"] and p["same_kappa"] and p["same_boundary"]
+        p["same_value"] and p["same_koppa"] and p["same_boundary"]
         for p in prefix_ok
     )
 
@@ -503,7 +503,7 @@ def c3_partial_productivity(deltas, states, sample_prefixes):
         "boundary_steps": len(boundary_idx),
         "eager_undefined_steps": len(eager_undef),
         "partial_domain_exact_boundary": partial_domain_exact,
-        "kappa_retained_at_every_boundary": retained,
+        "koppa_retained_at_every_boundary": retained,
         "non_fraction_or_non_none_values": coerced,
         "collapsed_zero_would_lose_numerators": collapsed_loses,
         "prefixes_checked": len(prefix_ok),
@@ -511,7 +511,7 @@ def c3_partial_productivity(deltas, states, sample_prefixes):
         "prefix_details": prefix_ok,
         "interpretation": (
             "the partial operation b/a has domain {a != 0}; the carrier is total "
-            "and represents the outside (a==0 -> value None, kappa retained). "
+            "and represents the outside (a==0 -> value None, koppa retained). "
             "Every prefix yields an observable that does not depend on later "
             "shifts: the observation is incremental/productive, not terminal."
         ),
@@ -538,7 +538,7 @@ class Session:
             "cause": f"CLOSE:{policy}",
             "da": 0, "db": 0,
             "a": self.anchor.a, "b": self.anchor.b,
-            "kappa": self.anchor.kappa, "boundary": True,
+            "koppa": self.anchor.koppa, "boundary": True,
             "policy": policy, "closed_value": value,
             "witness_ok": witness_ok, "epoch": self.epoch,
         }
@@ -554,7 +554,7 @@ class Session:
             "cause": "REOPEN",
             "da": 0, "db": 0,
             "a": self.anchor.a, "b": self.anchor.b,
-            "kappa": self.anchor.kappa, "boundary": True,
+            "koppa": self.anchor.koppa, "boundary": True,
             "reopens": receipt["cause"], "epoch": self.epoch + 1,
         }
         self.anchor = with_event(self.anchor, ev, epoch=self.epoch + 1)
@@ -564,20 +564,20 @@ class Session:
 
 
 def c4_a10_local_optional():
-    O = DeferredAnchor(0, KAPPA_OPEN, kappa=KAPPA_OPEN)
+    O = DeferredAnchor(0, KOPPA_OPEN, koppa=KOPPA_OPEN)
     sess = Session(O)
-    pre = (O.a, O.b, O.kappa, O.epoch, O.digest())
+    pre = (O.a, O.b, O.koppa, O.epoch, O.digest())
 
-    closed = sess.close("retain_kappa")
+    closed = sess.close("retain_koppa")
     closed_view = closed["closed_value"]
     closed_anchor = sess.anchor
-    closed_intact = (closed_anchor.a, closed_anchor.b, closed_anchor.kappa) == (0, 5, 5)
+    closed_intact = (closed_anchor.a, closed_anchor.b, closed_anchor.koppa) == (0, 5, 5)
 
     reopened = sess.reopen(closed["receipt"])
     open_after = sess.anchor
     reopen_ok = (reopened["ok"]
                  and open_after.a == 0 and open_after.b == 5
-                 and open_after.kappa == 5 and open_after.boundary
+                 and open_after.koppa == 5 and open_after.boundary
                  and open_after.epoch == closed["receipt"]["epoch"] + 1)
     # receipt retained in π (C_k ∈ P_(k+1)) but no longer active
     receipt_in_pi = any(ev["cause"] == closed["receipt"]["cause"]
@@ -607,17 +607,17 @@ def c4_a10_local_optional():
     tamper_detected = tampered.digest() != closed_anchor.digest()
 
     return {
-        "open_anchor_before": {"a": O.a, "b": O.b, "kappa": O.kappa,
+        "open_anchor_before": {"a": O.a, "b": O.b, "koppa": O.koppa,
                               "epoch": O.epoch, "value": None},
-        "close": {"ok": closed["ok"], "policy": "retain_kappa",
+        "close": {"ok": closed["ok"], "policy": "retain_koppa",
                   "closed_value": closed_view,
                   "witness_ok": closed["receipt"]["witness_ok"],
-                  "pair_kappa_intact": closed_intact,
+                  "pair_koppa_intact": closed_intact,
                   "receipt_cause": closed["receipt"]["cause"]},
         "reopen": {
             "ok": reopened["ok"],
             "new_epoch": open_after.epoch,
-            "pair_kappa_restored": (open_after.a, open_after.b, open_after.kappa) == (0, 5, 5),
+            "pair_koppa_restored": (open_after.a, open_after.b, open_after.koppa) == (0, 5, 5),
             "still_boundary": open_after.boundary,
             "receipt_retained_in_pi": receipt_in_pi,
             "active_receipt_cleared": active_cleared,
@@ -636,7 +636,7 @@ def c4_a10_local_optional():
                                         open_after.epoch),
         "interpretation": (
             "CLOSE is a receipt-bearing local event (policy + closed value + "
-            "witness) that leaves (a,b,kappa) intact; REOPEN is a new epoch that "
+            "witness) that leaves (a,b,koppa) intact; REOPEN is a new epoch that "
             "retains C_k in π, clears the active receipt, and does not choose the "
             "new public resolution state — A9 recomputes it from anchor+shift, "
             "and it differs from the closed policy value. Re-opening an already "
@@ -656,7 +656,7 @@ def main() -> int:
     naive = naive_rebuild_states(DeferredAnchor(2, 6), deltas)
     mismatches = sum(
         1 for d, n in zip(states, naive)
-        if (d.value, d.kappa, d.length) != (n[0], n[1], n[2])
+        if (d.value, d.koppa, d.length) != (n[0], n[1], n[2])
     )
 
     c1 = c1_policies()
@@ -674,18 +674,18 @@ def main() -> int:
         "C2_openness_auditable_from_pi": (c2["zero_provenance_at_construction"]
         and c2["pi_length_equals_step_index"]
         and c2["boundary_events_in_pi"] == c2["boundary_events_replayed_from_pi"]
-        == 4 and c2["boundary_kappa_equals_datum"]
-        and c2["kappa_retained_in_history_after_recovery"]
+        == 4 and c2["boundary_koppa_equals_datum"]
+        and c2["koppa_retained_in_history_after_recovery"]
         and c2["receipt_tamper_detected"]
         and c2["default_path_never_closes"]),
         "C3_partiality_explicit_and_productive": (c3["carrier_total_at_every_step"]
         and c3["partial_domain_exact_boundary"]
-        and c3["kappa_retained_at_every_boundary"]
+        and c3["koppa_retained_at_every_boundary"]
         and not c3["non_fraction_or_non_none_values"]
         and c3["prefixes_stable_without_future"]),
         "C4_a10_local_optional_and_reopen_epoch": (
-            c4["close"]["ok"] and c4["close"]["pair_kappa_intact"]
-            and c4["reopen"]["ok"] and c4["reopen"]["pair_kappa_restored"]
+            c4["close"]["ok"] and c4["close"]["pair_koppa_intact"]
+            and c4["reopen"]["ok"] and c4["reopen"]["pair_koppa_restored"]
             and c4["reopen"]["receipt_retained_in_pi"]
             and c4["reopen"]["active_receipt_cleared"]
             and c4["reopen"]["reopen_does_not_choose_state"]
@@ -708,7 +708,7 @@ def main() -> int:
         "application": (
             "non-closure addendum for the koppa deferred/zero-provenance/1-0dx "
             "anchor: closure is a local, optional, receipt-bearing consumer "
-            "decision; openness is an auditable a==0 state with κ retained and "
+            "decision; openness is an auditable a==0 state with koppa retained and "
             "π append-only; the deferred recompute is total, partial-only at "
             "a==0, and productive (prefix-stable, no future knowledge)."
         ),
@@ -754,18 +754,18 @@ def main() -> int:
         "bottom_line": (
             f"Non-closure adds to the prior result: the default 2000-step path "
             f"performs 0 CLOSE operations and is open throughout, yet the 4 "
-            f"boundary steps are still observable with κ retained and recovered "
+            f"boundary steps are still observable with koppa retained and recovered "
             f"from π alone (C2, tamper-evident chain). Closure only enters when a "
             f"consumer opts in: one open anchor gives three distinct outcomes "
-            f"(retain kappa=5, collapse zero=0, halt=refused) and no closure is "
+            f"(retain koppa=5, collapse zero=0, halt=refused) and no closure is "
             f"available where a!=0 (C1). A10 becomes local/optional: CLOSE leaves "
-            f"(a,b,kappa) intact, REOPEN is a new epoch that retains the receipt "
+            f"(a,b,koppa) intact, REOPEN is a new epoch that retains the receipt "
             f"in π, clears the active receipt, and does NOT choose the new public "
             f"state — A9 recomputes it from anchor+shift ((1,12) → 12) and it differs "
             f"the closed policy value, while matching the naive replay (C4). "
             f"Re-opening a superseded receipt is undefined and receipt rewrites "
             f"are detectable. Partiality is explicit (eager resolve undefined at "
-            f"exactly the 4 boundary steps, κ retained, no coercion) and the "
+            f"exactly the 4 boundary steps, koppa retained, no coercion) and the "
             f"observation is productive: prefix-stable with or without future "
             f"shifts (C3). Partial closure has a natural state here: 1/0dx is division "
             f"closed at (0,5) with ratio.value open — a stigma records that split "
@@ -810,11 +810,11 @@ def main() -> int:
             },
         },
         "blockers_and_workarounds": {
-            "kappa_is_a_single_current_datum": (
-                "the prior anchor stores one current κ and overwrites it when it "
-                "leaves the boundary; past κ live only in π. Workaround: C2 "
+            "koppa_is_a_single_current_datum": (
+                "the prior anchor stores one current koppa and overwrites it when it "
+                "leaves the boundary; past koppa live only in π. Workaround: C2 "
                 "replays π to recover every boundary datum, and the addendum "
-                "states the future instrument as a κ-set/Merkle root in the "
+                "states the future instrument as a koppa-set/Merkle root in the "
                 "anchor state rather than pretending the current field is "
                 "cumulative."
             ),
@@ -825,8 +825,8 @@ def main() -> int:
                 "witness_ok is recorded and the check refuses to claim a full "
                 "C_k; a future instrument is a Θ_x/W_k-bearing receipt."
             ),
-            "no_Mathlib_or_formal_type_for_kappa": (
-                "κ has no formal type (brief gap), so the receipts are runtime "
+            "no_Mathlib_or_formal_type_for_koppa": (
+                "koppa has no formal type (brief gap), so the receipts are runtime "
                 "dicts. Workaround: exact Fraction/bigint arithmetic keeps the "
                 "values exact; the non-closure claims are operational "
                 "(state/receipt/audit), not kernel-checked."

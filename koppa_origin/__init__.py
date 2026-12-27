@@ -1,4 +1,4 @@
-from . import kappa_field  # noqa: F401  (ordered FIELD on determinate koppa)
+from . import koppa_field  # noqa: F401  (ordered FIELD on determinate koppa)
 
 """E1 — koppa as an origin-indexed typed datum + full algebra.
 

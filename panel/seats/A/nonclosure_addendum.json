@@ -1,5 +1,5 @@
 {
-  "application": "non-closure addendum for the koppa deferred/zero-provenance/1-0dx anchor: closure is a local, optional, receipt-bearing consumer decision; openness is an auditable a==0 state with \u03ba retained and \u03c0 append-only; the deferred recompute is total, partial-only at a==0, and productive (prefix-stable, no future knowledge).",
+  "application": "non-closure addendum for the koppa deferred/zero-provenance/1-0dx anchor: closure is a local, optional, receipt-bearing consumer decision; openness is an auditable a==0 state with koppa retained and \u03c0 append-only; the deferred recompute is total, partial-only at a==0, and productive (prefix-stable, no future knowledge).",
   "end_user": "photonic/kernel integrator (register/ALU owner) plus a PL/runtime designer deciding when a boundary may be closed locally and re-opened with a receipt",
   "use_cases": [
     "default deferred kernel path with zero CLOSE operations (open throughout)",
@@ -24,12 +24,12 @@
       "open_anchor": {
         "a": 0,
         "b": 5,
-        "kappa": 5,
+        "koppa": 5,
         "boundary": true,
         "value": null
       },
       "policies": {
-        "retain_kappa": {
+        "retain_koppa": {
           "ok": true,
           "value": 5
         },
@@ -57,8 +57,8 @@
       "pi_strictly_increasing": true,
       "boundary_events_in_pi": 4,
       "boundary_events_replayed_from_pi": 4,
-      "boundary_kappa_equals_datum": true,
-      "kappa_retained_in_history_after_recovery": true,
+      "boundary_koppa_equals_datum": true,
+      "koppa_retained_in_history_after_recovery": true,
       "receipt_tamper_detected": true,
       "close_events_in_default_trace": 0,
       "default_path_never_closes": true,
@@ -71,7 +71,7 @@
       "boundary_steps": 4,
       "eager_undefined_steps": 4,
       "partial_domain_exact_boundary": true,
-      "kappa_retained_at_every_boundary": true,
+      "koppa_retained_at_every_boundary": true,
       "non_fraction_or_non_none_values": [],
       "collapsed_zero_would_lose_numerators": 4,
       "prefixes_checked": 12,
@@ -80,98 +80,98 @@
         {
           "prefix": 1,
           "same_value": true,
-          "same_kappa": true,
+          "same_koppa": true,
           "same_boundary": true
         },
         {
           "prefix": 2,
           "same_value": true,
-          "same_kappa": true,
+          "same_koppa": true,
           "same_boundary": true
         },
         {
           "prefix": 3,
           "same_value": true,
-          "same_kappa": true,
+          "same_koppa": true,
           "same_boundary": true
         },
         {
           "prefix": 4,
           "same_value": true,
-          "same_kappa": true,
+          "same_koppa": true,
           "same_boundary": true
         },
         {
           "prefix": 5,
           "same_value": true,
-          "same_kappa": true,
+          "same_koppa": true,
           "same_boundary": true
         },
         {
           "prefix": 50,
           "same_value": true,
-          "same_kappa": true,
+          "same_koppa": true,
           "same_boundary": true
         },
         {
           "prefix": 500,
           "same_value": true,
-          "same_kappa": true,
+          "same_koppa": true,
           "same_boundary": true
         },
         {
           "prefix": 999,
           "same_value": true,
-          "same_kappa": true,
+          "same_koppa": true,
           "same_boundary": true
         },
         {
           "prefix": 1000,
           "same_value": true,
-          "same_kappa": true,
+          "same_koppa": true,
           "same_boundary": true
         },
         {
           "prefix": 1500,
           "same_value": true,
-          "same_kappa": true,
+          "same_koppa": true,
           "same_boundary": true
         },
         {
           "prefix": 1999,
           "same_value": true,
-          "same_kappa": true,
+          "same_koppa": true,
           "same_boundary": true
         },
         {
           "prefix": 2000,
           "same_value": true,
-          "same_kappa": true,
+          "same_koppa": true,
           "same_boundary": true
         }
       ],
-      "interpretation": "the partial operation b/a has domain {a != 0}; the carrier is total and represents the outside (a==0 -> value None, kappa retained). Every prefix yields an observable that does not depend on later shifts: the observation is incremental/productive, not terminal."
+      "interpretation": "the partial operation b/a has domain {a != 0}; the carrier is total and represents the outside (a==0 -> value None, koppa retained). Every prefix yields an observable that does not depend on later shifts: the observation is incremental/productive, not terminal."
     },
     "C4_a10_local_optional": {
       "open_anchor_before": {
         "a": 0,
         "b": 5,
-        "kappa": 5,
+        "koppa": 5,
         "epoch": 0,
         "value": null
       },
       "close": {
         "ok": true,
-        "policy": "retain_kappa",
+        "policy": "retain_koppa",
         "closed_value": 5,
         "witness_ok": true,
-        "pair_kappa_intact": true,
-        "receipt_cause": "CLOSE:retain_kappa"
+        "pair_koppa_intact": true,
+        "receipt_cause": "CLOSE:retain_koppa"
       },
       "reopen": {
         "ok": true,
         "new_epoch": 1,
-        "pair_kappa_restored": true,
+        "pair_koppa_restored": true,
         "still_boundary": true,
         "receipt_retained_in_pi": true,
         "active_receipt_cleared": true,
@@ -197,14 +197,14 @@
         0,
         1
       ],
-      "interpretation": "CLOSE is a receipt-bearing local event (policy + closed value + witness) that leaves (a,b,kappa) intact; REOPEN is a new epoch that retains C_k in \u03c0, clears the active receipt, and does not choose the new public resolution state \u2014 A9 recomputes it from anchor+shift, and it differs from the closed policy value. Re-opening an already superseded receipt is undefined (single-reopen law). Closure is therefore local/optional, not the global stance."
+      "interpretation": "CLOSE is a receipt-bearing local event (policy + closed value + witness) that leaves (a,b,koppa) intact; REOPEN is a new epoch that retains C_k in \u03c0, clears the active receipt, and does not choose the new public resolution state \u2014 A9 recomputes it from anchor+shift, and it differs from the closed policy value. Re-opening an already superseded receipt is undefined (single-reopen law). Closure is therefore local/optional, not the global stance."
     },
     "C5_partial_closure_stigma": {
       "natural_partial_state_of_1_over_0dx": {
         "anchor": {
           "a": 0,
           "b": 5,
-          "kappa": 5,
+          "koppa": 5,
           "q_r": [
             0,
             5
@@ -235,7 +235,7 @@
           "resume_point": {
             "a": 0,
             "b": 5,
-            "kappa": 5,
+            "koppa": 5,
             "epoch": 0,
             "pi_length": 0,
             "shift_index": 0
@@ -259,7 +259,7 @@
         "resume_point": {
           "a": 0,
           "b": -2,
-          "kappa": -2,
+          "koppa": -2,
           "epoch": 6,
           "pi_length": 6,
           "shift_index": 6
@@ -276,17 +276,17 @@
       "prior_falsifier": {
         "F1_no_value_at_zero_denominator": true,
         "F2_provenance_append_only": true,
-        "F3_kappa_retained_across_boundary": true,
+        "F3_koppa_retained_across_boundary": true,
         "F4_control_0_over_0_distinct": true,
         "F5_control_decjz_trigger_specific": true,
-        "F6_control_crt_truncation_loses_kappa": true
+        "F6_control_crt_truncation_loses_koppa": true
       },
       "prior_falsifier_all_pass": true
     },
-    "runtime_s": 0.825
+    "runtime_s": 0.662
   },
-  "demo_path": "/home/ccoulter/.hermes/cache/scratch/koppa-panel/seats/A/nonclosure_checks.py",
-  "bottom_line": "Non-closure adds to the prior result: the default 2000-step path performs 0 CLOSE operations and is open throughout, yet the 4 boundary steps are still observable with \u03ba retained and recovered from \u03c0 alone (C2, tamper-evident chain). Closure only enters when a consumer opts in: one open anchor gives three distinct outcomes (retain kappa=5, collapse zero=0, halt=refused) and no closure is available where a!=0 (C1). A10 becomes local/optional: CLOSE leaves (a,b,kappa) intact, REOPEN is a new epoch that retains the receipt in \u03c0, clears the active receipt, and does NOT choose the new public state \u2014 A9 recomputes it from anchor+shift ((1,12) \u2192 12) and it differs the closed policy value, while matching the naive replay (C4). Re-opening a superseded receipt is undefined and receipt rewrites are detectable. Partiality is explicit (eager resolve undefined at exactly the 4 boundary steps, \u03ba retained, no coercion) and the observation is productive: prefix-stable with or without future shifts (C3). Partial closure has a natural state here: 1/0dx is division closed at (0,5) with ratio.value open \u2014 a stigma records that split (scope, value, receipt, epoch, \u03c0-length), is rebuilt from \u03c0 + state so it is not lost as fully open, and rejects a fully_closed stamp while a scope is open (so it cannot block re-opening); resuming from the stigma reproduces the full trace with 0 mismatches (C5). Prior invariant intact: 0 mismatches over 2000 steps and the prior falsifier still passes. Simulation only.",
+  "demo_path": "/mnt/c/Users/ccoulter/VRE-Consolidated/koppa-math/panel/seats/A/nonclosure_checks.py",
+  "bottom_line": "Non-closure adds to the prior result: the default 2000-step path performs 0 CLOSE operations and is open throughout, yet the 4 boundary steps are still observable with koppa retained and recovered from \u03c0 alone (C2, tamper-evident chain). Closure only enters when a consumer opts in: one open anchor gives three distinct outcomes (retain koppa=5, collapse zero=0, halt=refused) and no closure is available where a!=0 (C1). A10 becomes local/optional: CLOSE leaves (a,b,koppa) intact, REOPEN is a new epoch that retains the receipt in \u03c0, clears the active receipt, and does NOT choose the new public state \u2014 A9 recomputes it from anchor+shift ((1,12) \u2192 12) and it differs the closed policy value, while matching the naive replay (C4). Re-opening a superseded receipt is undefined and receipt rewrites are detectable. Partiality is explicit (eager resolve undefined at exactly the 4 boundary steps, koppa retained, no coercion) and the observation is productive: prefix-stable with or without future shifts (C3). Partial closure has a natural state here: 1/0dx is division closed at (0,5) with ratio.value open \u2014 a stigma records that split (scope, value, receipt, epoch, \u03c0-length), is rebuilt from \u03c0 + state so it is not lost as fully open, and rejects a fully_closed stamp while a scope is open (so it cannot block re-opening); resuming from the stigma reproduces the full trace with 0 mismatches (C5). Prior invariant intact: 0 mismatches over 2000 steps and the prior falsifier still passes. Simulation only.",
   "falsifier": {
     "what_could_fail": "if the three closure policies ever collapsed to one outcome, if closure were available where a!=0, if a boundary datum were lost or a \u03c0 replay diverged, if the default trace ever emitted a CLOSE, if the eager resolve were defined at a==0, if any non-exact value appeared, if a prefix depended on future shifts, if REOPEN chose the new state instead of recomputing it, if the single-reopen law were violated, if a receipt rewrite left the digest unchanged, if a stigma claimed full closure while a scope was open, if resume from a stigma diverged from the full trace, or if a stigma were not rebuildable from \u03c0 + state.",
     "control_that_must_fire": "C1 halt refused + not_required control (no closure at a!=0); C2 \u03c0 replay == 4 boundary events and tamper detection; C3 eager-undefined set == boundary set; C4 single-reopen returns ok=False and A9 value != closed policy value while matching the naive replay; C5 a fully_closed stamp on a boundary is rejected, the legit full closure on a resolved anchor validates, and resume from the stigma has 0 mismatches.",

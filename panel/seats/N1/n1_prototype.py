@@ -28,8 +28,8 @@ ANCHORED (koppa-style) representation of one dx sample:
     dx = q*d + r
     q = floor(dx/d)                  quotient, anchor-aligned coarse part
     r = dx - q*d                     retained remainder, r in [0,d)
-    kappa_floor = r                  signed distance to the lower anchor
-    kappa_ceil  = r - d              signed distance to the upper anchor
+    koppa_floor = r                  signed distance to the lower anchor
+    koppa_ceil  = r - d              signed distance to the upper anchor
     tie         r == d/2 exactly     quotient ambiguous -> non-closure
     zero_kind   provenance of an exact zero remainder:
                 'shared' (equal operands cancelled) | 'independent' (one side
@@ -119,11 +119,11 @@ def build_model(T, seed, A=1.0, f_signal=0.01, dc=0.25,
 # --------------------------------------------------------------------------
 # anchored representation
 # --------------------------------------------------------------------------
-# shared kappa-core wiring: anchor via kappa_core (core_kappa_wiring.anchor_split_frac),
+# shared koppa-core wiring: anchor via koppa_core (core_koppa_wiring.anchor_split_frac),
 # plus typed-zero-provenance evidence -- import, don't re-derive
 _w = os.path.dirname(os.path.abspath(__file__))
 for _ in range(8):
-    if os.path.exists(os.path.join(_w, 'core_kappa_wiring.py')):
+    if os.path.exists(os.path.join(_w, 'core_koppa_wiring.py')):
         break
     _parent = os.path.dirname(_w)
     if _parent == _w:
@@ -131,8 +131,8 @@ for _ in range(8):
     _w = _parent
 if _w not in sys.path:
     sys.path.insert(0, _w)
-from core_kappa_wiring import anchor_split_frac as anchor_split  # noqa: E402
-from core_kappa_wiring import (  # noqa: E402
+from core_koppa_wiring import anchor_split_frac as anchor_split  # noqa: E402
+from core_koppa_wiring import (  # noqa: E402
     typed_key_zero, resolve_typed, Prov, ZeroSource, signed_zero_typed_distinct,
 )
 
@@ -468,14 +468,14 @@ def exp3():
     q, r, kf, kc, tie = anchor_split(v_tie, d_tie)
     checks.append({
         "case": "exact_tie_nonclosure",
-        "detail": "value exactly at the midpoint: quotient/kappa datum is ambiguous",
+        "detail": "value exactly at the midpoint: quotient/koppa datum is ambiguous",
         "value": v_tie,
         "anchor": d_tie,
         "quotient_floor": q,
         "remainder": r,
         "tie": tie,
-        "kappa_floor": kf,
-        "kappa_ceil": kc,
+        "koppa_floor": kf,
+        "koppa_ceil": kc,
         "bracket": [q * d_tie, (q + 1) * d_tie],
         "report_bracket_not_point": tie,
         "pass": tie and abs(abs(kf) - abs(kc)) < 1e-15
@@ -500,8 +500,8 @@ def exp3():
     })
 
     checks.append({
-        "case": "typed_provenance_core_kappa_zeros",
-        "detail": "kappa_core.zeros typed zero keys / resolution (imported, not re-derived)",
+        "case": "typed_provenance_core_koppa_zeros",
+        "detail": "koppa_core.zeros typed zero keys / resolution (imported, not re-derived)",
         "core_typed_key_intrinsic": [ZeroSource.INTRINSIC.value, 0],
         "core_typed_key_inherited_shared": [ZeroSource.INHERITED_SHARED.value, 0],
         "core_keys_distinct_intrinsic_vs_inherited_shared":
@@ -759,7 +759,7 @@ def main():
         "application": (
             "Signal/estimator designer working a differential or increment measurement "
             "where a dx term carries both a primary signal and noise. The anchored form "
-            "(quotient q, retained remainder r, zero-boundary datum kappa, typed zero "
+            "(quotient q, retained remainder r, zero-boundary datum koppa, typed zero "
             "provenance) is a representation that keeps the sub-anchor part instead of "
             "folding it into one collapsed number."
         ),
@@ -779,7 +779,7 @@ def main():
                     "variance, remainder variance over d^2, and whether d < sigma_ind (the "
                     "condition for r to be noise-dominated rather than signal-dominated)."
                 ),
-                "exact_formula": "dx = q*d + r, q=floor(dx/d), r in [0,d); C=q*d; C'=q*d+r; kappa_floor=r, kappa_ceil=r-d",
+                "exact_formula": "dx = q*d + r, q=floor(dx/d), r in [0,d); C=q*d; C'=q*d+r; koppa_floor=r, koppa_ceil=r-d",
                 "result": "see exp1 rows: collapse error == RMS(r); recon error ~1e-16; var(r)/d^2 moves off 1/12 as d grows past sigma_ind",
                 "falsifier": (
                     "If anchored reconstruction error is not ~0 (q*d+r does not reproduce dx to "
@@ -877,7 +877,7 @@ def main():
             "that discards the remainder is the same baseline. These are correct baselines, not "
             "strawmen: the q*d+r split itself is a decomposition any careful method has, and "
             "shared-noise cancellation in a difference is standard. What the anchored representation "
-            "adds beyond that: r and kappa are first-class typed objects (measurable, attributable, "
+            "adds beyond that: r and koppa are first-class typed objects (measurable, attributable, "
             "kept open), exact zeros carry provenance, and an ambiguous tie yields a bracket rather "
             "than a forced point."
         ),
@@ -904,7 +904,7 @@ def main():
         ),
         "bottom_line": (
             "The anchored representation carries exactly what the collapse discards: the retained "
-            "remainder r and the boundary datum kappa, with typed provenance on exact zeros. Collapse "
+            "remainder r and the boundary datum koppa, with typed provenance on exact zeros. Collapse "
             "error equals the remainder RMS by construction and anchored reconstruction is exact to "
             "floating point. But the remainder's variance is not a noise meter: it saturates at "
             "d^2/12 and is amplitude-blind (flat from sigma_ind 0.02 to 1.0), so a noise floor must "

@@ -21,9 +21,9 @@ estimator, each compared with a correct baseline:
 1. **Noise elimination** by differencing against an ideal reference: the shared
    ambient term cancels exactly; only independent noise survives.
 2. **Remainder retention** through an anchored representation `dx = q*L + r` with
-   a signed nearest-anchor residual `kappa`: the quotient is the coarse grid
+   a signed nearest-anchor residual `koppa`: the quotient is the coarse grid
    count, the remainder is the sub-anchor information a collapse destroys, and
-   `kappa` carries the sign/direction (including signed zero).
+   `koppa` carries the sign/direction (including signed zero).
 3. **Attribution** of the residual to typed actor provenance (actor offset,
    actor scale, shared-drift leak, independent noise, intrinsic vs inherited
    zero), so equal values or equal zeros from different actors are not conflated.
@@ -66,11 +66,11 @@ dx_i(t) = raw_i(t) - raw_0(t)
 ```
 dx = q*L + r          q = floor(dx / L)   integer quotient (anchor grid)
       r = dx - q*L    retained remainder, r in [0, L)
-kappa = dx - round(dx / L)*L    signed nearest-anchor residual, |kappa| <= L/2
+koppa = dx - round(dx / L)*L    signed nearest-anchor residual, |koppa| <= L/2
 ```
 
 `L = 1.0` span. `q` is the coarse count; `r` is the sub-anchor remainder;
-`kappa` carries the sign of the offset from the nearest anchor and preserves
+`koppa` carries the sign of the offset from the nearest anchor and preserves
 `-0.0` vs `+0.0` (the sign bit of `r` is stored, not lost by `==`).
 
 **Estimator** — per actor, OLS on the common design `X = [1, S, u]`:
@@ -187,7 +187,7 @@ Key readings:
 
 | edge | value-only key | typed provenance | mechanism / status |
 |---|---|---|---|
-| E1 signed zero anchor | `dict` length 1 for `{0.0:'A1', -0.0:'A2'}` | length 2 | `-0.0` keeps `r_sign = -1`, `kappa = -0.0`, `zero_kind = negative_zero`; `0.0 == -0.0` is true, so a float key conflates them |
+| E1 signed zero anchor | `dict` length 1 for `{0.0:'A1', -0.0:'A2'}` | length 2 | `-0.0` keeps `r_sign = -1`, `koppa = -0.0`, `zero_kind = negative_zero`; `0.0 == -0.0` is true, so a float key conflates them |
 | E2 zero provenance | length 1 for three exact zeros | length 3 | one `intrinsic_zero` (A1) + one `inherited_shared_zero` realization across A2/A3; the typed key records the zero's provenance instead of counting three independent zeros |
 | E3 identical residuals | length 2 for `[0.25, 0.25, -0.25]` | length 3 | A1/A2 share a residual value; the value key overwrites, the provenance key keeps both |
 | E4 signed-zero division | stdlib raises `ZeroDivisionError` for both signs; numpy gives `-inf` for `1/-0.0` and `+inf` for `1/0.0` | sign-aware path checks the sign bit | the observable difference is the sign of the infinity; a value-only zero test cannot see it |
@@ -243,7 +243,7 @@ resolve an unmodeled actor that shares a signature with a modeled regressor.**
 ## 6. Edges by internal mechanism and status
 
 - **Signed zero.** `anchor_split` computes `r = x - floor(x/L)*L`; for `x = -0.0`
-  this yields `r = -0.0` and `kappa = -0.0` while `0.0 == -0.0` is true. A
+  this yields `r = -0.0` and `koppa = -0.0` while `0.0 == -0.0` is true. A
   float-keyed store collapses them (E1: dict length 1); a key including the sign
   bit and zero kind keeps them (length 2). Division by the signed zero gives
   `-inf` vs `+inf` in IEEE-754/numpy (E4); stdlib raises for both. Status:
@@ -304,7 +304,7 @@ actors. Real multi-actor fusion may have time-varying topology, correlated
 noise, and properties that are not linear in `S`/`u`.
 
 **Future instrument (not built here):** a fusion service whose telemetry
-contract carries the anchored triple `(q, r, kappa)` plus a typed provenance
+contract carries the anchored triple `(q, r, koppa)` plus a typed provenance
 header per sample, so the receiver can retain the remainder instead of collapsing
 to a count, attach per-actor stamps, and emit `bracket` / `inconsistent`
 messages with the null-space family and prior box rather than a bare point. The

@@ -1,7 +1,7 @@
 {
-  "application": "Signal/estimator designer working a differential or increment measurement where a dx term carries both a primary signal and noise. The anchored form (quotient q, retained remainder r, zero-boundary datum kappa, typed zero provenance) is a representation that keeps the sub-anchor part instead of folding it into one collapsed number.",
-  "baseline": "Collapsed scalar C = q*d (remainder discarded) and a naive moving-average low-pass of dx whose residual is computed but not retained as a typed object; a full recompute that discards the remainder is the same baseline. These are correct baselines, not strawmen: the q*d+r split itself is a decomposition any careful method has, and shared-noise cancellation in a difference is standard. What the anchored representation adds beyond that: r and kappa are first-class typed objects (measurable, attributable, kept open), exact zeros carry provenance, and an ambiguous tie yields a bracket rather than a forced point.",
-  "bottom_line": "The anchored representation carries exactly what the collapse discards: the retained remainder r and the boundary datum kappa, with typed provenance on exact zeros. Collapse error equals the remainder RMS by construction and anchored reconstruction is exact to floating point. But the remainder's variance is not a noise meter: it saturates at d^2/12 and is amplitude-blind (flat from sigma_ind 0.02 to 1.0), so a noise floor must be read by a differencing estimator, which tracks 2*sigma_ind^2 across a wide range. Separation of two actors is possible when their regressors are not collinear: different bands or a phase offset recover both coefficients, while a collinear split (same frequency and phase) is underdetermined and the correct output is a bracket, not a point. The remainder carries primary content when the primary is fast or a drift is collinear with it, so treating r as pure noise fabricates signal loss there. Provenance typing adds measurable separation only when a shared term is present. SPECULATIVE (future instrument): per-actor attribution and using the remainder to isolate other actors' properties buried in dx noise are the N3/N4 program, not demonstrated here; where actor regressors are collinear the correct output remains a bracket.",
+  "application": "Signal/estimator designer working a differential or increment measurement where a dx term carries both a primary signal and noise. The anchored form (quotient q, retained remainder r, zero-boundary datum koppa, typed zero provenance) is a representation that keeps the sub-anchor part instead of folding it into one collapsed number.",
+  "baseline": "Collapsed scalar C = q*d (remainder discarded) and a naive moving-average low-pass of dx whose residual is computed but not retained as a typed object; a full recompute that discards the remainder is the same baseline. These are correct baselines, not strawmen: the q*d+r split itself is a decomposition any careful method has, and shared-noise cancellation in a difference is standard. What the anchored representation adds beyond that: r and koppa are first-class typed objects (measurable, attributable, kept open), exact zeros carry provenance, and an ambiguous tie yields a bracket rather than a forced point.",
+  "bottom_line": "The anchored representation carries exactly what the collapse discards: the retained remainder r and the boundary datum koppa, with typed provenance on exact zeros. Collapse error equals the remainder RMS by construction and anchored reconstruction is exact to floating point. But the remainder's variance is not a noise meter: it saturates at d^2/12 and is amplitude-blind (flat from sigma_ind 0.02 to 1.0), so a noise floor must be read by a differencing estimator, which tracks 2*sigma_ind^2 across a wide range. Separation of two actors is possible when their regressors are not collinear: different bands or a phase offset recover both coefficients, while a collinear split (same frequency and phase) is underdetermined and the correct output is a bracket, not a point. The remainder carries primary content when the primary is fast or a drift is collinear with it, so treating r as pure noise fabricates signal loss there. Provenance typing adds measurable separation only when a shared term is present. SPECULATIVE (future instrument): per-actor attribution and using the remainder to isolate other actors' properties buried in dx noise are the N3/N4 program, not demonstrated here; where actor regressors are collinear the correct output remains a bracket.",
   "demo_path": "python3 n1_prototype.py  (exit 0, deterministic, byte-identical re-run). E1: collapse RMS equals the discarded remainder RMS while anchored recon is ~1e-16. E2a: the lag-difference estimator tracks 2*sigma_ind^2 while the remainder variance does not. E2b: RMSE against s rises with drift amplitude and separable_by_local_filter goes false. E3: typed zeros and the bracket at a tie. E4: 2D differential. E5: corr(r,s) and r2 rise as the same-band drift grows.",
   "end_user": "Signal/estimator designer: choosing a representation and a filter for a differential measurement, and needing to know how much of dx is primary signal vs increment noise, whether the remainder is trustworthy as a noise carrier, and when the split is underdetermined.",
   "falsifier": "The anchored representation does NOT help if: (a) primary and increment regressors are collinear so the split is not identifiable - the honest output is a bracket and any point estimate is fabrication; (b) the estimator discards r before estimating noise (collapse-then-estimate), making baseline and koppa path identical by construction; (c) there is no shared term, so provenance typing has nothing to resolve; (d) d is chosen so r carries primary signal, making the noise-carrier label wrong; or (e) Var(r) is used as a noise meter - it saturates at d^2/12 and cannot resolve sigma. Concrete: if the collinear case returns a point estimate instead of a bracket, if the lag-difference estimate misses 2*sigma_ind^2 by more than Monte-Carlo error, if r2_vs_primary is large for slow+white noise, or if anchored primary RMSE is not better than the best collapse/low-pass baseline beyond Monte-Carlo error, the separation claim fails for that configuration.",
@@ -324,9 +324,9 @@
           0.25
         ],
         "case": "exact_tie_nonclosure",
-        "detail": "value exactly at the midpoint: quotient/kappa datum is ambiguous",
-        "kappa_ceil": -0.125,
-        "kappa_floor": 0.125,
+        "detail": "value exactly at the midpoint: quotient/koppa datum is ambiguous",
+        "koppa_ceil": -0.125,
+        "koppa_floor": 0.125,
         "pass": true,
         "quotient_floor": 0,
         "remainder": 0.125,
@@ -345,7 +345,7 @@
         "report_bracket_open": true
       },
       {
-        "case": "typed_provenance_core_kappa_zeros",
+        "case": "typed_provenance_core_koppa_zeros",
         "core_keys_distinct_intrinsic_vs_inherited_shared": true,
         "core_typed_key_inherited_shared": [
           "inherited_shared",
@@ -355,7 +355,7 @@
           "intrinsic",
           0
         ],
-        "detail": "kappa_core.zeros typed zero keys / resolution (imported, not re-derived)",
+        "detail": "koppa_core.zeros typed zero keys / resolution (imported, not re-derived)",
         "pass": true,
         "resolve_independent": [
           "indeterminate"
@@ -455,7 +455,7 @@
   },
   "use_cases": [
     {
-      "exact_formula": "dx = q*d + r, q=floor(dx/d), r in [0,d); C=q*d; C'=q*d+r; kappa_floor=r, kappa_ceil=r-d",
+      "exact_formula": "dx = q*d + r, q=floor(dx/d), r in [0,d); C=q*d; C'=q*d+r; koppa_floor=r, koppa_ceil=r-d",
       "falsifier": "If anchored reconstruction error is not ~0 (q*d+r does not reproduce dx to floating point), or collapse error is not equal to RMS(r), the decomposition claim fails. If var(r)/d^2 does not move away from 1/12 as d exceeds sigma_ind, the noise-carrier condition is wrong.",
       "id": "N1-U1 anchor-scale sweep",
       "result": "see exp1 rows: collapse error == RMS(r); recon error ~1e-16; var(r)/d^2 moves off 1/12 as d grows past sigma_ind",

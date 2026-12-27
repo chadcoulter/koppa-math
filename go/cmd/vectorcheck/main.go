@@ -12,7 +12,7 @@ import (
 	"sort"
 	"strings"
 
-	"koppa/core/kappa"
+	"koppa/core/koppa"
 )
 
 type number = json.Number
@@ -202,14 +202,14 @@ func argList(args []any, i int) []float64 {
 	return out
 }
 
-func parseZeroSource(s string) kappa.ZeroSource {
+func parseZeroSource(s string) koppa.ZeroSource {
 	switch s {
 	case "intrinsic":
-		return kappa.ZIntrinsic
+		return koppa.ZIntrinsic
 	case "inherited_shared":
-		return kappa.ZInheritedShared
+		return koppa.ZInheritedShared
 	}
-	return kappa.ZInheritedIndependent
+	return koppa.ZInheritedIndependent
 }
 
 // runOp dispatches an op to the Go core and returns the canonical output.
@@ -217,41 +217,41 @@ func runOp(op string, args []any) (any, error) {
 	switch op {
 	// anchor
 	case "div_anchor":
-		q, r := kappa.DivAnchor(argInt(args, 0), argInt(args, 1))
+		q, r := koppa.DivAnchor(argInt(args, 0), argInt(args, 1))
 		return map[string]any{"q": q, "r": r}, nil
 	case "division_identity":
-		return kappa.DivisionIdentity(argInt(args, 0), argInt(args, 1)), nil
+		return koppa.DivisionIdentity(argInt(args, 0), argInt(args, 1)), nil
 	case "one_over_zero_dx":
-		a := kappa.OneOverZeroDX(argInt(args, 0), argInt(args, 1))
-		return map[string]any{"q": a.Q, "r": a.R, "kappa": a.Kappa}, nil
+		a := koppa.OneOverZeroDX(argInt(args, 0), argInt(args, 1))
+		return map[string]any{"q": a.Q, "r": a.R, "koppa": a.Koppa}, nil
 	case "zero_over_zero_dx":
-		a := kappa.ZeroOverZeroDX(argInt(args, 0))
-		return map[string]any{"q": a.Q, "r": a.R, "kappa": a.Kappa}, nil
+		a := koppa.ZeroOverZeroDX(argInt(args, 0))
+		return map[string]any{"q": a.Q, "r": a.R, "koppa": a.Koppa}, nil
 	case "division_identity_at_zero":
-		return kappa.DivisionIdentityAtZero(argInt(args, 0)), nil
+		return koppa.DivisionIdentityAtZero(argInt(args, 0)), nil
 	case "one_over_zero_injective":
-		return kappa.OneOverZeroInjective(argInt(args, 0), argInt(args, 1), argInt(args, 2)), nil
-	case "kappa_distinguished":
-		return kappa.KappaDistinguished(argInt(args, 0), argInt(args, 1), argInt(args, 2), argInt(args, 3)), nil
-	case "nonzero_kappa_is_not_collapsed":
-		return kappa.NonzeroKappaIsNotCollapsed(argInt(args, 0), argInt(args, 1), argInt(args, 2)), nil
+		return koppa.OneOverZeroInjective(argInt(args, 0), argInt(args, 1), argInt(args, 2)), nil
+	case "koppa_distinguished":
+		return koppa.KoppaDistinguished(argInt(args, 0), argInt(args, 1), argInt(args, 2), argInt(args, 3)), nil
+	case "nonzero_koppa_is_not_collapsed":
+		return koppa.NonzeroKoppaIsNotCollapsed(argInt(args, 0), argInt(args, 1), argInt(args, 2)), nil
 	case "collapse_recombines_exact":
-		return kappa.CollapseRecombinesExact(argInt(args, 0), argInt(args, 1)), nil
+		return koppa.CollapseRecombinesExact(argInt(args, 0), argInt(args, 1)), nil
 	// zeros
 	case "resolve_typed":
 		tag := argString(args, 0)
-		var p kappa.Prov
+		var p koppa.Prov
 		switch tag {
 		case "shared":
-			p = kappa.ProvShared
+			p = koppa.ProvShared
 		case "independent":
-			p = kappa.ProvIndependent
+			p = koppa.ProvIndependent
 		case "nonzero":
-			p = kappa.ProvNonzero
+			p = koppa.ProvNonzero
 		default:
-			p = kappa.ProvNone
+			p = koppa.ProvNone
 		}
-		res := kappa.ResolveTyped(p, argInt(args, 1), argInt(args, 2))
+		res := koppa.ResolveTyped(p, argInt(args, 1), argInt(args, 2))
 		out := map[string]any{"result": res.Kind}
 		if res.Kind != "indeterminate" {
 			out["U"] = res.U
@@ -259,49 +259,49 @@ func runOp(op string, args []any) (any, error) {
 		}
 		return out, nil
 	case "value_key_zero":
-		return kappa.ValueKeyZero(), nil
+		return koppa.ValueKeyZero(), nil
 	case "typed_key_zero":
 		s := parseZeroSource(argString(args, 0))
-		src2, val := kappa.TypedKeyZero(s)
+		src2, val := koppa.TypedKeyZero(s)
 		return map[string]any{"source": src2.String(), "value": val}, nil
 	case "typed_vs_value_key_conflates":
-		return kappa.TypedVsValueKeyConflates(parseZeroSource(argString(args, 0)), parseZeroSource(argString(args, 1))), nil
+		return koppa.TypedVsValueKeyConflates(parseZeroSource(argString(args, 0)), parseZeroSource(argString(args, 1))), nil
 	case "sz_value_key":
-		return kappa.SzValueKey(kappa.Sz{Val: argInt(args, 0), Sign: argBool(args, 1)}), nil
+		return koppa.SzValueKey(koppa.Sz{Val: argInt(args, 0), Sign: argBool(args, 1)}), nil
 	case "sz_typed_key":
-		v, s := kappa.SzTypedKey(kappa.Sz{Val: argInt(args, 0), Sign: argBool(args, 1)})
+		v, s := koppa.SzTypedKey(koppa.Sz{Val: argInt(args, 0), Sign: argBool(args, 1)})
 		return map[string]any{"val": v, "sign": s}, nil
 	case "signed_zero_value_eq":
-		return kappa.SignedZeroValueEq(kappa.Sz{Val: argInt(args, 0), Sign: argBool(args, 1)}, kappa.Sz{Val: argInt(args, 2), Sign: argBool(args, 3)}), nil
+		return koppa.SignedZeroValueEq(koppa.Sz{Val: argInt(args, 0), Sign: argBool(args, 1)}, koppa.Sz{Val: argInt(args, 2), Sign: argBool(args, 3)}), nil
 	case "signed_zero_typed_distinct":
-		return kappa.SignedZeroTypedDistinct(kappa.Sz{Val: argInt(args, 0), Sign: argBool(args, 1)}, kappa.Sz{Val: argInt(args, 2), Sign: argBool(args, 3)}), nil
+		return koppa.SignedZeroTypedDistinct(koppa.Sz{Val: argInt(args, 0), Sign: argBool(args, 1)}, koppa.Sz{Val: argInt(args, 2), Sign: argBool(args, 3)}), nil
 	case "recip_zero_sign":
-		return kappa.RecipZeroSign(kappa.Sz{Val: 0, Sign: argBool(args, 0)}), nil
+		return koppa.RecipZeroSign(koppa.Sz{Val: 0, Sign: argBool(args, 0)}), nil
 	case "recip_zero_distinguishes_signed":
-		return kappa.RecipZeroDistinguishesSigned(kappa.Sz{Val: 0, Sign: argBool(args, 0)}, kappa.Sz{Val: 0, Sign: argBool(args, 1)}), nil
+		return koppa.RecipZeroDistinguishesSigned(koppa.Sz{Val: 0, Sign: argBool(args, 0)}, koppa.Sz{Val: 0, Sign: argBool(args, 1)}), nil
 	// nonclosure
 	case "obs_sum":
-		return kappa.ObsSum([2]int64{argInt(args, 0), argInt(args, 1)}), nil
+		return koppa.ObsSum([2]int64{argInt(args, 0), argInt(args, 1)}), nil
 	case "norm":
-		return kappa.Norm([2]int64{argInt(args, 0), argInt(args, 1)}), nil
+		return koppa.Norm([2]int64{argInt(args, 0), argInt(args, 1)}), nil
 	case "min_norm_zero_fiber":
-		return canonical(kappa.MinNormZeroFiber()), nil
+		return canonical(koppa.MinNormZeroFiber()), nil
 	case "null_direction_invisible":
-		return canonical(kappa.NullDirectionInvisible()), nil
+		return canonical(koppa.NullDirectionInvisible()), nil
 	case "classify_2x2":
 		m := [4]int64{argInt(args, 0), argInt(args, 1), argInt(args, 2), argInt(args, 3)}
 		y := [2]int64{argInt(args, 4), argInt(args, 5)}
 		b := [2]int64{argInt(args, 6), argInt(args, 7)}
-		st, rep := kappa.Classify2x2(m, y, b)
+		st, rep := koppa.Classify2x2(m, y, b)
 		out := map[string]any{"state": st.String()}
 		switch st {
-		case kappa.Determined:
+		case koppa.Determined:
 			sol := make([]any, 2)
 			for i, r := range *rep.Solution {
 				sol[i] = map[string]any{"num": r.Num().Int64(), "den": r.Denom().Int64()}
 			}
 			out["solution"] = sol
-		case kappa.Bracket:
+		case koppa.Bracket:
 			nd := make([]any, 2)
 			nd[0], nd[1] = rep.NullDirection[0], rep.NullDirection[1]
 			out["null_direction"] = nd
@@ -331,23 +331,23 @@ func runOp(op string, args []any) (any, error) {
 		}
 		return out, nil
 	case "four_states_demo":
-		return canonical(kappa.FourStatesDemo()), nil
+		return canonical(koppa.FourStatesDemo()), nil
 	// retention (exact rationals)
 	case "anchor_split":
 		value := new(big.Rat).SetFrac64(argInt(args, 0), argInt(args, 1))
 		d := new(big.Rat).SetFrac64(argInt(args, 2), argInt(args, 3))
-		q, r, kf, kc, tie := kappa.AnchorSplit(value, d)
+		q, r, kf, kc, tie := koppa.AnchorSplit(value, d)
 		return map[string]any{
 			"q":              q,
 			"r":              map[string]any{"num": r.Num().Int64(), "den": r.Denom().Int64()},
-			"kappa_floor":    map[string]any{"num": kf.Num().Int64(), "den": kf.Denom().Int64()},
-			"kappa_ceil":     map[string]any{"num": kc.Num().Int64(), "den": kc.Denom().Int64()},
+			"koppa_floor":    map[string]any{"num": kf.Num().Int64(), "den": kf.Denom().Int64()},
+			"koppa_ceil":     map[string]any{"num": kc.Num().Int64(), "den": kc.Denom().Int64()},
 			"tie":            tie,
 		}, nil
 	case "anchor_split_recombines":
 		value := new(big.Rat).SetFrac64(argInt(args, 0), argInt(args, 1))
 		d := new(big.Rat).SetFrac64(argInt(args, 2), argInt(args, 3))
-		q, r, _, _, _ := kappa.AnchorSplit(value, d)
+		q, r, _, _, _ := koppa.AnchorSplit(value, d)
 		qd := new(big.Rat).Mul(new(big.Rat).SetInt64(q), d)
 		return new(big.Rat).Add(qd, r).Cmp(value) == 0, nil
 	// retention (float / tolerance)
@@ -357,7 +357,7 @@ func runOp(op string, args []any) (any, error) {
 			vals[i] = argFloat(args, i)
 		}
 		d := argFloat(args, len(args)-1)
-		return canonical(kappa.CollapseIdentityDemo(vals, d)), nil
+		return canonical(koppa.CollapseIdentityDemo(vals, d)), nil
 	case "saturation_demo":
 		T := int(argInt(args, 0))
 		seed := argInt(args, 1)
@@ -366,32 +366,32 @@ func runOp(op string, args []any) (any, error) {
 		for i := range sigmas {
 			sigmas[i] = argFloat(args, 3+i)
 		}
-		return canonical(kappa.SaturationDemo(T, uint64(seed), sigmas, d)), nil
+		return canonical(koppa.SaturationDemo(T, uint64(seed), sigmas, d)), nil
 	case "build_increment":
 		T := int(argInt(args, 0))
 		seed := uint64(argInt(args, 1))
 		sigma := argFloat(args, 2)
-		return canonical(kappa.BuildIncrement(T, seed, sigma)), nil
+		return canonical(koppa.BuildIncrement(T, seed, sigma)), nil
 	case "variance":
-		return canonical(kappa.Variance(argList(args, 0))), nil
+		return canonical(koppa.Variance(argList(args, 0))), nil
 	case "rmse":
-		return canonical(kappa.RMSE(argList(args, 0), argList(args, 1))), nil
+		return canonical(koppa.RMSE(argList(args, 0), argList(args, 1))), nil
 	case "first_difference_noise_var":
-		return canonical(kappa.FirstDifferenceNoiseVar(argList(args, 0))), nil
+		return canonical(koppa.FirstDifferenceNoiseVar(argList(args, 0))), nil
 	case "collapse_vs_anchor":
 		values := argList(args, 0)
 		d := argFloat(args, 1)
-		coll, full, rs := kappa.CollapseVsAnchor(kappa.RatSlice(values), kappa.RatFromFloat(d))
+		coll, full, rs := koppa.CollapseVsAnchor(koppa.RatSlice(values), koppa.RatFromFloat(d))
 		return canonical(map[string]any{
-			"coll": kappa.ToFloatSlice(coll),
-			"full": kappa.ToFloatSlice(full),
-			"rs":   kappa.ToFloatSlice(rs),
+			"coll": koppa.ToFloatSlice(coll),
+			"full": koppa.ToFloatSlice(full),
+			"rs":   koppa.ToFloatSlice(rs),
 		}), nil
 	case "cost_of_discarding":
 		values := argList(args, 0)
 		target := argList(args, 1)
 		d := argFloat(args, 2)
-		delta, mseC, mseF := kappa.CostOfDiscarding(values, target, d)
+		delta, mseC, mseF := koppa.CostOfDiscarding(values, target, d)
 		return canonical(map[string]any{"delta": delta, "mse_c": mseC, "mse_f": mseF}), nil
 	}
 	return nil, fmt.Errorf("unknown op %q", op)

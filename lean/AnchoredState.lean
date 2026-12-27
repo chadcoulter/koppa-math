@@ -80,6 +80,17 @@ theorem nonzero_koppa_is_not_collapsed {q r koppa : Int} (h : koppa ≠ 0) :
     ({ q := q, r := r, koppa := koppa } : Anchor) ≠ { q := q, r := r, koppa := 0 } :=
   koppa_distinguished h
 
+/-- An anchor with a nonzero retained remainder is not the collapsed zero anchor
+even when `koppa = 0`: at a zero divisor the quotient is 0 but `r = n` is still
+retained, so `n/0dx` is never collapsed. -/
+theorem nonzero_remainder_is_not_collapsed {q r koppa : Int} (h : r ≠ 0) :
+    ({ q := q, r := r, koppa := koppa } : Anchor) ≠ { q := q, r := 0, koppa := 0 } := by
+  intro heq
+  have hr : r = 0 := by
+    have := congrArg Anchor.r heq
+    simpa using this
+  exact h hr
+
 /-- Part B: the A10 closure-layer configuration, simplified to the fields the laws need:
 epoch `k`, phase (OPEN/CLOSED), the active receipt (id = epoch, none when open) and its epoch,
 the evidence horizon `h`, accumulated provenance `P` (event ids), and the per-scope

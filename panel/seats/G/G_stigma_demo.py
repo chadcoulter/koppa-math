@@ -39,10 +39,10 @@ class Num:
     def __repr__(self): return f"Num({self.n})"
 
 class Bnd:
-    __slots__ = ("rem", "kappa")
-    def __init__(self, rem, kappa): self.rem = rem; self.kappa = kappa
-    def __eq__(self, o): return isinstance(o, Bnd) and self.rem == o.rem and self.kappa == o.kappa
-    def __repr__(self): return f"Bnd(rem={self.rem},kappa={self.kappa})"
+    __slots__ = ("rem", "koppa")
+    def __init__(self, rem, koppa): self.rem = rem; self.koppa = koppa
+    def __eq__(self, o): return isinstance(o, Bnd) and self.rem == o.rem and self.koppa == o.koppa
+    def __repr__(self): return f"Bnd(rem={self.rem},koppa={self.koppa})"
 
 def is_num(v): return isinstance(v, Num)
 def is_bot(v): return isinstance(v, Bot)
@@ -52,7 +52,7 @@ def fp(*vals):
     parts = []
     for v in vals:
         if isinstance(v, Num): parts.append(f"N:{v.n}")
-        elif isinstance(v, Bnd): parts.append(f"B:{v.rem}/{v.kappa}")
+        elif isinstance(v, Bnd): parts.append(f"B:{v.rem}/{v.koppa}")
         else: parts.append("Bot")
     return hashlib.sha256("|".join(parts).encode()).hexdigest()[:16]
 
@@ -79,7 +79,7 @@ def apply_op(op, avals):
         if is_bot(a) or is_bot(b): return BOT
         if is_bnd(a) or is_bnd(b): return Bnd(0, 0)
         if b.n == 0:
-            return Bnd(a.n, 0 if a.n == 0 else 1)  # 0/0 vs nonzero/0 via kappa
+            return Bnd(a.n, 0 if a.n == 0 else 1)  # 0/0 vs nonzero/0 via koppa
         return Num(a.n / b.n)
     raise ValueError(op)
 

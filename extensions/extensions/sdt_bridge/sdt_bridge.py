@@ -1,19 +1,19 @@
-"""E13 — SDT Bridge: koppa-math κ origin algebra ↔ SDT Engine ϟ/Ϟ kinematic bridge.
+"""E13 — SDT Bridge: koppa-math koppa origin algebra ↔ SDT Engine ϟ/Ϟ kinematic bridge.
 
 This extension surveys the structural correspondence between:
-- koppa-math: κ = (origin, value) with typed zero provenance, anchor_split floor law
+- koppa-math: koppa = (origin, value) with typed zero provenance, anchor_split floor law
 - SDT Engine: ϟ = c/v (dimensionless kinematic ratio), Ϟ = R/ϟ² (c-boundary length),
   discrete↔continuous anchor law, z·ϟ²=1 closure
 
 Key questions:
-1. Does κ's anchor_split(v, d) = floor(v/d) match SDT's discrete↔continuous anchor law?
-2. Can κ's origin dispatch (shared cancels / independent indeterminate / nonzero retains)
+1. Does koppa's anchor_split(v, d) = floor(v/d) match SDT's discrete↔continuous anchor law?
+2. Can koppa's origin dispatch (shared cancels / independent indeterminate / nonzero retains)
    model SDT's typed zero provenance at physical scales?
-3. Does κ's ordered FIELD on determinate κ (ℚ-valued) correspond to SDT's ϟ-hierarchy
+3. Does koppa's ordered FIELD on determinate koppa (ℚ-valued) correspond to SDT's ϟ-hierarchy
    across 22 orders of magnitude (proton ϟ=0.5464 → galaxy ϟ~10⁶)?
 
 Verification:
-- Lean kernel-checks the κ structural layer (propagation / determinacy / origin-combination)
+- Lean kernel-checks the koppa structural layer (propagation / determinacy / origin-combination)
 - Python verifies physical scales against SDT Engine laws.hpp constants
 - Falsifier: any physical scale where anchor_split deviates from SDT's floor decomposition
 """
@@ -26,9 +26,12 @@ from fractions import Fraction
 from typing import Literal, get_args
 
 # Import koppa-math core
-from ..core import anchor_split as core_anchor_split
+try:
+    from extensions.core import anchor_split as core_anchor_split
+except ImportError:  # package context
+    from ..core import anchor_split as core_anchor_split
 
-# Type for κ origins
+# Type for koppa origins
 Origin = Literal["intrinsic", "inherited_shared", "inherited_independent", "nonzero"]
 
 # SDT Engine physical constants (from laws.hpp, CODATA 2022 aligned)
@@ -174,7 +177,7 @@ class SDTZeroProvenance:
 
 class KoppaZeroProvenance:
     """
-    koppa-math κ origin dispatch (from koppa_origin.py):
+    koppa-math koppa origin dispatch (from koppa_origin.py):
     - INHERITED_SHARED → cancels (ratio)
     - INHERITED_INDEPENDENT → indeterminate
     - INTRINSIC → indeterminate
@@ -188,7 +191,7 @@ class KoppaZeroProvenance:
 
 def test_zero_provenance_correspondence() -> dict:
     """
-    Map SDT zero provenance types to koppa-math κ origins.
+    Map SDT zero provenance types to koppa-math koppa origins.
     
     Correspondence:
     SDT shared          ↔ koppa INHERITED_SHARED   (both cancel → ratio)
@@ -224,12 +227,12 @@ def test_zero_provenance_correspondence() -> dict:
 
 
 # ============================================================
-# 3. ϟ-HIERARCHY vs κ ORIGIN ALGEBRA
+# 3. ϟ-HIERARCHY vs koppa ORIGIN ALGEBRA
 # ============================================================
 
 @dataclass(frozen=True)
 class KoppaO:
-    """koppa-math κ origin datum (from koppa_origin.py)."""
+    """koppa-math koppa origin datum (from koppa_origin.py)."""
     origin: Literal["intrinsic", "inherited_shared", "inherited_independent", "nonzero"]
     value: int
 
@@ -240,7 +243,7 @@ def koppa_injective_by_origin(o1, v1, o2, v2) -> bool:
 
 def test_koppa_vs_sdt_hierarchy() -> dict:
     """
-    Test: Can κ origin algebra model SDT's ϟ-hierarchy across 22 orders of magnitude?
+    Test: Can koppa origin algebra model SDT's ϟ-hierarchy across 22 orders of magnitude?
     
     SDT ϟ values (dimensionless c/v):
       proton:      ϟ = 0.5464          (inside c-boundary, ϟ < 1)
@@ -250,13 +253,13 @@ def test_koppa_vs_sdt_hierarchy() -> dict:
       jupiter:     ϟ ≈ 7,041
       galaxy:      ϟ ~ 10⁶
     
-    koppa-math κ = (origin, value) with ℚ-valued field on determinate origins.
-    The ϟ-hierarchy maps to κ values where:
-      - determinate κ (NONZERO, INHERITED_SHARED) carry the rational ϟ
-      - indeterminate κ (INTRINSIC, INHERITED_INDEPENDENT) mark boundaries
+    koppa-math koppa = (origin, value) with ℚ-valued field on determinate origins.
+    The ϟ-hierarchy maps to koppa values where:
+      - determinate koppa (NONZERO, INHERITED_SHARED) carry the rational ϟ
+      - indeterminate koppa (INTRINSIC, INHERITED_INDEPENDENT) mark boundaries
     """
     
-    # Map SDT ϟ to κ origins
+    # Map SDT ϟ to koppa origins
     # Physical interpretation: ϟ < 1 (inside c-boundary) → INTRINSIC (structure is zero/boundary)
     # ϟ > 1 (outside) → NONZERO (retained value)
     # Ratios of ϟ across bodies → INHERITED_SHARED (shared cancellation)
@@ -273,7 +276,7 @@ def test_koppa_vs_sdt_hierarchy() -> dict:
     koppa_objects = [KoppaO(orig, val) for orig, val in sdt_to_koppa.values()]
     injective = len(set(koppa_objects)) == len(koppa_objects)
     
-    # Test order: ϟ order should match κ order (origin rank then value)
+    # Test order: ϟ order should match koppa order (origin rank then value)
     _ORIGIN_RANK = {
         "intrinsic": 0,
         "inherited_independent": 1,
@@ -295,7 +298,7 @@ def test_koppa_vs_sdt_hierarchy() -> dict:
         "order_correct": order_correct,
         "mapping": sdt_to_koppa,
         "note": "ϟ < 1 maps to intrinsic (boundary); ϟ > 1 maps to nonzero (retained). "
-                "Full ℚ field on determinate κ allows exact ϟ ratios."
+                "Full ℚ field on determinate koppa allows exact ϟ ratios."
     }
 
 
@@ -323,7 +326,7 @@ def test_physical_scales() -> dict:
         
         # koppa-math anchor_split on the continuous ϟ
         # For integer test: use ϟ as rational approximation
-        # (This is a structural test; full physical validation needs ℚ-valued κ)
+        # (This is a structural test; full physical validation needs ℚ-valued koppa)
         
         # Verify SDT closure: z·ϟ² = 1
         closure = abs(sdt_z * sdt_koppa * sdt_koppa - 1.0) < 1e-10
@@ -405,7 +408,7 @@ def schema() -> dict:
         "koppa_vs_sdt_hierarchy": test_koppa_vs_sdt_hierarchy(),
         "physical_scales": test_physical_scales(),
         "anchor_law_falsifier": test_anchor_law_falsifier(),
-        "note": "Lean kernel-checks κ structural layer; Python verifies physical scales against SDT Engine laws.hpp CODATA 2022 constants."
+        "note": "Lean kernel-checks koppa structural layer; Python verifies physical scales against SDT Engine laws.hpp CODATA 2022 constants."
     }
 
 

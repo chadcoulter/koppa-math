@@ -10,7 +10,7 @@
           "end_user": "DFT/verification engineer authoring test benches and coverage",
           "use_cases": [
             "SA0 on a zero-valued signal invisible to a final-value check",
-            "zero with retained kappa on the division path",
+            "zero with retained koppa on the division path",
             "clean-run false-positive control"
           ],
           "baseline": "value-only final-output comparison against the clean run (standard golden-output checker).",
@@ -32,7 +32,7 @@
               "value": 0,
               "tag": "computed_boundary",
               "tainted_by": [],
-              "kappa": 0
+              "koppa": 0
             },
             "naive_division": "1//0 raises ZeroDivisionError; nothing retained",
             "per_fault": [
@@ -164,7 +164,7 @@
             "reinit_max_err_recovery_window": 0.6291901543198352,
             "anchor_max_err_recovery_window": 0.047688757322736086,
             "gain_transitions": 2,
-            "retained_kappa": [
+            "retained_koppa": [
               -0.17620457502937598,
               5.99
             ],
@@ -304,7 +304,7 @@
                   "producer": "imm:24",
                   "clean_value": 24,
                   "clean_kind": "computed",
-                  "kappa": null,
+                  "koppa": null,
                   "tainted_by": "set()",
                   "dirty": false
                 },
@@ -317,7 +317,7 @@
                   "producer": "imm:364",
                   "clean_value": 364,
                   "clean_kind": "computed",
-                  "kappa": null,
+                  "koppa": null,
                   "tainted_by": "set()",
                   "dirty": false
                 },
@@ -330,7 +330,7 @@
                   "producer": "r0+r1",
                   "clean_value": 388,
                   "clean_kind": "computed",
-                  "kappa": null,
+                  "koppa": null,
                   "tainted_by": "set()",
                   "dirty": false
                 },
@@ -343,7 +343,7 @@
                   "producer": "r0*r1",
                   "clean_value": 8736,
                   "clean_kind": "computed",
-                  "kappa": null,
+                  "koppa": null,
                   "tainted_by": "set()",
                   "dirty": false
                 },
@@ -356,7 +356,7 @@
                   "producer": "r2/r3",
                   "clean_value": 0,
                   "clean_kind": "computed",
-                  "kappa": null,
+                  "koppa": null,
                   "tainted_by": "set()",
                   "dirty": false
                 },
@@ -369,7 +369,7 @@
                   "producer": "r4^23130",
                   "clean_value": 23130,
                   "clean_kind": "computed",
-                  "kappa": null,
+                  "koppa": null,
                   "tainted_by": "{'r4'}",
                   "dirty": true
                 },
@@ -382,7 +382,7 @@
                   "producer": "r3-r1",
                   "clean_value": 8372,
                   "clean_kind": "computed",
-                  "kappa": null,
+                  "koppa": null,
                   "tainted_by": "set()",
                   "dirty": false
                 },
@@ -395,7 +395,7 @@
                   "producer": "r6/r0",
                   "clean_value": 348,
                   "clean_kind": "computed",
-                  "kappa": null,
+                  "koppa": null,
                   "tainted_by": "set()",
                   "dirty": false
                 },
@@ -408,7 +408,7 @@
                   "producer": "r5+r7",
                   "clean_value": 23478,
                   "clean_kind": "computed",
-                  "kappa": null,
+                  "koppa": null,
                   "tainted_by": "{'r4'}",
                   "dirty": true
                 },
@@ -421,7 +421,7 @@
                   "producer": "r2*r7",
                   "clean_value": 135024,
                   "clean_kind": "computed",
-                  "kappa": null,
+                  "koppa": null,
                   "tainted_by": "set()",
                   "dirty": false
                 },
@@ -434,7 +434,7 @@
                   "producer": "r8^r9",
                   "clean_value": 152774,
                   "clean_kind": "computed",
-                  "kappa": null,
+                  "koppa": null,
                   "tainted_by": "{'r4'}",
                   "dirty": true
                 },
@@ -447,7 +447,7 @@
                   "producer": "r10+r4",
                   "clean_value": 152774,
                   "clean_kind": "computed",
-                  "kappa": null,
+                  "koppa": null,
                   "tainted_by": "{'r4'}",
                   "dirty": true
                 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate vectors/edge.json: edge cases around the core, expectations from the
-(fixed) kappa_core. Added to the manifest so all five runners exercise them.
+(fixed) koppa_core. Added to the manifest so all five runners exercise them.
 
 Covers: division by zero / floor-division negatives, anchor_split ties and
 negatives, all four classify states including the corrected rank-1 bracket and a
@@ -12,7 +12,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))  # repo root
-from vectors.runner_python.run import run_op  # noqa: E402  (uses fixed kappa_core)
+from vectors.runner_python.run import run_op  # noqa: E402  (uses fixed koppa_core)
 
 # (op, args) edge cases. d != 0 for anchor_split*/collapse* (divisor zero is
 # covered separately by div_anchor/one_over_zero_dx).
@@ -27,8 +27,8 @@ CASES = [
     ("zero_over_zero_dx", [0]), ("zero_over_zero_dx", [1]),
     ("division_identity_at_zero", [-5]), ("division_identity_at_zero", [0]),
     ("one_over_zero_injective", [-4, -4, 0]), ("one_over_zero_injective", [3, 4, 0]),
-    ("kappa_distinguished", [0, 0, 0, 0]), ("kappa_distinguished", [0, 0, 0, 1]),
-    ("nonzero_kappa_is_not_collapsed", [0, 0, 0]), ("nonzero_kappa_is_not_collapsed", [1, 2, 3]),
+    ("koppa_distinguished", [0, 0, 0, 0]), ("koppa_distinguished", [0, 0, 0, 1]),
+    ("nonzero_koppa_is_not_collapsed", [0, 0, 0]), ("nonzero_koppa_is_not_collapsed", [1, 2, 3]),
     ("collapse_recombines_exact", [-20, 1]), ("collapse_recombines_exact", [7, -3]),
     ("collapse_recombines_exact", [5, 0]),
     # ---- anchor_split: ties, negatives, exact multiples ----

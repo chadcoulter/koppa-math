@@ -5,8 +5,8 @@ F1 -- hardware / DFT: a zero with provenance vs a zero without.
 Simulated 12-register datapath.  Every write carries:
   value, taint set (injected SA0 fault ids reaching it), and a tag:
   ("computed", producer)              normal result
-  ("computed_boundary", producer, kappa)  total-division anchor: divisor was 0,
-                                 quotient 0, kappa = retained dividend
+  ("computed_boundary", producer, koppa)  total-division anchor: divisor was 0,
+                                 quotient 0, koppa = retained dividend
   ("forced", fault_id)                stuck-at-zero (injected SA0)
 
 Injected fault: register r is stuck-at-zero from instruction `start` on
@@ -16,7 +16,7 @@ Reads of the stuck register return 0 with taint {r}; writes to it are ignored.
 Checkers (both correct baselines, neither a strawman):
   value-only  : compare the final output register against the clean run.
   provenance : flag any zero that carries a taint or a non-computed tag, i.e.
-               a zero with no computed provenance; report retained kappa.
+               a zero with no computed provenance; report retained koppa.
 
 Run:  python3 F1_hw_zero_provenance.py      exit 0 on success.
 """
@@ -71,14 +71,14 @@ def run_job(data, fault=None, track=True):
             seen.add(r)
         return v, tn, tg
 
-    def wr(r, v, tn, tg, kappa=None):
+    def wr(r, v, tn, tg, koppa=None):
         if stuck_reg == r and cyc >= start_cyc:
             val[r], taint[r], tag[r] = 0, {stuck_reg}, ("forced", stuck_reg)
         else:
             val[r], taint[r], tag[r] = v, set(tn), tg
         if track:
             log.append({"cyc": cyc, "dst": r, "value": v, "tag": tg[0],
-                        "tainted_by": sorted(tn), "kappa": kappa})
+                        "tainted_by": sorted(tn), "koppa": koppa})
 
     for dst, name, a, b in program:
         if name == "MOV":
@@ -94,22 +94,22 @@ def run_job(data, fault=None, track=True):
                            else (b, set(), ("computed", f"imm:{b}")))
             tn = tnx | tny
             if name == "ADD":
-                v, tg, kappa = (x + y) & MASK, ("computed", f"{a}+{b}"), None
+                v, tg, koppa = (x + y) & MASK, ("computed", f"{a}+{b}"), None
             elif name == "SUB":
-                v, tg, kappa = (x - y) & MASK, ("computed", f"{a}-{b}"), None
+                v, tg, koppa = (x - y) & MASK, ("computed", f"{a}-{b}"), None
             elif name == "MUL":
-                v, tg, kappa = (x * y) & MASK, ("computed", f"{a}*{b}"), None
+                v, tg, koppa = (x * y) & MASK, ("computed", f"{a}*{b}"), None
             elif name == "XOR":
-                v, tg, kappa = (x ^ y) & MASK, ("computed", f"{a}^{b}"), None
+                v, tg, koppa = (x ^ y) & MASK, ("computed", f"{a}^{b}"), None
             elif name == "DIVQ":
                 q, r = divq(x, y)
                 if y == 0:
-                    v, tg, kappa = q, ("computed_boundary", f"{a}/{b}"), r
+                    v, tg, koppa = q, ("computed_boundary", f"{a}/{b}"), r
                 else:
-                    v, tg, kappa = q, ("computed", f"{a}/{b}"), None
+                    v, tg, koppa = q, ("computed", f"{a}/{b}"), None
             else:
                 raise ValueError(name)
-            wr(dst, v, tn, tg, kappa)
+            wr(dst, v, tn, tg, koppa)
         cyc += 1
 
     cyc = len(program)
@@ -164,7 +164,7 @@ def main():
                        "in a simulated datapath.",
         "end_user": "DFT/verification engineer authoring test benches and coverage",
         "use_cases": ["SA0 on a zero-valued signal invisible to a final-value check",
-                      "zero with retained kappa on the division path",
+                      "zero with retained koppa on the division path",
                       "clean-run false-positive control"],
         "baseline": "value-only final-output comparison against the clean run "
                     "(standard golden-output checker).",

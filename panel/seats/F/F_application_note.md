@@ -7,10 +7,10 @@ future instrument and a first experiment. Nothing here needs a present control
 to be listed. Nothing here re-derives the koppa math (see `MATH.md`,
 `WORKED_EXAMPLES.md`, `lean/`); the anchor is used, not proved.
 
-**Anchor in one line.** A = (R, κ, τ, π, e): a deferred ratio `b/a`, the
-zero-boundary datum κ that survives when the denominator is zero, the dynamics
+**Anchor in one line.** A = (R, koppa, τ, π, e): a deferred ratio `b/a`, the
+zero-boundary datum koppa that survives when the denominator is zero, the dynamics
 coordinate τ, append-only provenance π, and a closure receipt e. `0dx` retains
-κ (a boundary, not a collapsed zero); `n/0dx = (0, n, κ)`; re-resolution after
+koppa (a boundary, not a collapsed zero); `n/0dx = (0, n, koppa)`; re-resolution after
 a time shift uses (anchor, shifted dynamics), not a fresh division.
 
 **What "photonic" means here.** Simulation only. `S = Σ w_k cos(θ_k−φ)` is a
@@ -30,7 +30,7 @@ advantage — each says what the photonic substrate would and would not buy.
 | 1 | Hardware/DFT: a zero with provenance vs a zero without | concrete | F1 | 20 injected SA0 faults, 40 jobs |
 | 2 | Control: zero-gain sensor is absence of information | concrete | F2 | 6 s double integrator, gain 0 for 2 s |
 | 3 | Quality/regulatory: zero denominator is no evidence | concrete | F3 | 240 batch records, 40 with total = 0 |
-| 4 | Photonic link: LO dropout / homodyne 0÷0 | SPECULATIVE | — | simulated LO power drop, κ-retained reference |
+| 4 | Photonic link: LO dropout / homodyne 0÷0 | SPECULATIVE | — | simulated LO power drop, koppa-retained reference |
 | 5 | Astronomy: non-detection 0÷0 in a variability index | SPECULATIVE | — | inject non-detections, compare classification |
 | 6 | Biology: zero-baseline fold change | SPECULATIVE | — | synthetic count matrix, DE flips |
 | 7 | Physics/game: resting contact, zero relative velocity | SPECULATIVE | — | friction sweep, solver iterations/NaN |
@@ -44,7 +44,7 @@ advantage — each says what the photonic substrate would and would not buy.
 unwritten register produces a zero that is indistinguishable from a correctly
 computed zero when you only look at the final value. The anchor keeps the
 provenance of every zero, so a zero with a computed producer (including a
-division-by-zero boundary that retains κ) is not confused with a zero that
+division-by-zero boundary that retains koppa) is not confused with a zero that
 arrived through a stuck or missing source.
 
 **End user.** DFT/verification engineer writing test benches and coverage
@@ -63,8 +63,8 @@ provenance flagging of any zero carrying a taint or a non-computed tag.
 - Bookkeeping cost: 12 provenance records/job, ~1.1 kB/job, versus 0 for the
   value-only checker.
 - The division path exercised the total anchor legitimately: a zero divisor
-  writes `computed_boundary` with κ = retained dividend, which is **not**
-  flagged — that is the point of κ.
+  writes `computed_boundary` with koppa = retained dividend, which is **not**
+  flagged — that is the point of koppa.
 
 **Falsifier.** A clean run that flags a computed zero, a forced zero that
 escapes unfagged, or zero masking among zero targets (then the comparison is
@@ -82,7 +82,7 @@ idea, not a photonic-speed idea.
 that does not raise a flag) sends a legitimate 0. Treating it as `p = 0` drags
 the estimate; treating it as "no measurement" keeps the estimate bounded. The
 anchor records the zero-gain event and retains the last valid measurement
-(κ) instead of collapsing or resetting.
+(koppa) instead of collapsing or resetting.
 
 **End user.** Controls/embedded dynamics owner of a sensor-fusion loop with
 dropouts or zero-gain faults.
@@ -91,7 +91,7 @@ dropouts or zero-gain faults.
 gain = 0 for 2.0–4.0 s, then recovery. Four paired estimators on one plant and
 one noise stream: naive (invert the gain directly → divides by 0), pinv/Kalman
 (gain 0 at g = 0, correct, no reset), anchor (same update + event + retained
-κ + no reset), reinit (reset from the first valid measurement on recovery).
+koppa + no reset), reinit (reset from the first valid measurement on recovery).
 
 **Measured:**
 - naive: NaN on 200/600 steps; the deployed loop loses the estimate.
@@ -99,7 +99,7 @@ one noise stream: naive (invert the gain directly → divides by 0), pinv/Kalman
   they agree to 0.00e+00 (the anchor is the same estimator, not a variant).
 - reinit-on-recovery: 0.6292 in the 20-step recovery window vs 0.0477 for the
   anchor/no-reset policy — the reset, not the zero, is what costs the transient.
-- retained κ: last valid measurement `(z=−0.176, t=5.99 s)` held through the gap.
+- retained koppa: last valid measurement `(z=−0.176, t=5.99 s)` held through the gap.
 
 **Falsifier.** anchor vs pinv difference > 1e-9 (not the same estimator), no
 NaN under naive (not actually zero-gain), or reinit not worse than anchor in
@@ -116,7 +116,7 @@ provenance rule, not optical speed.
 
 **Application.** Yield/pass-rate records with `total = 0`. Common defaults are
 0% (reject) or 100% (accept); both are guesses. The anchor keeps
-`(good, total)` with κ = good, so "no evidence" stays distinct from a real
+`(good, total)` with koppa = good, so "no evidence" stays distinct from a real
 0% batch (`total > 0, good = 0`) and from a perfect batch.
 
 **End user.** Quality/regulatory analyst or batch-release owner deciding
@@ -152,8 +152,8 @@ local oscillator drops out; the naive result is inf/NaN and the link is
 misread as dead. *End user.* Photonic link/beamformer owner diagnosing link
 health. *First experiment.* Simulate an LO power drop (1 → 0) in a homodyne
 model, compare "link dead" vs "LO off" vs "signal null" classification with a
-κ-retained LO reference and a time-shifted re-resolution. *Photonic fit.* The
-cos² primitive gives the I/Q two-coefficient projection; the division/κ is wide
+koppa-retained LO reference and a time-shifted re-resolution. *Photonic fit.* The
+cos² primitive gives the I/Q two-coefficient projection; the division/koppa is wide
 ALU work. *Instrument.* A monitored-LO link with a reference-power tap and a
 blind calibration sweep (real hardware campaign, not a simulation claim).
 *Falsifier.* If the LO-drop and signal-null cases cannot be separated with a
@@ -165,7 +165,7 @@ error) produce 0÷0 or inf; dropping the point biases variability
 classification. *End user.* Time-domain survey analyst. *First experiment.*
 Inject synthetic non-detections into real light curves; compare
 variable/non-variable classification under inf/NaN-drop vs an
-upper-limit-aware κ. *Photonic fit.* None directly; this is statistics plus a
+upper-limit-aware koppa. *Photonic fit.* None directly; this is statistics plus a
 photometric zero-point. *Instrument.* A time-domain survey with a simultaneous
 flux-standard field and a Bayes-factor non-detection pipeline.
 *Falsifier.* If the classification agreement with the upper-limit-aware baseline
@@ -176,7 +176,7 @@ does not improve on objects whose non-detection is informative, drop the idea.
 0/0; naive gives inf/NaN and the gene is dropped or called induced. *End user.*
 Computational biologist / assay analyst. *First experiment.* Synthetic count
 matrix with zeros in the control condition; measure DE calls and false-discovery
-cost under inf vs an explicit "indeterminate, needs more reads" κ. *Photonic
+cost under inf vs an explicit "indeterminate, needs more reads" koppa. *Photonic
 fit.* None — counting and statistics. *Instrument.* A spike-in calibrated
 absolute quantification with replicate-based zero modeling (e.g., isotope-labeled
 standards plus a zero-count model). *Falsifier.* If the indeterminate bucket
@@ -185,7 +185,7 @@ does not change any DE call or reduce false discoveries, it is bookkeeping only.
 **7. Physics/game engine: resting contact with zero relative velocity — SPECULATIVE.**
 *Application.* At rest on a high-friction plane the contact constraint's mass/
 impulse denominator degenerates; naive solvers produce NaN, jitter, or impulse
-overshoot. The anchor keeps the normal direction and the impulse bound (κ) and
+overshoot. The anchor keeps the normal direction and the impulse bound (koppa) and
 re-resolves after a time shift. *End user.* Physics/game engine or robotics
 simulator owner. *First experiment.* Sweep friction coefficient at rest; count
 solver iterations/NaN/overshoot for naive vs an impulse-bound anchor. *Photonic
@@ -217,7 +217,7 @@ no better than aborting, the witness is not paying for itself.
    guesses made explicit).
 
 Items 4–8 are design hypotheses. The cheapest next step is 4 (a simulated LO
-drop), because it reuses the F1/F2 event-and-κ machinery in a photonic-adjacent
+drop), because it reuses the F1/F2 event-and-koppa machinery in a photonic-adjacent
 setting; 5–8 need domain data before a demo is cheap.
 
 ## Environment notes

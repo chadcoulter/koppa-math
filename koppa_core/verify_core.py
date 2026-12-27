@@ -2,7 +2,7 @@
 """Verify the core koppa math library: exact identities + typed edges + retention.
 
 Deterministic (fixed seeds / exact rational arithmetic), exit 0 on success,
-writes KAPPA_CORE_MEASURED.json with the 8-key structure used across the panel.
+writes KOPPA_CORE_MEASURED.json with the 8-key structure used across the panel.
 No hardware/throughput claims.
 """
 from __future__ import annotations
@@ -12,23 +12,23 @@ import math
 import os
 import sys
 
-# Make the repo root importable when run as `python3 kappa_core/verify_core.py`.
+# Make the repo root importable when run as `python3 koppa_core/verify_core.py`.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from kappa_core.anchor import (
+from koppa_core.anchor import (
     div_anchor, division_identity, one_over_zero_dx, zero_over_zero_dx,
-    division_identity_at_zero, one_over_zero_injective, kappa_distinguished,
-    nonzero_kappa_is_not_collapsed, collapse_recombines_exact,
+    division_identity_at_zero, one_over_zero_injective, koppa_distinguished,
+    nonzero_koppa_is_not_collapsed, collapse_recombines_exact,
 )
-from kappa_core.zeros import (
+from koppa_core.zeros import (
     Prov, ZeroSource, resolve_typed, typed_vs_value_key_conflates,
     signed_zero_value_eq, signed_zero_typed_distinct, reciprocal_signed_zero_edge,
 )
-from kappa_core.nonclosure import (
+from koppa_core.nonclosure import (
     ResolutionState, classify_2x2, min_norm_zero_fiber, null_direction_invisible,
     collinear_bracket_not_point, inconsistent_not_bracket, four_states_demo,
 )
-from kappa_core.retention import (
+from koppa_core.retention import (
     collapse_identity_demo, saturation_demo, first_difference_noise_var, anchor_split,
 )
 
@@ -50,11 +50,11 @@ def run_anchor():
     out.append(_check("one_over_zero_injective",
                       all(one_over_zero_injective(n1, n2, k) == (n1 == n2)
                           for n1 in range(-4, 5) for n2 in range(-4, 5) for k in range(3))))
-    out.append(_check("kappa_distinguished",
-                      all(kappa_distinguished(q, r, k1, k2) == (k1 != k2)
+    out.append(_check("koppa_distinguished",
+                      all(koppa_distinguished(q, r, k1, k2) == (k1 != k2)
                           for q in range(3) for r in range(3) for k1 in range(3) for k2 in range(3))))
-    out.append(_check("nonzero_kappa_not_collapsed",
-                      all(nonzero_kappa_is_not_collapsed(q, r, k) or k == 0
+    out.append(_check("nonzero_koppa_not_collapsed",
+                      all(nonzero_koppa_is_not_collapsed(q, r, k) or k == 0
                           for q in range(3) for r in range(3) for k in range(3))))
     out.append(_check("collapse_recombines_exact",
                       all(collapse_recombines_exact(a, b) for a in range(-20, 21) for b in range(1, 10))))
@@ -207,8 +207,8 @@ def main():
             "n_pass": n_pass,
         },
         "demo_path": (
-            "python3 kappa_core/verify_core.py  (exit 0, deterministic, writes "
-            "kappa_core/KAPPA_CORE_MEASURED.json). Exact rational anchor splits; fixed-seed "
+            "python3 koppa_core/verify_core.py  (exit 0, deterministic, writes "
+            "koppa_core/KOPPA_CORE_MEASURED.json). Exact rational anchor splits; fixed-seed "
             "deterministic noise for the saturation/differencing demo; no timestamps or global RNG."
         ),
         "bottom_line": (
@@ -236,7 +236,7 @@ def main():
     }
 
     out_dir = os.path.dirname(os.path.abspath(__file__))
-    out_path = os.path.join(out_dir, "KAPPA_CORE_MEASURED.json")
+    out_path = os.path.join(out_dir, "KOPPA_CORE_MEASURED.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(measured, f, indent=2, sort_keys=True, allow_nan=False, default=str)
         f.write("\n")

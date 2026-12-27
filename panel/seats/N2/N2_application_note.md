@@ -10,13 +10,13 @@ the modelled linear record and the measured failure modes are conditional on tha
 
 A measurement record `x_t = b + a*t + eta_t` is decomposed into a **quotient**
 (the zero-mean part a differencing collapse keeps), a **remainder** (the level in
-`ker C`), and a **kappa anchor datum** (scale `d`, anchor position `t0`, reference
+`ker C`), and a **koppa anchor datum** (scale `d`, anchor position `t0`, reference
 zero). The prototype then asks one question: *what does the remainder recover about
 the buried offset `b` that a collapsed/truncated representation cannot?*
 
 It does three things:
 
-1. **Extracts** `b` from `(quotient, remainder, kappa)` when the anchor is present,
+1. **Extracts** `b` from `(quotient, remainder, koppa)` when the anchor is present,
    and measures the extraction against the exact sampling variance.
 2. **Shows the collapse baseline is exactly blind to `b`** — not merely noisier —
    because `b` lies in `ker C`.
@@ -45,10 +45,10 @@ ker C = span{1}                 so C*(b*1) = 0: differencing annihilates the off
 x = x_Q + x_R
 x_Q = C^+ C x                   zero-mean part (quotient), in row space of C
 x_R = (I - C^+ C) x = mean(x)*1 (remainder), in ker C
-quotient q = C x;  remainder r = mean(x);  kappa = (d, t0, reference zero)
+quotient q = C x;  remainder r = mean(x);  koppa = (d, t0, reference zero)
 ```
 
-**Extraction from kappa** (fitted value at the anchor position `t0`):
+**Extraction from koppa** (fitted value at the anchor position `t0`):
 
 ```
 b_hat(t0) = r - slope * (tbar - t0)
@@ -59,7 +59,7 @@ Sxx = sum (t - tbar)^2 = n(n^2 - 1)/12
 
 The raw remainder `r` is the level at the **centroid**, i.e. `b + a*tbar`, not `b`.
 Recovering `b` at a boundary is an extrapolation whose variance grows with how far
-`t0` sits from `tbar`. This is not a defect of the remainder; it is what `kappa`
+`t0` sits from `tbar`. This is not a defect of the remainder; it is what `koppa`
 (specifies `t0`) buys and costs.
 
 **Baseline (collapse/truncate):** keep the quotient, set the remainder to 0.
@@ -69,7 +69,7 @@ slope_base = mean(increments) = (x_n - x_0)/(n-1)     (endpoint-difference slope
 b_hat_base = 0                                        (remainder truncated)
 ```
 
-**Division anchor:** `x = q*d + n`, `|n| <= d/2`, tie rule named in kappa.
+**Division anchor:** `x = q*d + n`, `|n| <= d/2`, tie rule named in koppa.
 Reconstruction `q*d + n = x` is exact; truncation keeps `q*d` and drops `n`, so the
 error is `|n| <= d/2`. `n` alone determines `b` only modulo `d`.
 
@@ -97,7 +97,7 @@ OLS slope tracks `sigma/sqrt(Sxx)`) and exactly blind to `b`.
 
 What the koppa representation adds over *any careful method*: careful OLS with an
 intercept also recovers `b`. The additions are representational and operational —
-the quotient/remainder/kappa triple makes the retained level a first-class, typed,
+the quotient/remainder/koppa triple makes the retained level a first-class, typed,
 provenance-tagged object with a named anchor; retention becomes the default rather
 than a discipline the caller must remember; and the same representation covers three
 distinct collapses (differencing, division truncation, ratio numerator) with one
@@ -215,14 +215,14 @@ noise; E6 is structurally identifiable but practically unresolvable at high sigm
 | Edge | Internal mechanism | Status |
 |---|---|---|
 | Signed zero | Decomposition preserves the sign bit: `-0.0` stays `-0.0` through `q*d+n`; numerically equal to `+0.0` | Exact/mechanism verified. Consequence: any sign-carrying feature (e.g. "offset is positive") is zero-convention dependent; use `copysign` and pin the convention. |
-| Tie rule at half-anchor | `x/d = k + 0.5` admits two exact pairs `(k,+0.5)` and `(k+1,-0.5)`; both reconstruct `x` | Exact under a pinned rule; ambiguous under an unpinned rule. Pin the tie rule in kappa, or the remainder's sign is not well-defined. |
+| Tie rule at half-anchor | `x/d = k + 0.5` admits two exact pairs `(k,+0.5)` and `(k+1,-0.5)`; both reconstruct `x` | Exact under a pinned rule; ambiguous under an unpinned rule. Pin the tie rule in koppa, or the remainder's sign is not well-defined. |
 | Independent zeros | Numerator carries `b - b_ref`; the offset is a bias, not variance | Exact. The identifiable quantity is the difference; individual `b_i` require a shared/known zero. |
 | Underdetermination | Design columns `[1,-1]` give rank 1, nullity 1; shifting both zeros leaves data unchanged to `2.8e-14` | Non-closure by construction: report the combination and an open orthogonal complement; a point is not identifiable. |
 | Remainder equals noise (`b=0`) | Remainder is `mean(eta)`; `~5%` of 95% brackets exclude zero by construction; resolvability needs `|b| > z95*sigma_eff` | Honest false-positive rate measured (`0.0500`). Single realizations are not evidence; report the bracket. |
 | Common-mode / unmodeled structure | Constant `c` cancels in the quotient but survives in the remainder mean; iid bracket ignores it | Bias floor `c` measured (`2.9996`); nominal coverage collapses to 0. Status: valid only under the modelled noise structure. |
 | Structure mismatch in ratio | Static reference against a trending actor leaks `a*tbar` into the numerator | Bias floor `89.2528` vs expected `89.25`. Status: numerator assumes matched structure; mismatch is a bias. |
 | Large `|b|` vs small `d` | `n = x - round(x/d)*d` inherits double-precision ulp of `x`; at `1e6` with `d=1` the mod-`d` group spread is `4.66e-11` | Reconstruction still exact; the remainder's last bits are float representation, not anchor resolution. Documented float limit, not an anchor failure. |
-| Anchor position | `Var = sigma^2(1/n + (t0-tbar)^2/Sxx)`; centroid vs boundary differ by the anchor factor | Exact variance formula; boundary RMSE ~2x centroid at these `n`. Anchor placement is a kappa design choice, not a defect. |
+| Anchor position | `Var = sigma^2(1/n + (t0-tbar)^2/Sxx)`; centroid vs boundary differ by the anchor factor | Exact variance formula; boundary RMSE ~2x centroid at these `n`. Anchor placement is a koppa design choice, not a defect. |
 
 ## 8. Falsifier
 

@@ -1,10 +1,10 @@
 {
-  "application": "Extension work on the koppa core: \u03ba as an origin-indexed typed datum (E1), the retention theorem schema (E2), and the in-span/out-of-span identifiability boundary (E12).",
-  "baseline": "The pinned verified core (koppa-math/kappa_core + lean/KappaCore.lean) that the extensions build on; and the collapsed/value-only or min-norm baselines the extension theorems contrast against.",
-  "bottom_line": "The extension project is structured functionally (core/ = pinned verified foundation; extensions/ grouped by E1/E2/E12). E2 (retention schema), E12 (in-span invisible / out-of-span caught / min-norm erasure), and E1 (origin-indexed \u03ba, injective by origin+value, dispatch by origin) are built and verified; E1's full algebra is implemented \u2014 a total order + lattice on \u03ba (order/lattice axioms) and the discrete\u2194continuous anchor law (anchor_split as the floor decomposition of the continuous v/d), Python-verified against the pinned core and the retention vectors. (Lean kernel-check of the order/lattice is done: `lean lean/E1_KappaOrigin.lean` exits 0 with no sorry/axiom \u2014 refl/antisymm/trans/total + comm/assoc/idem/absorb.) The full ordered FIELD is now implemented too: a \u211a-valued field on determinate \u03ba with origin-aware +/\u2212/\u00d7/\u00f7 and indeterminate propagation \u2014 Lean kernel-checks the \u03ba structural layer (`lean lean/E1b_KappaField.lean`: propagation/determinacy/origin-combination/value-faithfulness, no sorry/axiom) and Python verifies the \u211a field axioms + order compatibility; indeterminate origins propagate and are outside the field (field axioms blocked for indeterminate operands by construction). The E12 prototype seed (N5 C7 boundary) is done \u2014 `lean/E12b_PrototypeSeed.lean` (kernel-checked) + a Python check. Next: more experiments (item 5).",
-  "demo_path": "python3 verify/verify_all.py  (exit 0, deterministic, writes MEASURED.json). Lean: lean lean/E2_RetentionSchema.lean, lean/E12_InSpan.lean, lean/E1_KappaOrigin.lean, lean/E1b_KappaField.lean, lean/E12b_PrototypeSeed.lean (exit 0, no sorry/axiom).",
-  "end_user": "A koppa extension developer / researcher building on the verified core, adding origin-indexed \u03ba, retention schemas, and identifiability theorems.",
-  "falsifier": "Any check above failing, a Lean file exiting nonzero or containing sorry/axiom, or a non-byte-identical re-run, falsifies the corresponding piece. E1's order + anchor law are claimed as implemented and verified (order/lattice axioms, anchor law over the retention cases and seeded rationals), and the ordered FIELD is claimed and verified \u2014 determinate \u03ba form \u211a (field axioms + order compatibility via Lean structural layer + Python); indeterminate origins propagate and are outside the field (field axioms blocked for indeterminate operands by construction). Any check failing, a Lean file exiting nonzero or with sorry/axiom, or a non-byte-identical re-run falsifies the corresponding piece.",
+  "application": "Extension work on the koppa core: koppa as an origin-indexed typed datum (E1), the retention theorem schema (E2), and the in-span/out-of-span identifiability boundary (E12).",
+  "baseline": "The pinned verified core (koppa-math/koppa_core + lean/KoppaCore.lean) that the extensions build on; and the collapsed/value-only or min-norm baselines the extension theorems contrast against.",
+  "bottom_line": "The extension project is structured functionally (core/ = pinned verified foundation; extensions/ grouped by E1/E2/E12). E2 (retention schema), E12 (in-span invisible / out-of-span caught / min-norm erasure), and E1 (origin-indexed koppa, injective by origin+value, dispatch by origin) are built and verified; E1's full algebra is implemented \u2014 a total order + lattice on koppa (order/lattice axioms) and the discrete\u2194continuous anchor law (anchor_split as the floor decomposition of the continuous v/d), Python-verified against the pinned core and the retention vectors. (Lean kernel-check of the order/lattice is done: `lean lean/E1_KoppaOrigin.lean` exits 0 with no sorry/axiom \u2014 refl/antisymm/trans/total + comm/assoc/idem/absorb.) The full ordered FIELD is now implemented too: a \u211a-valued field on determinate koppa with origin-aware +/\u2212/\u00d7/\u00f7 and indeterminate propagation \u2014 Lean kernel-checks the koppa structural layer (`lean lean/E1b_KoppaField.lean`: propagation/determinacy/origin-combination/value-faithfulness, no sorry/axiom) and Python verifies the \u211a field axioms + order compatibility; indeterminate origins propagate and are outside the field (field axioms blocked for indeterminate operands by construction). The E12 prototype seed (N5 C7 boundary) is done \u2014 `lean/E12b_PrototypeSeed.lean` (kernel-checked) + a Python check. Next: more experiments (item 5).",
+  "demo_path": "python3 verify/verify_all.py  (exit 0, deterministic, writes MEASURED.json). Lean: lean lean/E2_RetentionSchema.lean, lean/E12_InSpan.lean, lean/E1_KoppaOrigin.lean, lean/E1b_KoppaField.lean, lean/E12b_PrototypeSeed.lean (exit 0, no sorry/axiom).",
+  "end_user": "A koppa extension developer / researcher building on the verified core, adding origin-indexed koppa, retention schemas, and identifiability theorems.",
+  "falsifier": "Any check above failing, a Lean file exiting nonzero or containing sorry/axiom, or a non-byte-identical re-run, falsifies the corresponding piece. E1's order + anchor law are claimed as implemented and verified (order/lattice axioms, anchor law over the retention cases and seeded rationals), and the ordered FIELD is claimed and verified \u2014 determinate koppa form \u211a (field axioms + order compatibility via Lean structural layer + Python); indeterminate origins propagate and are outside the field (field axioms blocked for indeterminate operands by construction). Any check failing, a Lean file exiting nonzero or with sorry/axiom, or a non-byte-identical re-run falsifies the corresponding piece.",
   "measured": {
     "E1": {
       "anchor_law_cases": 317,
@@ -21,21 +21,21 @@
           "distrib": true,
           "holds": true,
           "inverse_recombines": true,
-          "kappa_add_assoc": true,
-          "kappa_add_comm": true,
-          "kappa_additive_inverse_value": true,
-          "kappa_distrib": true,
-          "kappa_inverse_recombines_value": true,
-          "kappa_mul_assoc": true,
-          "kappa_mul_comm": true,
+          "koppa_add_assoc": true,
+          "koppa_add_comm": true,
+          "koppa_additive_inverse_value": true,
+          "koppa_distrib": true,
+          "koppa_inverse_recombines_value": true,
+          "koppa_mul_assoc": true,
+          "koppa_mul_comm": true,
           "mul_assoc": true,
           "mul_comm": true,
           "mul_identity": true,
           "multiplicative_inverse_exists": true,
-          "provenance_note": "inverse/additive-identity at \u03ba level hold on values; the \u03ba result carries the operand provenance (INHERITED_SHARED if shared), so \u03ba-equality to the NONZERO identity holds for NONZERO operands \u2014 value-wise it always holds."
+          "provenance_note": "inverse/additive-identity at koppa level hold on values; the koppa result carries the operand provenance (INHERITED_SHARED if shared), so koppa-equality to the NONZERO identity holds for NONZERO operands \u2014 value-wise it always holds."
         },
         "field_axioms_hold": true,
-        "note": "field = \u211a on determinate \u03ba (value map is a field homomorphism); indeterminate origins propagate and are outside the field (field axioms blocked for indeterminate operands by construction); core Lean has Rat but no Field/\u211a lemmas, so full \u211a field axioms are Python-verified and the \u03ba propagation/classification layer is Lean-kernel-checkable.",
+        "note": "field = \u211a on determinate koppa (value map is a field homomorphism); indeterminate origins propagate and are outside the field (field axioms blocked for indeterminate operands by construction); core Lean has Rat but no Field/\u211a lemmas, so full \u211a field axioms are Python-verified and the koppa propagation/classification layer is Lean-kernel-checkable.",
         "order_field_axioms": {
           "add_compatible": true,
           "antisymmetric": true,
@@ -142,7 +142,7 @@
         "pass": true
       },
       {
-        "check": "core kappa distinguished",
+        "check": "core koppa distinguished",
         "detail": "",
         "pass": true
       },
@@ -191,11 +191,11 @@
       "what_it_does": "An unmodeled actor in the observation's kernel is invisible (residual 0); out-of-span is caught (residual nonzero); min-norm erases the true null value. Prototype seed (N5 C7): concrete 2x2 M=[[1,1],[1,1]] rank-1 reflection with witnesses (1,-1)/(2,-2)/(0,0)/(1,0), kernel-checked in lean/E12b_PrototypeSeed.lean"
     },
     {
-      "exact_formula": "KappaO(o,v) injective by (o,v); resolveO by origin",
-      "falsifier": "If \u03ba is not injective by (origin,value), dispatch misfires by origin, the field axioms/order compatibility fail on determinate \u03ba, or an indeterminate operand yields a field element instead of propagating, E1 is wrong.",
-      "id": "E1-kappa-origin",
+      "exact_formula": "KoppaO(o,v) injective by (o,v); resolveO by origin",
+      "falsifier": "If koppa is not injective by (origin,value), dispatch misfires by origin, the field axioms/order compatibility fail on determinate koppa, or an indeterminate operand yields a field element instead of propagating, E1 is wrong.",
+      "id": "E1-koppa-origin",
       "result": "E1 schema: dispatch/injectivity True; order_total_axioms True; lattice_axioms True; anchor_law_holds True over 317 cases (retention + fixed + seeded randoms); field value_faithful True, propagation/determinacy True, field_axioms_hold True, order_field_holds True",
-      "what_it_does": "\u03ba as an origin-indexed typed datum; injective by (origin,value); dispatch by origin (shared cancels / independent-intrinsic indeterminate / nonzero retains). Full algebra: a total order + lattice on \u03ba (order/lattice axioms), and the discrete\u2194continuous anchor law (anchor_split is the floor decomposition of the continuous v/d: q=floor, r=v-qd in [0,d), kappa_floor=r, kappa_ceil=r-d, tie iff 2r=d, v=q*d+r). Ordered FIELD: determinate \u03ba (nonzero/inherited_shared) form \u211a under origin-aware +/\u2212/\u00d7/\u00f7 (value-faithful, field axioms, value-order compatible); indeterminate origins (intrinsic/inherited_independent) propagate and are outside the field."
+      "what_it_does": "koppa as an origin-indexed typed datum; injective by (origin,value); dispatch by origin (shared cancels / independent-intrinsic indeterminate / nonzero retains). Full algebra: a total order + lattice on koppa (order/lattice axioms), and the discrete\u2194continuous anchor law (anchor_split is the floor decomposition of the continuous v/d: q=floor, r=v-qd in [0,d), koppa_floor=r, koppa_ceil=r-d, tie iff 2r=d, v=q*d+r). Ordered FIELD: determinate koppa (nonzero/inherited_shared) form \u211a under origin-aware +/\u2212/\u00d7/\u00f7 (value-faithful, field axioms, value-order compatible); indeterminate origins (intrinsic/inherited_independent) propagate and are outside the field."
     }
   ]
 }

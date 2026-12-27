@@ -34,11 +34,11 @@ Every sample is kept as an anchored triple instead of a collapsed scalar:
 
     dx = q*L + r          q = floor(dx / L)   integer quotient (anchor grid)
           r = dx - q*L    retained remainder, r in [0, L)
-    kappa = dx - round(dx / L)*L    signed nearest-anchor residual, |kappa| <= L/2
+    koppa = dx - round(dx / L)*L    signed nearest-anchor residual, |koppa| <= L/2
 
 L is the division anchor (one span).  The quotient is the coarse grid count;
 the remainder is the sub-anchor information a collapsed scalar destroys.
-kappa carries the SIGN of the offset from the nearest anchor and is what
+koppa carries the SIGN of the offset from the nearest anchor and is what
 distinguishes a value approached from above from one approached from below
 (including the signed zero -0.0 vs +0.0).
 
@@ -70,7 +70,7 @@ B2  value-only careful point fit: full-precision floats, OLS on [1, S, u],
     minimum-norm when rank deficient, NO provenance, NO non-closure.  This is
     the fair "careful analyst" baseline: it has the same information as the
     koppa path in the full-precision case.
-K   koppa integrated: anchored (q, r, kappa) + typed provenance + rank-aware
+K   koppa integrated: anchored (q, r, koppa) + typed provenance + rank-aware
     bracket/inconsistent + unmodeled-energy check + indistinguishable groups.
 
 WHAT IS MEASURED
@@ -94,11 +94,11 @@ import math
 import os
 import sys
 
-# shared kappa-core wiring: import the anchor/provenance/non-closure core instead
-# of re-deriving it (core_kappa_wiring wraps kappa_core).
+# shared koppa-core wiring: import the anchor/provenance/non-closure core instead
+# of re-deriving it (core_koppa_wiring wraps koppa_core).
 _w = os.path.dirname(os.path.abspath(__file__))
 for _ in range(8):
-    if os.path.exists(os.path.join(_w, 'core_kappa_wiring.py')):
+    if os.path.exists(os.path.join(_w, 'core_koppa_wiring.py')):
         break
     _parent = os.path.dirname(_w)
     if _parent == _w:
@@ -106,7 +106,7 @@ for _ in range(8):
     _w = _parent
 if _w not in sys.path:
     sys.path.insert(0, _w)
-from core_kappa_wiring import (  # noqa: E402
+from core_koppa_wiring import (  # noqa: E402
     anchor_split, min_norm_zero_fiber, null_direction_invisible, classify_2x2,
     four_states_demo, typed_key_zero, resolve_typed, Prov, ZeroSource,
     signed_zero_typed_distinct,
@@ -151,7 +151,7 @@ class SplitMix64:
 
 
 # ----------------------------------------------------------------------------
-# anchored decomposition -- via kappa_core (core_kappa_wiring.anchor_split)
+# anchored decomposition -- via koppa_core (core_koppa_wiring.anchor_split)
 # ----------------------------------------------------------------------------
 
 
@@ -649,9 +649,9 @@ def main():
     q_plus, r_plus, k_plus, sg_plus, zk_plus = anchor_split(0.0)
     q_neg, r_neg, k_neg, sg_neg, zk_neg = anchor_split(-0.0)
     edges["E1_signed_zero_anchor"] = {
-        "plus_zero": {"q": q_plus, "r": r_plus, "kappa": k_plus,
+        "plus_zero": {"q": q_plus, "r": r_plus, "koppa": k_plus,
                       "r_sign": sg_plus, "zero_kind": zk_plus},
-        "minus_zero": {"q": q_neg, "r": r_neg, "kappa": k_neg,
+        "minus_zero": {"q": q_neg, "r": r_neg, "koppa": k_neg,
                        "r_sign": sg_neg, "zero_kind": zk_neg},
         "value_equal": (0.0 == -0.0),
         "dict_keyed_by_value_len": len({0.0: "A1", -0.0: "A2"}),
@@ -715,7 +715,7 @@ def main():
         "stdlib raises for both signs; the IEEE-754 result is +/-inf, and the "
         "sign is the observable that a signed-zero-aware path must keep")
 
-    # core-backed edges (imported from kappa_core via core_kappa_wiring, not re-derived)
+    # core-backed edges (imported from koppa_core via core_koppa_wiring, not re-derived)
     edges["E2b_typed_provenance_core"] = {
         "typed_key_zero_intrinsic": [ZeroSource.INTRINSIC.value, 0],
         "typed_key_zero_inherited_shared": [ZeroSource.INHERITED_SHARED.value, 0],
@@ -724,7 +724,7 @@ def main():
         "resolve_shared": resolve_typed(Prov.SHARED, 2, 3),
         "resolve_independent": resolve_typed(Prov.INDEPENDENT, 2, 3),
         "signed_zero_typed_distinct": signed_zero_typed_distinct(0.0, -0.0),
-        "note": "kappa_core.zeros: typed zero keys / typed resolution; shared cancels, "
+        "note": "koppa_core.zeros: typed zero keys / typed resolution; shared cancels, "
                 "independent is indeterminate, signed zeros distinct by sign bit",
     }
     edges["E5_nonclosure_core"] = {
@@ -733,7 +733,7 @@ def main():
         "null_direction_invisible": null_direction_invisible(),
         "classify_bracket": classify_2x2((1,1,1,1),(1,1),bounds=(0,1))[0].value,
         "classify_inconsistent": classify_2x2((1,0,0,0),(1,1),bounds=(0,1))[0].value,
-        "note": "kappa_core.nonclosure: four states; min-norm erases (2,-2)->(0,0); "
+        "note": "koppa_core.nonclosure: four states; min-norm erases (2,-2)->(0,0); "
                 "null direction observation-indistinguishable",
     }
 
@@ -766,11 +766,11 @@ def main():
             },
             {
                 "id": "UC2 remainder retention / division anchor",
-                "statement": "Keeping (q, r, kappa) instead of q*L retains the "
+                "statement": "Keeping (q, r, koppa) instead of q*L retains the "
                 "sub-anchor part of dx; a coarse-only path is quantized to the "
                 "anchor grid and cannot resolve properties smaller than about L.",
-                "formula": "dx = q*L + r, r in [0, L); kappa = dx - "
-                "round(dx/L)*L, |kappa| <= L/2; B1 uses q*L only",
+                "formula": "dx = q*L + r, r in [0, L); koppa = dx - "
+                "round(dx/L)*L, |koppa| <= L/2; B1 uses q*L only",
                 "condition": "properties small relative to L (C1, C5 comparison)",
             },
             {
@@ -832,7 +832,7 @@ def main():
                 "model": "raw_i = S + b_i + g_i*S + d_i*u + n_c + e_i; "
                 "reference b0=g0=d0=0",
                 "differential": "dx_i = b_i + g_i*S + d_i*u + (e_0 - e_i)",
-                "anchor": "dx = q*L + r, L = 1.0 span; kappa = signed "
+                "anchor": "dx = q*L + r, L = 1.0 span; koppa = signed "
                 "nearest-anchor residual",
                 "actors": ["A1", "A2", "A3"],
                 "n_actors": 3,

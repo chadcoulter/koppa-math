@@ -28,13 +28,13 @@ Three pieces, one script:
    accumulated by deferred cross-multiplication, so each probability is a deferred quotient
    that is not evaluated until resolved. A zero *total* makes every denominator `a_i·B = 0`,
    i.e. the anchored `0dx`: quotient `0`, the remainder `b_i·A` retained, and
-   `kappa = "zero_denominator"`. Nothing raises and nothing silently becomes 0.
+   `koppa = "zero_denominator"`. Nothing raises and nothing silently becomes 0.
 2. **Deferred softmax anchor (D2).** State `(m, w)` with `w_i = exp(z_i − m)`. A training-state
    time shift (every logit += c, e.g. a bias/calibration offset) is `m += c` — one float add,
    O(1), weights untouched. Probabilities depend only on `w` and `sum(w)`, so they are
    bit-identical before/after the shift; resolution is a deferred division per class.
 3. **Zero-provenance cross-entropy (D3) + tiny training loop (D4).** Each probability carries
-   `kappa`: `impossible` (masked/−inf), `underflow` (exp underflowed to 0 but the log-score is
+   `koppa`: `impossible` (masked/−inf), `underflow` (exp underflowed to 0 but the log-score is
    retained), or `ok`. A fully masked row has `T = 0` → `0dx` with a skip policy. D4 trains a
    4-class linear model on 180 standardized samples with three arms — float32 naive CE (every
    op rounded to binary32, naive softmax, no max subtraction), float64 logsumexp CE (correct
@@ -47,7 +47,7 @@ Three pieces, one script:
 deferred max abs error vs exact is **0.0** in every case (including `10^18+1 / 10^18 / 1`).
 float32 naive error is 1.19e-8, 9.93e-9, 2.29e-26 depending on scaling. Two zero-total
 cases (`[0,0,0]` and the cancellation `[1,−1]`) are **0dx** with quotient 0 and retained
-remainders `[0,0,0]` / `[1,−1]` and kappa set; float32 gives 3 and 2 non-finite values.
+remainders `[0,0,0]` / `[1,−1]` and koppa set; float32 gives 3 and 2 non-finite values.
 
 **D2 — softmax under a logit shift** (max abs error vs 60-digit Decimal):
 
@@ -69,10 +69,10 @@ throughput of resolution.
 | case | float32 (masked) | float32 (mask dropped) | logsumexp | deferred |
 |---|---|---|---|---|
 | normal | 0.241311307 | 0.241311307 | 0.2413112967 | 0.2413112967 |
-| true class underflows (−1e4) | **inf** | inf | 10000.69314718056 | 10000.69314718056, kappa `underflow`, log-score −10000.69314718056 retained |
-| impossible masked | −0.0 | 1.0986122588657878 (spurious log 3) | 0.0 | 0.0, kappa `impossible` on masked classes |
-| fully masked row | **nan** | nan | 0dx (no number) | 0dx, kappa `zero_denominator`, skip policy |
-| huge true logit (1000) | **nan** | nan | 0.0 | 0.0, kappa `underflow` on the other classes |
+| true class underflows (−1e4) | **inf** | inf | 10000.69314718056 | 10000.69314718056, koppa `underflow`, log-score −10000.69314718056 retained |
+| impossible masked | −0.0 | 1.0986122588657878 (spurious log 3) | 0.0 | 0.0, koppa `impossible` on masked classes |
+| fully masked row | **nan** | nan | 0dx (no number) | 0dx, koppa `zero_denominator`, skip policy |
+| huge true logit (1000) | **nan** | nan | 0.0 | 0.0, koppa `underflow` on the other classes |
 
 **D4 — tiny training loop** (180 samples, 4 classes, 120 epochs, full-batch GD):
 
@@ -92,7 +92,7 @@ deferred **1061.9849487180409**, 0 non-finite.
 6/6 pass: F1 no numeric value at a zero denominator; F2 deferred == exact on 2000 random
 rational cases; F3 **control that must fire** — substituting the float32 resolver into the
 deferred pipeline is flagged; F4 anchor shift is bit-exact over 300 random logit vectors ×
-4 shifts; F5 zero total is 0dx with kappa, quotient 0, remainder preserved; F6 **control that
+4 shifts; F5 zero total is 0dx with koppa, quotient 0, remainder preserved; F6 **control that
 must fire** — logsumexp recomputed from 1e30-shifted logits is non-invariant (if it were
 invariant, the D2 differential would be vacuous).
 

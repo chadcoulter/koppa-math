@@ -21,8 +21,8 @@ at `k = N` it wins, which is the honest control.
 
 ## Model
 
-- **Values:** `int`/`Fraction` (resolved), `Bnd(rem, kappa)` (boundary: division by zero,
-  retains the operand and a zero-boundary kappa; `0/0` vs `nonzero/0` distinguished),
+- **Values:** `int`/`Fraction` (resolved), `Bnd(rem, koppa)` (boundary: division by zero,
+  retains the operand and a zero-boundary koppa; `0/0` vs `nonzero/0` distinguished),
   `Bot` (non-termination / never produced).
 - **Stigma(scope, value, receipt, epoch, in_fp, kind)** — `kind ∈ {closed, boundary, bot}`.
   The `in_fp` is the fingerprint of the cell's current inputs; it is what makes resumption a
@@ -86,14 +86,14 @@ Stream `s_i = nums[i] / dens[i]` with `dens[2] = 0` (a boundary, not a zero).
 
 | step | resumed | re-opened | state | boundary left? |
 |---|---|---|---|---|
-| observe 6 (boundary at index 2) | — | 0–5 | partially_closed | yes (`Bnd(rem=13,kappa=1)`) |
+| observe 6 (boundary at index 2) | — | 0–5 | partially_closed | yes (`Bnd(rem=13,koppa=1)`) |
 | re-observe 8, unchanged inputs (extend the open tail) | 0–5 | 6–7 | partially_closed | yes |
 | change `dens[2]` 0 → 5, re-observe 8 | 0,1,3,4,5,6,7 (7 of 8) | 2 | partially_closed | **no** — all 8 closed; still `partially_closed` only because the stream is infinite (tail open) |
 | force-reopen cell 2 after the fix (control) | 7 of 8 | 2 | — | recomputes to `Fraction(13,5)` — the stigma is a cache, not a lock |
 | finite fully-closed `2/1,4/2,6/3,8/4`, observe 4 twice | — | — | fully_closed → fully_closed | no |
 | ↳ second observe (unchanged) | — | — | fully_closed, `reused_root=true`, re-opened `[]` | blocks by default |
 | ↳ force-reopen all 4 (control) | — | 0–3 | — | values stable |
-| naive "memoized prefix = closed / reuse root" on an input change | — | — | — | **stale**: keeps `Bnd(rem=13,kappa=1)` at index 2 where the stigma path returns `Fraction(13,5)` |
+| naive "memoized prefix = closed / reuse root" on an input change | — | — | — | **stale**: keeps `Bnd(rem=13,koppa=1)` at index 2 where the stigma path returns `Fraction(13,5)` |
 
 The stigma is what makes the partially-closed row recomputable: the prefix is kept and resumed,
 the open tail is extended, and a changed input re-opens exactly the cells whose inputs changed

@@ -17,7 +17,7 @@ doc = {
     "result is captured by a stigma (scope, closed value/receipt, epoch, dependencies) so "
     "recomputation can reuse valid sub-results and re-open stale ones without mistaking "
     "partial for full closure or losing the stigma. The representation is the seat B anchor "
-    "(a,b,kappa) standing for b/a when a != 0, with a == 0 the open boundary 0dx that RETAINS "
+    "(a,b,koppa) standing for b/a when a != 0, with a == 0 the open boundary 0dx that RETAINS "
     "the remainder b; division is deferred and total; a time/dynamics shift is O(1) "
     "(r' - r = (a*db - da*b)/(a*(a+da))). This addendum adds the boundary-participation bit "
     "tb (openness preservation) and the stigma for partial closure."
@@ -189,7 +189,7 @@ doc = {
                   "silent_closure_flagged": 0, "round_trips_exact": "1000/1000",
                   "collapsed_failures": "1000/1000", "lazy_prefixes_matched": 9,
                   "checkpoints_resuming_equal": 8},
-      "kappa_reading": "kappa is the open-boundary datum (the retained remainder / zero-denominator provenance), transported with the object, not a certificate consumed by a closure. The set-calculus e receipt is at most a local provenance/open-anchor receipt under non-closure, not a global closure certificate."
+      "koppa_reading": "koppa is the open-boundary datum (the retained remainder / zero-denominator provenance), transported with the object, not a certificate consumed by a closure. The set-calculus e receipt is at most a local provenance/open-anchor receipt under non-closure, not a global closure certificate."
     },
     "does_the_result_get_stronger_or_different": {
       "answer": "Yes: it gains a stated correctness condition (openness preservation), a measured failure of the naive algebra against it (12.4% silent closures via addition; multiplication is boundary-conservative), a cheap one-boolean fix with identical behavior when there is no boundary, a measured closure surface (0/4 vs 3/3), productive-prefix semantics with no terminal state (checkpoints to 6000), and a stigma protocol for partial closure with reuse/reopen decisions and a per-scope validation rule. Prior measured numbers are unchanged.",
@@ -240,8 +240,8 @@ doc = {
     }
   },
   "blockers_workarounds": [
-    {"blocker": "kappa has no formal type (prior gap, unchanged).",
-     "workaround": "The addendum models the boundary datum as the retained remainder plus tb, and the stigma value as an Int-encoded closed value with String deps; a typed Fraction/receipt and a typed kappa remain a future Lean extension, not claimed here."},
+    {"blocker": "koppa has no formal type (prior gap, unchanged).",
+     "workaround": "The addendum models the boundary datum as the retained remainder plus tb, and the stigma value as an Int-encoded closed value with String deps; a typed Fraction/receipt and a typed koppa remain a future Lean extension, not claimed here."},
     {"blocker": "Stigma dependency sets are explicit by construction, not inferred from a program dependence graph.",
      "workaround": "The probe records deps per closed scope by hand (L1,L2 for inner) and proves the reuse/reopen decisions; automatic dependency inference is the next instrument, not claimed."},
     {"blocker": "The tb oracle is empirical (500 trees vs a structural 'any node a==0' oracle), not a formal semantics.",

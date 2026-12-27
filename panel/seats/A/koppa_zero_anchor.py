@@ -3,19 +3,19 @@
 Seat A — koppa deferred / zero-provenance / 1-0dx semantics on the real
 photonic-core primitives.
 
-Implements the koppa anchoring state A = (R, κ, τ, π, e) and demonstrates:
+Implements the koppa anchoring state A = (R, koppa, τ, π, e) and demonstrates:
 
   * 1/0dx as the TOTAL division anchor (q, r) = (0, n) at a zero divisor,
-    with κ = n retained — no division by zero, no inf/NaN, no refusal.
+    with koppa = n retained — no division by zero, no inf/NaN, no refusal.
   * a deferred ratio (a, b) that is UNRESOLVED (a boundary) when a == 0 and
     resolves to b/a otherwise, and that recomputes under a time shift by
     carrying (anchor, deltas) rather than re-deriving from scratch.
   * append-only provenance π (sha256 hash chain) that is empty at the anchor
-    ("zero provenance") and never shrinks; κ is retained across a boundary
+    ("zero provenance") and never shrinks; koppa is retained across a boundary
     crossing and survives REOPEN-style shifts.
   * the fixed-width register DEC-JZ from nhf-core as the boundary trigger
     (decrement exactly to zero, counting iterations), and the VRE dynamic-CRT
-    14-moduli set as the exact-recombination check on the retained datum κ.
+    14-moduli set as the exact-recombination check on the retained datum koppa.
 
 Real primitives used (photonic-core, simulation only — NOT hardware):
   nhf-core ArithmeticUnit::dec_jz / inc_with_initial  (register ALU)
@@ -118,21 +118,21 @@ class _Log:
 
 
 class DeferredAnchor:
-    """A = (R=(a,b), κ, τ, π, e).
+    """A = (R=(a,b), koppa, τ, π, e).
 
     a = denominator, b = numerator, so the ratio is b/a.
-    kappa = retained zero-boundary datum (the remainder n when a == 0), else None.
+    koppa = retained zero-boundary datum (the remainder n when a == 0), else None.
     log/length = append-only provenance π shared with ancestors; appending is
     O(1) amortized and never rewrites history, so a shift does not re-copy π.
     """
 
-    __slots__ = ("a", "b", "kappa", "log", "length", "epoch", "receipt")
+    __slots__ = ("a", "b", "koppa", "log", "length", "epoch", "receipt")
 
-    def __init__(self, a: int, b: int, kappa=None, log: _Log | None = None,
+    def __init__(self, a: int, b: int, koppa=None, log: _Log | None = None,
                  length: int = 0, epoch: int = 0, receipt=None):
         self.a = a
         self.b = b
-        self.kappa = kappa
+        self.koppa = koppa
         self.log = log if log is not None else _Log()
         self.length = length
         self.epoch = epoch
@@ -166,33 +166,33 @@ class DeferredAnchor:
 
     def shifted(self, da: int, db: int, cause: str) -> "DeferredAnchor":
         """Time shift: carry (anchor, delta). O(1) amortized: append to the
-        shared log, keep the pair and κ. π is never rewritten or re-copied."""
+        shared log, keep the pair and koppa. π is never rewritten or re-copied."""
         a2, b2 = self.a + da, self.b + db
         ev = {
             "cause": cause, "da": da, "db": db,
             "a": a2, "b": b2,
-            "kappa": (b2 if a2 == 0 else None),
+            "koppa": (b2 if a2 == 0 else None),
             "boundary": a2 == 0,
         }
         self.log.items.append(ev)
         return DeferredAnchor(
-            a2, b2, ev["kappa"], self.log, self.length + 1, self.epoch + 1,
+            a2, b2, ev["koppa"], self.log, self.length + 1, self.epoch + 1,
             self.receipt,
         )
 
 
-def one_over_0dx(n: int, kappa: int | None = None) -> DeferredAnchor:
-    """n/0dx via the total division anchor: (q, r) = (0, n), κ retained.
+def one_over_0dx(n: int, koppa: int | None = None) -> DeferredAnchor:
+    """n/0dx via the total division anchor: (q, r) = (0, n), koppa retained.
 
     Never calls division by zero: the anchor is the canonical pair (0, n).
     """
     q, r = div_anchor(n, 0)
     assert (q, r) == (0, n), (n, q, r)
-    return DeferredAnchor(a=0, b=n, kappa=(n if kappa is None else kappa))
+    return DeferredAnchor(a=0, b=n, koppa=(n if koppa is None else koppa))
 
 
 def collapsed(anc: DeferredAnchor):
-    """The collapsed-zero view: numeric zero only, κ and π discarded."""
+    """The collapsed-zero view: numeric zero only, koppa and π discarded."""
     return 0 if anc.boundary else anc.value
 
 
@@ -201,7 +201,7 @@ def collapsed(anc: DeferredAnchor):
 # ---------------------------------------------------------------------------
 def naive_rebuild_states(anchor0: DeferredAnchor, deltas, limit: int | None = None):
     """Correct but O(k) per step: replay all deltas from the origin and
-    rebuild the pair/κ/chain from scratch, then resolve."""
+    rebuild the pair/koppa/chain from scratch, then resolve."""
     n = len(deltas) if limit is None else limit
     states = []
     for i in range(n):
@@ -212,7 +212,7 @@ def naive_rebuild_states(anchor0: DeferredAnchor, deltas, limit: int | None = No
             a += da
             b += db
             events.append({"da": da, "db": db, "a": a, "b": b,
-                           "kappa": (b if a == 0 else None),
+                           "koppa": (b if a == 0 else None),
                            "boundary": a == 0})
         states.append((None if a == 0 else F(b, a),
                        (b if a == 0 else None),
@@ -224,25 +224,25 @@ def naive_rebuild_states(anchor0: DeferredAnchor, deltas, limit: int | None = No
 # demonstrations
 # ---------------------------------------------------------------------------
 def demo_1_over_0dx() -> dict:
-    """1/0dx = (0, n, κ): total anchor, injective in n, 0/0 distinct."""
+    """1/0dx = (0, n, koppa): total anchor, injective in n, 0/0 distinct."""
     rows = []
     for n in range(6):
         anc = one_over_0dx(n)
         q, r = anc.q_r
         rows.append({
-            "n": n, "anchor_q_r": [q, r], "kappa": anc.kappa,
+            "n": n, "anchor_q_r": [q, r], "koppa": anc.koppa,
             "boundary": anc.boundary, "value": None,
             "collapsed": collapsed(anc),
         })
 
     # injectivity at zero: 1/0 != 2/0 != 3/0 ... and 0/0 distinct
     anchors = {n: one_over_0dx(n) for n in range(10)}
-    injective = len({(a.a, a.b, a.kappa) for a in anchors.values()}) == 10
+    injective = len({(a.a, a.b, a.koppa) for a in anchors.values()}) == 10
     distinct_00 = (anchors[0].q_r != anchors[1].q_r
                    and anchors[0].q_r != anchors[2].q_r
                    and anchors[0].q_r == (0, 0))
 
-    # κ retention vs collapse: from the numeric zero alone n is unrecoverable
+    # koppa retention vs collapse: from the numeric zero alone n is unrecoverable
     lost = sum(1 for n in range(1, 6) if collapsed(one_over_0dx(n)) != n)
 
     # refusal hook: a plain numeric path refuses 1/0; the anchor does not
@@ -257,7 +257,7 @@ def demo_1_over_0dx() -> dict:
         "numerators_lost_by_collapsed_zero": lost,
         "plain_eval_refuses_1_over_zero": refused,
         "note": "quotient 0 is the algorithmic quotient at a zero divisor; "
-                "the remainder n is the retained dividend; κ is the datum.",
+                "the remainder n is the retained dividend; koppa is the datum.",
     }
 
 
@@ -307,12 +307,12 @@ def demo_shift_vs_naive(k: int = 2000, seed: int = 7) -> dict:
     deferred = []
     for da, db, cause in deltas:
         anc = anc.shifted(da, db, cause)
-        deferred.append((anc.value, anc.kappa, anc.length))
+        deferred.append((anc.value, anc.koppa, anc.length))
 
     # --- naive baseline: replay from the origin every step (O(k) per step) ---
     naive = naive_rebuild_states(anchor0, deltas)
 
-    # --- exactness: compare (value, kappa, n_events) at every step ---
+    # --- exactness: compare (value, koppa, n_events) at every step ---
     mismatches = 0
     boundary_deferred = 0
     boundary_naive = 0
@@ -362,7 +362,7 @@ def demo_shift_vs_naive(k: int = 2000, seed: int = 7) -> dict:
     return {
         "k_shifts": k,
         "anchor0": {"a": anchor0.a, "b": anchor0.b,
-                    "value": str(anchor0.value), "kappa": anchor0.kappa,
+                    "value": str(anchor0.value), "koppa": anchor0.koppa,
                     "provenance_len": 0},
         "forced_crossing_indices": forced[:10],
         "n_forced_crossings": len(forced),
@@ -387,7 +387,7 @@ def demo_shift_vs_naive(k: int = 2000, seed: int = 7) -> dict:
         },
         "final_state": {
             "value": None if deferred[-1][0] is None else str(deferred[-1][0]),
-            "kappa": deferred[-1][1],
+            "koppa": deferred[-1][1],
             "provenance_len": deferred[-1][2],
         },
         "note": "deferred is O(1)/shift (carry anchor+delta, append π); "
@@ -416,11 +416,11 @@ def demo_registers() -> dict:
     kernel_hits_zero = []
     for a in [4, 9, 40]:
         r = dec_jz(128, a, 0)
-        anc = DeferredAnchor(a=0, b=a, kappa=a) if r["final_counter"] == 0 else None
+        anc = DeferredAnchor(a=0, b=a, koppa=a) if r["final_counter"] == 0 else None
         kernel_hits_zero.append({
             "register_final": r["final_counter"],
             "kernel_boundary_anchor": None if anc is None else
-            {"a": anc.a, "b": anc.b, "kappa": anc.kappa, "value": anc.value},
+            {"a": anc.a, "b": anc.b, "koppa": anc.koppa, "value": anc.value},
         })
 
     return {
@@ -456,15 +456,15 @@ def _crt_combine(residues, moduli) -> int:
     return x % M
 
 
-def _crt_truncation(full: dict, kappa: int):
-    """Drop largest-first until the modulus product no longer covers κ."""
+def _crt_truncation(full: dict, koppa: int):
+    """Drop largest-first until the modulus product no longer covers koppa."""
     moduli, residues = full["moduli"], full["residues"]
     idx = len(moduli)
     while idx > 1:
         p = 1
         for m in moduli[:idx]:
             p *= m
-        if p < kappa:
+        if p < koppa:
             break
         idx -= 1
     cut_moduli, cut_res = moduli[:idx], residues[:idx]
@@ -474,37 +474,37 @@ def _crt_truncation(full: dict, kappa: int):
     return cut_moduli, cut_res, cut_product, _crt_combine(cut_res, cut_moduli)
 
 
-def demo_crt(kappa: int = 4_000_000_000) -> dict:
-    """photonic-vre 14-moduli set: recover κ exactly; truncation loses it."""
-    full = crt_moduli(kappa)
+def demo_crt(koppa: int = 4_000_000_000) -> dict:
+    """photonic-vre 14-moduli set: recover koppa exactly; truncation loses it."""
+    full = crt_moduli(koppa)
     moduli = full["moduli"]
     residues = full["residues"]
 
-    full_recover = _crt_combine(residues, moduli) == kappa
+    full_recover = _crt_combine(residues, moduli) == koppa
     full_product = 1
     for m in moduli:
         full_product *= m
 
     # truncation: drop moduli from the largest end until the product
-    # space no longer covers κ (keep >= 1 modulus)
-    cut_moduli, cut_res, cut_product, cut_recover = _crt_truncation(full, kappa)
-    truncated_loss = (cut_recover != kappa) and (kappa % cut_product == cut_recover)
+    # space no longer covers koppa (keep >= 1 modulus)
+    cut_moduli, cut_res, cut_product, cut_recover = _crt_truncation(full, koppa)
+    truncated_loss = (cut_recover != koppa) and (koppa % cut_product == cut_recover)
 
     return {
-        "kappa": kappa,
+        "koppa": koppa,
         "n_moduli": len(moduli),
         "moduli": moduli,
         "product_bits": full["bit_length"],
         "product": full_product,
-        "full_recovers_kappa": full_recover,
+        "full_recovers_koppa": full_recover,
         "truncated_moduli": len(cut_moduli),
         "truncated_product": cut_product,
         "truncated_recovers": cut_recover,
-        "truncated_equals_kappa_mod_product": truncated_loss,
-        "kappa_fits_u32": kappa < 2 ** 32,
-        "note": "κ is carried as residues over the VRE modulus set and "
-                "recombined exactly iff the modulus product exceeds κ; "
-                "truncation yields κ mod product, not κ.",
+        "truncated_equals_koppa_mod_product": truncated_loss,
+        "koppa_fits_u32": koppa < 2 ** 32,
+        "note": "koppa is carried as residues over the VRE modulus set and "
+                "recombined exactly iff the modulus product exceeds koppa; "
+                "truncation yields koppa mod product, not koppa.",
     }
 
 
@@ -530,13 +530,13 @@ def falsifier() -> dict:
         prev = len(anc.events)
     checks["F2_provenance_append_only"] = ok2 and anc.digest() == _rehash(anc)
 
-    # F3: κ survives a boundary crossing and a later recovery
-    a1 = DeferredAnchor(2, 6).shifted(-2, -8, "cross")     # a=0,b=-2,kappa=-2
+    # F3: koppa survives a boundary crossing and a later recovery
+    a1 = DeferredAnchor(2, 6).shifted(-2, -8, "cross")     # a=0,b=-2,koppa=-2
     a2 = a1.shifted(1, 3, "recover")                       # a=1,b=1,value=1
-    checks["F3_kappa_retained_across_boundary"] = (
-        a1.kappa == -2 and a1.value is None
+    checks["F3_koppa_retained_across_boundary"] = (
+        a1.koppa == -2 and a1.value is None
         and a2.value == F(1, 1)
-        and any(e["kappa"] == -2 and e["boundary"] for e in a2.events)
+        and any(e["koppa"] == -2 and e["boundary"] for e in a2.events)
     )
 
     # F4: 0/0 is distinct from 1/0 and 2/0 (control that must fire)
@@ -556,13 +556,13 @@ def falsifier() -> dict:
         and stop["loop_terminated"] is True
     )
 
-    # F6: CRT control — dropping moduli must NOT recover κ (checks the
+    # F6: CRT control — dropping moduli must NOT recover koppa (checks the
     # recombination is actually load-bearing)
     full = crt_moduli(4_000_000_000)
     cut_moduli, cut_res, cut_product, cut_recover = _crt_truncation(
         full, 4_000_000_000
     )
-    checks["F6_control_crt_truncation_loses_kappa"] = (
+    checks["F6_control_crt_truncation_loses_koppa"] = (
         _crt_combine(full["residues"], full["moduli"]) == 4_000_000_000
         and cut_recover != 4_000_000_000
         and cut_recover == 4_000_000_000 % cut_product
@@ -595,20 +595,20 @@ def main() -> int:
     result = {
         "application": (
             "koppa deferred/zero-provenance/1-0dx semantics on the photonic-core "
-            "primitives: a deferred ratio (a,b) with retained boundary datum κ, "
-            "append-only provenance π, and the total division anchor 1/0dx = (0,n,κ), "
+            "primitives: a deferred ratio (a,b) with retained boundary datum koppa, "
+            "append-only provenance π, and the total division anchor 1/0dx = (0,n,koppa), "
             "recomputed under a time shift without ever dividing by zero."
         ),
         "end_user": "photonic/kernel integrator (register/ALU owner wiring a deferred numeric kernel)",
         "use_cases": [
             "deferred ratio in a kernel where the denominator can hit zero at a time shift",
-            "retaining κ and π through CLOSE/REOPEN-style epochs and re-resolution",
+            "retaining koppa and π through CLOSE/REOPEN-style epochs and re-resolution",
             "register-driven boundary detection (DEC-JZ) with bigint pair carry",
             "exact recombination of a retained datum over the VRE modulus set",
         ],
         "baseline": (
             "naive recompute-from-scratch: replay all deltas from the original "
-            "anchor every step, rebuild pair/κ/chain, then resolve (exact "
+            "anchor every step, rebuild pair/koppa/chain, then resolve (exact "
             "Fraction/bigint). Also the plain numeric path (1/0 raises "
             "ZeroDivisionError) and bigint for exactness."
         ),
@@ -622,7 +622,7 @@ def main() -> int:
         "demo_path": str(Path(__file__).resolve()),
         "bottom_line": (
             f"1/0dx is representable without division: the total anchor gives "
-            f"(q,r)=(0,n) with κ=n retained, injective in n, and 0/0 distinct "
+            f"(q,r)=(0,n) with koppa=n retained, injective in n, and 0/0 distinct "
             f"({one['injective_in_n_at_zero']}, {one['zero_over_zero_distinct']}); "
             f"deferred recompute matches the from-scratch rebuild on "
             f"{shift['k_shifts']} shifts with {shift['mismatches_vs_naive']} "
@@ -638,22 +638,22 @@ def main() -> int:
             f"DEC-JZ reaches zero in exactly `a` "
             f"iterations for every swept value "
             f"({regs['all_exact_to_zero']}), and the VRE 14-moduli set recovers "
-            f"κ exactly ({crt['full_recovers_kappa']}) while truncation does not "
-            f"({crt['truncated_equals_kappa_mod_product']}). "
+            f"koppa exactly ({crt['full_recovers_koppa']}) while truncation does not "
+            f"({crt['truncated_equals_koppa_mod_product']}). "
             f"Simulation only — no photonic hardware claim."
         ),
         "falsifier": {
             "what_could_fail": (
                 "if the deferred path ever returned a numeric value at a == 0, "
                 "if provenance length ever decreased or the chain failed to "
-                "rehash, if κ were lost across a boundary crossing, if 0/0 "
+                "rehash, if koppa were lost across a boundary crossing, if 0/0 "
                 "collapsed into 1/0, if DEC-JZ were triggered non-specifically, "
-                "or if CRT truncation still recovered κ."
+                "or if CRT truncation still recovered koppa."
             ),
             "control_that_must_fire": (
                 "F4 (0/0 distinct from 1/0 and 2/0), F5 (DEC-JZ reaches zero in "
                 "exactly `a` steps and a non-zero target still terminates), "
-                "F6 (CRT truncation must NOT recover κ)."
+                "F6 (CRT truncation must NOT recover koppa)."
             ),
             "result": fals,
         },
@@ -678,8 +678,8 @@ def main() -> int:
             "fixed_width_limit": regs["fixed_width_limit"],
         },
         "dynamic_crt": {
-            "full_recovers_kappa": crt["full_recovers_kappa"],
-            "truncated_equals_kappa_mod_product": crt["truncated_equals_kappa_mod_product"],
+            "full_recovers_koppa": crt["full_recovers_koppa"],
+            "truncated_equals_koppa_mod_product": crt["truncated_equals_koppa_mod_product"],
         },
         "falsifier": {"all_pass": fals["all_pass"], "failures": fals["failures"]},
         "json": str(OUT_JSON),

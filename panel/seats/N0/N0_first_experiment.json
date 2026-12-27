@@ -1,11 +1,11 @@
 {
-  "application": "Retention-by-default multi-actor estimator that keeps the anchored (q, r, kappa) triple of every differential measurement, attributes residuals/zeros by typed provenance, and reports bracket / inconsistent or an explicit in-span disclosure instead of collapsing to a fabricated point. Built on N1-N5; measured on N5 C1/C2/C6/C8 plus a deliberate in-span unmodeled actor (C7), against collapsed-scalar (B1) and min-norm (B2) baselines, quantifying erased and attributed quantities (not wall-time).",
+  "application": "Retention-by-default multi-actor estimator that keeps the anchored (q, r, koppa) triple of every differential measurement, attributes residuals/zeros by typed provenance, and reports bracket / inconsistent or an explicit in-span disclosure instead of collapsing to a fabricated point. Built on N1-N5; measured on N5 C1/C2/C6/C8 plus a deliberate in-span unmodeled actor (C7), against collapsed-scalar (B1) and min-norm (B2) baselines, quantifying erased and attributed quantities (not wall-time).",
   "baseline": {
     "B1_coarse_only": "Keeps only the anchor quotient q*L and discards the remainder; quantized to the anchor grid. The erasure of r is the point of the comparison, stated not hidden.",
     "B2_value_only_point": "Full-precision OLS on [1, S, u] per actor, min-norm when rank deficient, no provenance and no non-closure. Matches K whenever the design is identifiable; not a strawman.",
     "stated_caveat": "B1 discards r by construction; B2 has the same information as K in the full-precision case."
   },
-  "bottom_line": "The retention-by-default estimator keeps the anchored (q,r,kappa) triple and measures what collapsing to q*L (B1) erases -- the sub-anchor remainder r (RMS r and mean r^2, with collapse_error == RMS r) -- while typed provenance attributes residuals/zeros by actor kind, zero source, and sign instead of letting a value key conflate equal values or zeros. It reports brackets that cover the truth when the design is rank deficient (C2), flags and brackets a detectable outside-basis influence (C6), reports inconsistent and withholds a point on prior/data conflict (C8), and -- the falsifier -- discloses that an in-span unmodeled actor (C7) is invisible to any residual test: K does not flag and reports confident wrong points exactly as B2 does, both misattributing the gain. It does not beat B2 on accuracy when the design is identifiable (C1), and it cannot resolve an in-span actor (C7). The added value is retention of the remainder on the coarse path, typed attribution, and honest non-closure with explicit disclosure of the limit -- not a better point estimate.",
+  "bottom_line": "The retention-by-default estimator keeps the anchored (q,r,koppa) triple and measures what collapsing to q*L (B1) erases -- the sub-anchor remainder r (RMS r and mean r^2, with collapse_error == RMS r) -- while typed provenance attributes residuals/zeros by actor kind, zero source, and sign instead of letting a value key conflate equal values or zeros. It reports brackets that cover the truth when the design is rank deficient (C2), flags and brackets a detectable outside-basis influence (C6), reports inconsistent and withholds a point on prior/data conflict (C8), and -- the falsifier -- discloses that an in-span unmodeled actor (C7) is invisible to any residual test: K does not flag and reports confident wrong points exactly as B2 does, both misattributing the gain. It does not beat B2 on accuracy when the design is identifiable (C1), and it cannot resolve an in-span actor (C7). The added value is retention of the remainder on the coarse path, typed attribution, and honest non-closure with explicit disclosure of the limit -- not a better point estimate.",
   "demo_path": "python3 n0_first_experiment.py            # writes N0_first_experiment.json, exits 0; python3 n0_first_experiment.py --verify    # runs claim checks, exits nonzero on failure; python3 n0_first_experiment.py --out x.json  # redirect. Deterministic: re-runs byte-identical.",
   "end_user": "Multi-actor estimation/fusion engineer who fuses several sensors or actuators sharing a common signal and disturbance, needs per-actor offsets and scale/leak properties, and must know when the data cannot separate them -- and when an unmodeled actor shares a signature with a modeled regressor (invisible to any residual test).",
   "falsifier": "The experiment fails its claim if, inside its stated conditions: (a) C1 shows K point error materially worse than B2 beyond the noise floor (it should match); (b) a bracket excludes the truth in a case the design identifies; (c) B1 matches K on a sub-anchor property where the remainder is the only carrier; (d) a detectable outside-basis actor (C6) goes unflagged; or (e) C7 is NOT disclosed as undetectable -- e.g., the experiment claims universal isolation, fails to report that K and B2 both fabricate the gain in C7, or omits the in-span disclosure. The known limit: an unmodeled actor in the span of X (C7) is undetectable by any residual test; that is the boundary of the claim, not a defect. Any claim of universal isolation would be falsified by C7.",
@@ -1693,31 +1693,28 @@
       }
     },
     "core_integration": {
-      "imported_from_kappa_core": [
-        "kappa_core.retention.anchor_split (anchored triple q,r,kappa)",
-        "kappa_core.retention.collapse_vs_anchor / cost_of_discarding (erasure)",
-        "kappa_core.zeros.typed_key_zero / signed_zero_typed_distinct / resolve_typed (typed provenance)",
-        "kappa_core.nonclosure.min_norm_zero_fiber / null_direction_invisible / classify_2x2 (non-closure + erasure)"
+      "imported_from_koppa_core": [
+        "koppa_core.retention.anchor_split (anchored triple q,r,koppa)",
+        "koppa_core.retention.collapse_vs_anchor / cost_of_discarding (erasure)",
+        "koppa_core.zeros.typed_key_zero / signed_zero_typed_distinct / resolve_typed (typed provenance)",
+        "koppa_core.nonclosure.min_norm_zero_fiber / null_direction_invisible / classify_2x2 (non-closure + erasure)"
       ],
-      "note": "the experiment's anchor/provenance/non-closure measurements import kappa_core instead of re-deriving them; the N5 estimation model (scenario/OLS/bracket) is the model it is built on"
+      "note": "the experiment's anchor/provenance/non-closure measurements import koppa_core instead of re-deriving them; the N5 estimation model (scenario/OLS/bracket) is the model it is built on"
     },
     "edges": {
       "E1_signed_zero_anchor": {
         "dict_keyed_by_provenance_len": 2,
         "dict_keyed_by_value_len": 1,
-        "division_by_signed_zero_numpy": [
-          "-inf",
-          "inf"
-        ],
+        "division_by_signed_zero_numpy": "numpy unavailable",
         "minus_zero": {
-          "kappa": 0.0,
+          "koppa": 0.0,
           "q": 0,
           "r": 0.0,
           "r_sign": -1.0,
           "zero_kind": "negative_zero"
         },
         "plus_zero": {
-          "kappa": 0.0,
+          "koppa": 0.0,
           "q": 0,
           "r": 0.0,
           "r_sign": 1.0,
@@ -1751,10 +1748,7 @@
         "value_keyed_len": 2
       },
       "E4_signed_zero_division": {
-        "ieee754_numpy": {
-          "minus": "-inf",
-          "plus": "inf"
-        },
+        "ieee754_numpy": "numpy unavailable",
         "note": "stdlib raises for both signs; the IEEE-754 result is +/-inf, and the sign is the observable a signed-zero-aware path must keep",
         "stdlib": {
           "minus": "ZeroDivisionError",
@@ -1778,7 +1772,7 @@
         "A2",
         "A3"
       ],
-      "anchor": "dx = q*L + r, L = 1.0 span; kappa = signed nearest-anchor residual (kappa_core.retention.anchor_split)",
+      "anchor": "dx = q*L + r, L = 1.0 span; koppa = signed nearest-anchor residual (koppa_core.retention.anchor_split)",
       "conditions_run": [
         "C1_well_conditioned",
         "C2_collinear_u_eq_S",
@@ -2048,19 +2042,16 @@
         "E1_signed_zero_anchor": {
           "dict_keyed_by_provenance_len": 2,
           "dict_keyed_by_value_len": 1,
-          "division_by_signed_zero_numpy": [
-            "-inf",
-            "inf"
-          ],
+          "division_by_signed_zero_numpy": "numpy unavailable",
           "minus_zero": {
-            "kappa": 0.0,
+            "koppa": 0.0,
             "q": 0,
             "r": 0.0,
             "r_sign": -1.0,
             "zero_kind": "negative_zero"
           },
           "plus_zero": {
-            "kappa": 0.0,
+            "koppa": 0.0,
             "q": 0,
             "r": 0.0,
             "r_sign": 1.0,
@@ -2094,10 +2085,7 @@
           "value_keyed_len": 2
         },
         "E4_signed_zero_division": {
-          "ieee754_numpy": {
-            "minus": "-inf",
-            "plus": "inf"
-          },
+          "ieee754_numpy": "numpy unavailable",
           "note": "stdlib raises for both signs; the IEEE-754 result is +/-inf, and the sign is the observable a signed-zero-aware path must keep",
           "stdlib": {
             "minus": "ZeroDivisionError",
@@ -2119,8 +2107,8 @@
     {
       "condition": "C1 (identifiable) and every condition; B1 erasure per actor",
       "formula": "dx = q*L + r; B1 keeps q*L; cost_of_discarding = MSE(q*L)-MSE(q*L+r) = mean(r^2)",
-      "id": "UC1 retention-by-default (q,r,kappa) vs collapsed-scalar",
-      "statement": "Keeping (q,r,kappa) as the default retains the sub-anchor remainder r that a collapsed q*L baseline discards; the erasure is measured (RMS r and collapse cost mean r^2, with collapse_error == RMS r)."
+      "id": "UC1 retention-by-default (q,r,koppa) vs collapsed-scalar",
+      "statement": "Keeping (q,r,koppa) as the default retains the sub-anchor remainder r that a collapsed q*L baseline discards; the erasure is measured (RMS r and collapse cost mean r^2, with collapse_error == RMS r)."
     },
     {
       "condition": "E1-E3 edges; per-actor attribution in every condition",

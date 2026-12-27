@@ -8,7 +8,7 @@
         "end_user": "DFT/verification engineer authoring test benches and coverage",
         "use_cases": [
           "SA0 on a zero-valued signal invisible to a final-value check",
-          "zero with retained kappa on the division path",
+          "zero with retained koppa on the division path",
           "clean-run false-positive control"
         ],
         "baseline": "value-only final-output comparison against the clean run (standard golden-output checker).",
@@ -30,7 +30,7 @@
             "value": 0,
             "tag": "computed_boundary",
             "tainted_by": [],
-            "kappa": 0
+            "koppa": 0
           },
           "naive_division": "1//0 raises ZeroDivisionError; nothing retained",
           "per_fault": [
@@ -162,7 +162,7 @@
           "reinit_max_err_recovery_window": 0.6291901543198352,
           "anchor_max_err_recovery_window": 0.047688757322736086,
           "gain_transitions": 2,
-          "retained_kappa": [
+          "retained_koppa": [
             -0.17620457502937598,
             5.99
           ],

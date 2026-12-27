@@ -2,7 +2,7 @@
   "application": "State estimation / sensor fusion where a differential or increment term dx carries signal AND noise and several actors contribute: report, per actor, whether the data determine a property, bracket it, expose a genuine inconsistency, or leave it unconstrained - and what new information resolves it - instead of forcing a point that over-corrects and erases real signal.",
   "end_user": "Estimator / fusion engineer deciding when to commit a per-actor estimate versus hold it open: multi-sensor state estimation, sensor zero-bias/offset calibration, and attribution of a residual or differential noise to specific sources, where committing a fabricated decomposition is expensive and holding open is cheap until new data arrive.",
   "use_cases": [
-    "Per-actor offset/bias estimation from differential or increment data where the common mode (kappa) is annihilated by differencing",
+    "Per-actor offset/bias estimation from differential or increment data where the common mode (koppa) is annihilated by differencing",
     "Multi-sensor fusion with sensors that see single actors versus sensors that see sums, where isolated channels resolve a null space",
     "Residual attribution to sources when the data identify only a combination (e.g. a sum) and individual attribution is not identifiable",
     "Deciding commit vs hold: a bracket that is invariant to sample count is structural openness, while a bracket that shrinks with N is noise-limited and should be committed as determined",
@@ -136,7 +136,7 @@
           "family_dim": 3
         }
       ],
-      "reading": "The per-actor bracket comes from the affine family (sum determined, family dim 3 total = 2 actor directions + the common offset kappa, which increments cannot see) and stays ~S as N grows, while the identified sum's empirical 1-sigma shrinks with N. A bracket that shrinks with N is noise-limited, not structural; a bracket that is invariant to N is structural openness."
+      "reading": "The per-actor bracket comes from the affine family (sum determined, family dim 3 total = 2 actor directions + the common offset koppa, which increments cannot see) and stays ~S as N grows, while the identified sum's empirical 1-sigma shrinks with N. A bracket that shrinks with N is noise-limited, not structural; a bracket that is invariant to N is structural openness."
     },
     "E2_resolution_by_new_information": {
       "case": "same under-determined system; adding isolated single-actor channels (new information)",
@@ -248,7 +248,7 @@
           "n_unconstrained": 0
         }
       ],
-      "reading": "Each independent isolated channel removes one null direction: family dim 3 -> 2 -> 1, and the residual dimension after two anchors is only the common offset kappa (not an actor). The actor brackets collapse to noise-limited points; structural openness is resolved by information, not by more samples of the same profile."
+      "reading": "Each independent isolated channel removes one null direction: family dim 3 -> 2 -> 1, and the residual dimension after two anchors is only the common offset koppa (not an actor). The actor brackets collapse to noise-limited points; structural openness is resolved by information, not by more samples of the same profile."
     },
     "E3_inconsistency": {
       "case": "data contradicting the model, and constraints contradicting the data",
@@ -295,7 +295,7 @@
       "reading": "The open report is correct when the admissible set is a nonempty affine family (bracket/underdetermined) or a point (determined). Reporting a wide bracket when the set is empty is wrong: that is INCONSISTENT with a named cause. Forcing a point when the set is empty also fabricates."
     },
     "E4_cancelled_shared_zero": {
-      "determined_functionals": "theta0 + theta1 only (row space rank 1 over 2 actors + kappa)",
+      "determined_functionals": "theta0 + theta1 only (row space rank 1 over 2 actors + koppa)",
       "identified_sum": 0.0,
       "case": "2 actors, identical profiles; theta=(2,-2) vs theta=(0,0). Both give dx==0 exactly.",
       "max_abs_increment_difference": 0.0,
@@ -367,7 +367,7 @@
       },
       "reading": "The data are identical for the two truths, so no report can distinguish them. The only determined functional is the sum, 0 for both; with no bounds each actor is genuinely unconstrained (bracket [-inf,+inf]) and the zero tags are ZERO_UNKNOWN (a zero observed in dx whose provenance cannot be separated from a cancellation). That open report is correct for both truths. The min-norm baseline returns (0,0) for A - wrong, by 2 on actor 0 - and (0,0) for B - right, with zero claimed uncertainty in both cases, and its estimate does not move when the truth is moved along the null direction. The zero in dx is cancelled/shared, not an independent zero of either actor."
     },
-    "E5_kappa_erasure_and_signed_zero": {
+    "E5_koppa_erasure_and_signed_zero": {
       "case": "2 actors with profiles t and t^2, theta=(1.5,-0.5), common offset c=2.5, sigma=0.02; plus a 1e16 cancellation case",
       "increments_only": {
         "status": "DETERMINED",
@@ -413,9 +413,9 @@
           ]
         }
       },
-      "kappa_true": 2.5,
-      "kappa_reported_increments_only": null,
-      "kappa_reported_with_levels": 2.474966,
+      "koppa_true": 2.5,
+      "koppa_reported_increments_only": null,
+      "koppa_reported_with_levels": 2.474966,
       "signed_zero_observed_in_dx": false,
       "signed_zero_case": {
         "constructed_negative_zero": -0.0,
@@ -424,7 +424,7 @@
         "max_abs_dx_large_cancel": 0.0,
         "note": "dx == 0.0 is True for both +0.0 and -0.0, so a zero test cannot separate a cancelled increment from an absent one; the sign survives only in copysign."
       },
-      "reading": "Differencing annihilates the common offset: the differential-only report still determines both actors (1.5017, -0.5000) but leaves kappa unobserved (ZERO_SHARED / NOT_IN_MODE) instead of asserting 0.0 as a measured value. With levels, kappa is estimated (2.4750 vs true 2.5) and the actors tighten. In the 1e16 case the increments cancel to exactly zero (max|dx| = 0.0); a zero test cannot tell that from an absent increment, and a constructed -0.0 shows why: -0.0 == 0.0 is True while the sign bit is -1.0, so any rule keyed on 'zero' would erase two nonzero actors that cancel in dx."
+      "reading": "Differencing annihilates the common offset: the differential-only report still determines both actors (1.5017, -0.5000) but leaves koppa unobserved (ZERO_SHARED / NOT_IN_MODE) instead of asserting 0.0 as a measured value. With levels, koppa is estimated (2.4750 vs true 2.5) and the actors tighten. In the 1e16 case the increments cancel to exactly zero (max|dx| = 0.0); a zero test cannot tell that from an absent increment, and a constructed -0.0 shows why: -0.0 == 0.0 is True while the sign bit is -1.0, so any rule keyed on 'zero' would erase two nonzero actors that cancel in dx."
     },
     "baseline_cost": {
       "case": "min-norm LS + pseudo-inverse covariance on increments_only, true theta=(3,1,0), c=0.7",
@@ -459,7 +459,7 @@
       "reading": "The min-norm point is the identifiable projection plus a minimum-norm artifact in the null space. It is right on the sum and wrong on individual actors by the hidden component, while reporting zero variance along that direction. The open report keeps the sum point (correct) and marks the actor decomposition open with a measured bracket."
     }
   },
-  "demo_path": "python3 N4_nonclosure.py   (stdlib only, deterministic, exits 0, writes N4_measured.json). Look for: E1 N-scaling table - the per-actor bracket width stays ~4.0 from N=20 to N=320 while the identified sum's empirical 1-sigma falls 0.0036 -> 0.00023; E2 family dim 3 -> 2 -> 1 as isolated single-actor channels are added, with actor brackets collapsing to points; E3 INCONSISTENT with cause data_vs_model (two reads 1.5 apart, sigma=0.05) and with cause constraint_vs_data (bounds [0,1]^2 vs determined sum 5), beside a consistent UNDERDETERMINED bracket; E4 identical dx for theta=(2,-2) and theta=(0,0) - one open report, two truths, min-norm returns (0,0) for both; E5 actors determined under increments with kappa unobserved (ZERO_SHARED), kappa estimated with levels, and a constructed -0.0 where -0.0 == 0.0 is True but the sign bit is -1.0; baseline_cost: min-norm (1.333,1.333,1.333) vs true (3,1,0), max per-actor error 1.667, zero variance in the null direction, and the estimate invariant under a 5.0 null perturbation.",
+  "demo_path": "python3 N4_nonclosure.py   (stdlib only, deterministic, exits 0, writes N4_measured.json). Look for: E1 N-scaling table - the per-actor bracket width stays ~4.0 from N=20 to N=320 while the identified sum's empirical 1-sigma falls 0.0036 -> 0.00023; E2 family dim 3 -> 2 -> 1 as isolated single-actor channels are added, with actor brackets collapsing to points; E3 INCONSISTENT with cause data_vs_model (two reads 1.5 apart, sigma=0.05) and with cause constraint_vs_data (bounds [0,1]^2 vs determined sum 5), beside a consistent UNDERDETERMINED bracket; E4 identical dx for theta=(2,-2) and theta=(0,0) - one open report, two truths, min-norm returns (0,0) for both; E5 actors determined under increments with koppa unobserved (ZERO_SHARED), koppa estimated with levels, and a constructed -0.0 where -0.0 == 0.0 is True but the sign bit is -1.0; baseline_cost: min-norm (1.333,1.333,1.333) vs true (3,1,0), max per-actor error 1.667, zero variance in the null direction, and the estimate invariant under a 5.0 null perturbation.",
   "bottom_line": "When dx carries signal and noise for several actors, the honest object is a state, not a point: DETERMINED with a noise-limited interval, BRACKET from a nonempty affine family, INCONSISTENT with a named cause (data_vs_model or constraint_vs_data), or UNCONSTRAINED when no measurement touches the direction. In the prototype the structural bracket is ~4.0 wide and does not shrink from N=20 to N=320 while the identified sum's 1-sigma falls ~16x, so the open report is correct exactly where the admissible set is a nonempty family and wrong where it is empty (that is INCONSISTENT, not a bracket). The minimum-norm baseline is right on the sum (4.000) and wrong on actors by up to 1.667 while reporting zero variance, and its estimate does not move when the truth moves along the null direction - the erased property is measurable, not hypothetical.",
   "falsifier": {
     "check": [
@@ -468,9 +468,9 @@
       "Any per-actor point reported with a nonzero width in a null direction, or any min-norm-style point presented as determined, would falsify the non-closure claim.",
       "If the min-norm baseline's estimate moved under a null-space truth perturbation, the 'zero reported variance' claim would fail.",
       "If E4's two truths produced different dx, the ambiguity claim would fail (they must be bit-identical).",
-      "If kappa were recoverable from increments alone, the ZERO_SHARED/NOT_IN_MODE claim would fail.",
+      "If koppa were recoverable from increments alone, the ZERO_SHARED/NOT_IN_MODE claim would fail.",
       "If re-running the script produced different numbers, determinism would fail."
     ],
-    "control": "Re-run twice and diff N4_measured.json; check exit 0 and empty stderr; verify the E1 N-scaling widths are ~constant while the sum 1-sigma falls; verify E2 family dims 3->2->1; verify E3 reports INCONSISTENT for both conflict kinds and UNDERDETERMINED for the non-negativity-only control; verify E4 dx arrays are bit-identical; verify E5 kappa is null under increments and 2.475 with levels."
+    "control": "Re-run twice and diff N4_measured.json; check exit 0 and empty stderr; verify the E1 N-scaling widths are ~constant while the sum 1-sigma falls; verify E2 family dims 3->2->1; verify E3 reports INCONSISTENT for both conflict kinds and UNDERDETERMINED for the non-negativity-only control; verify E4 dx arrays are bit-identical; verify E5 koppa is null under increments and 2.475 with levels."
   }
 }
