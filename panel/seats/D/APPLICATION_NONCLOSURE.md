@@ -23,7 +23,7 @@ modified. Simulation only — no hardware or throughput claims.
 
 ## 1. What non-closure changes here: closure is local/optional, not required
 
-The prior D work already had per-class `kappa` (`ok` / `underflow` / `impossible` /
+The prior D work already had per-class `koppa` (`ok` / `underflow` / `impossible` /
 `zero_denominator`) and a deferred `(a, b) = b/a` pair. The non-closure reading adds the
 claim that **no global closure is needed for any of it**, and makes that measurable:
 
@@ -41,7 +41,7 @@ precondition.
 
 ## 2. What "open" means operationally
 
-Three states, all carried per class by `kappa` + a retained value:
+Three states, all carried per class by `koppa` + a retained value:
 
 - **`closed`** — a definite scalar `p_i = w_i / B`, log-score `z_i − lse` retained anyway.
 - **`underflow`** — `w_i == 0` in the tensor but the exact mass is nonzero: boundary
@@ -80,7 +80,7 @@ Two things follow:
    drift, uniform at 1e30).
 2. **Baking the shift destroys the boundary.** At `1e30`, `1e30 + 0` and `1e30 + 1000`
    collapse to the same float, so the rebuilt core sees a constant vector, classifies all
-   three classes as `closed` at `1/3`, and leaves no kappa to audit. The failure is
+   three classes as `closed` at `1/3`, and leaves no koppa to audit. The failure is
    scale-dependent (1e6 is still fine; the float64 ulp at 1e30 is ~1e23), which is exactly
    why 1e30 is the stress point. Operational rule: **keep the shift as its own scalar;
    materializing `base + offset` into the vector forfeits both the resume and the boundary.**
@@ -124,13 +124,13 @@ measured.prior_preserved`): D1 deferred max abs error **0.0** vs exact on all re
 normalization cases; D2 deferred shift-invariance **0.0** at all shifts including `1e30`,
 while logsumexp recomputed from baked shifted logits drifts **0.4601** and goes uniform;
 D3 true-class-underflow **inf** (float32) vs finite **10000.69314718056** with
-`kappa=underflow` and the log-score `−10000.69314718056` retained, and a fully masked row
+`koppa=underflow` and the log-score `−10000.69314718056` retained, and a fully masked row
 `nan` vs explicit `0dx`; D4 stress batch **14/14 non-finite** for float32 vs
 **1061.9849487180406/9** for logsumexp/deferred, training spread **1.1e-8**, 6/6 controls.
 
 What the addendum adds on top:
 
-1. **A partial-closure state machine, not just a kappa tag**: `fully_closed` /
+1. **A partial-closure state machine, not just a koppa tag**: `fully_closed` /
    `partially_closed` / `open_0dx` per row, with the resume/reopen rule and the fully-closed
    exception (S3/S4). Prior D had the tag; it did not say what recomputation does with it.
 2. **The offset/baked distinction**, which is the difference between a valid partial result

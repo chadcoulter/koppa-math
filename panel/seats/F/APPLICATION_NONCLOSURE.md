@@ -20,7 +20,7 @@ SPECULATIVE with a named future instrument.
 | Demo | Prior result | Check |
 |---|---|---|
 | F1 | 20/20 SA0 faults flagged by provenance; 13/13 zero-signal faults invisible to a final-value check; 6/7 nonzero caught; 14/20 masked total; 0 clean false positives; 12 provenance records/job, ~1076 B | 13/13 prior checks pass |
-| F2 | 600 steps; naive NaN on 200/600; pinv and anchor max err 0.611225 and agree to 0.0; reinit peaks 0.629190 in the 20-step recovery window vs anchor 0.047689; retained κ = (−0.176205, 5.99) | pass |
+| F2 | 600 steps; naive NaN on 200/600; pinv and anchor max err 0.611225 and agree to 0.0; reinit peaks 0.629190 in the 20-step recovery window vs anchor 0.047689; retained koppa = (−0.176205, 5.99) | pass |
 | F3 | 240 records; 40 zero-total (25 retested, 15 not); 22 true-zero with total > 0; naive 0%: 6 false rejects + 15 silent guesses; naive 100%: 19 false accepts + 15 silent guesses; anchor 0/0, 0 silent guesses, 15 `NO_EVIDENCE`, 225 resolved; naive bucket 62 → anchor split 15/25/22 | pass |
 
 Nothing above was re-derived or adjusted. The addendum's claims are additions
@@ -42,7 +42,7 @@ needs a closed final scalar:
   most scopes open.
 * **F2 (control):** the estimate is a recurrence, never a closed form. There is
   no moment at which the loop needs a closed scalar; there is only the current
-  open estimate and the last valid measurement (κ) that keeps it bounded.
+  open estimate and the last valid measurement (koppa) that keeps it bounded.
 * **F3 (quality):** per-record resolution is local (a retest resolves one
   record). The release gate is optional and can quarantine the open records
   instead of closing them by guessing.
@@ -67,7 +67,7 @@ Not a boolean. Five operational states, each with a stigma record:
 | State | Stigma `kind` | Resume? | Re-open? |
 |---|---|---|---|
 | closed scalar | `computed` | yes, if `in_fp` (operand value+kind+taint) still matches | only if forced or explicitly requested |
-| boundary (zero denominator / no evidence) | `computed_boundary` / `boundary` | yes, if `in_fp` matches; κ retained | yes when inputs move — the boundary must be re-resolved, not copied |
+| boundary (zero denominator / no evidence) | `computed_boundary` / `boundary` | yes, if `in_fp` matches; koppa retained | yes when inputs move — the boundary must be re-resolved, not copied |
 | forced / tainted | `forced` | never (never resumed as clean) | yes; the difference is the fault |
 | never computed / unwritten | `unwritten` | no | yes |
 | stale (inputs moved) | any old stigma | no | yes, and the old stigma is marked stale, not deleted |
@@ -75,12 +75,12 @@ Not a boolean. Five operational states, each with a stigma record:
 The stigma record is:
 
 ```
-scope, value, kind, producer, kappa, tainted_by, in_fp, receipt, epoch
+scope, value, kind, producer, koppa, tainted_by, in_fp, receipt, epoch
 ```
 
 * `in_fp` = fingerprint of the operands' **(value, kind, taint)** — provenance,
   not just value. This is the load-bearing field (see §5).
-* `kappa` = the retained boundary datum (retained dividend, partial numerator,
+* `koppa` = the retained boundary datum (retained dividend, partial numerator,
   last valid measurement).
 * `receipt` / `epoch` = when and under which run the stigma was written.
 
@@ -127,7 +127,7 @@ checks; a verifier arguing "this zero is real".
 comparison. F1b makes the provenance *operational*: a per-scope stigma ledger,
 a resume/re-open decision from operand fingerprints, and a dirty set that localises
 the fault. Same 40 jobs / 20 injected SA0 faults / same clean ledger (verified
-identical to F1's per-register values, tags, taints and kappa for all 40 jobs).
+identical to F1's per-register values, tags, taints and koppa for all 40 jobs).
 
 **Measured** (`F_stigma_measured.json` → `prototypes`):
 
@@ -202,18 +202,18 @@ errs on a resolved record.
 | # | Idea | Before | Under non-closure + stigma | Status / next step |
 |---|---|---|---|---|
 | 1 | Hardware/DFT zero provenance | static value-only vs provenance checker | **demoed as incremental scope re-check** (F1b): 20/20 at 101/240 scope evals, per-scope resume/re-open, dirty set localises the fault; job-keyed cache control 0/20 | Concrete. Next: reuse as a regression/coverage checker; real campaign needs scan/diagnostic access |
-| 2 | Control zero-gain sensor | anchor == pinv (same estimator), reset costs the transient | the retained κ is already a stigma; the natural extension is a per-sensor ledger (last valid measurement, epoch, input key) so a dropout re-opens the measurement scope and the predictor resumes. Not separately demoed here; prior parity 0.0 stands | Concrete conceptually; cheap next step is a small F2b ledger demo (reuses the F2 loop), or fold into the F1b harness |
+| 2 | Control zero-gain sensor | anchor == pinv (same estimator), reset costs the transient | the retained koppa is already a stigma; the natural extension is a per-sensor ledger (last valid measurement, epoch, input key) so a dropout re-opens the measurement scope and the predictor resumes. Not separately demoed here; prior parity 0.0 stands | Concrete conceptually; cheap next step is a small F2b ledger demo (reuses the F2 loop), or fold into the F1b harness |
 | 3 | Quality/regulatory zero denominator | policy: quarantine vs 0%/100% defaults | **demoed as per-record stigma** (F3b): retest re-opens 1 of 240, 15 stay explicitly open, 0/0 anchor errors | Concrete. Next: wire to a real batch/retest feed and a release policy |
-| 4 | Photonic LO dropout / homodyne 0÷0 | SPECULATIVE | non-closure gives it a specifiable shape: an open scope with κ = retained LO reference and a reason code, re-resolved on the next LO epoch, instead of NaN/inf "link dead". Still needs a link model and a reference tap | **SPECULATIVE**; future instrument: monitored-LO link with reference-power tap + blind calibration sweep. Cheapest next demo if the parent wants one (reuses F1b/F2 event+κ machinery), but it stays speculative until that pre-test exists |
+| 4 | Photonic LO dropout / homodyne 0÷0 | SPECULATIVE | non-closure gives it a specifiable shape: an open scope with koppa = retained LO reference and a reason code, re-resolved on the next LO epoch, instead of NaN/inf "link dead". Still needs a link model and a reference tap | **SPECULATIVE**; future instrument: monitored-LO link with reference-power tap + blind calibration sweep. Cheapest next demo if the parent wants one (reuses F1b/F2 event+koppa machinery), but it stays speculative until that pre-test exists |
 | 5 | Astronomy non-detection 0÷0 | SPECULATIVE | open scope with an upper-limit bound instead of dropping the point; classification becomes a decision over bounded evidence, not a missing value | **SPECULATIVE**; instrument: time-domain survey with flux-standard field and Bayes-factor non-detection pipeline |
 | 6 | Biology zero-baseline fold change | SPECULATIVE | open scope with "indeterminate, needs more reads" and the retained count; DE calls become explicit per-gene states | **SPECULATIVE**; instrument: spike-in calibrated absolute quantification with replicate-based zero modeling |
-| 7 | Physics resting contact, zero relative velocity | SPECULATIVE | open constraint scope with the normal direction and impulse bound (κ), re-resolved after a time shift; no NaN state to scrub | **SPECULATIVE**; instrument: rigid-body engine with high-friction planar contact sweep + torque sensor |
+| 7 | Physics resting contact, zero relative velocity | SPECULATIVE | open constraint scope with the normal direction and impulse bound (koppa), re-resolved after a time shift; no NaN state to scrub | **SPECULATIVE**; instrument: rigid-body engine with high-friction planar contact sweep + torque sensor |
 | 8 | Compilers div-by-zero triage with numerator witness | SPECULATIVE | open "unknown denominator" scope carrying the numerator witness; triage resumes known paths and re-opens only the ambiguous ones | **SPECULATIVE**; instrument: UBSan/ASan fuzzer + symbolic executor over a division-heavy corpus |
 
 Summary: the three concrete ideas gain an operational incremental story
-(F1 demoed, F3 demoed, F2 implied by its own κ/parity result). The five
+(F1 demoed, F3 demoed, F2 implied by its own koppa/parity result). The five
 speculative ideas gain *specifiable* open-scope semantics — what is open, what
-κ retains, what re-opens it — but no present data or instrument, so they stay
+koppa retains, what re-opens it — but no present data or instrument, so they stay
 SPECULATIVE with the instruments named above. Non-closure makes them easier to
 specify, not demoable.
 
@@ -256,7 +256,7 @@ targets), so the comparison is not vacuous — there is real masking to explain.
 * F3's 0/0 anchor errors become an **incremental** story: 25 record re-opens
   for 25 retests, 5975 resumes, 6000 for the whole-table control, 0 for the
   no-event control; 15 records remain explicitly open instead of being guessed.
-* F4–F8 gain specifiable open-scope/κ/reason semantics, still speculative with
+* F4–F8 gain specifiable open-scope/koppa/reason semantics, still speculative with
   named instruments.
 
 **Blocker + workaround.** The first F1b version fingerprinted operands by

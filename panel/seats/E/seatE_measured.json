@@ -2,7 +2,7 @@
   "application": "Zero-state resolution, coherence, and recompute-under-shift in Q-Minsky deferred-pair registers (simulation)",
   "end_user": "Quantum/algorithm researcher working with deferred or undefined ratios in register-based state",
   "use_cases": [
-    "Deferred ratio r=b/a where a can hit 0: keep the boundary as kappa instead of collapsing to 0/inf",
+    "Deferred ratio r=b/a where a can hit 0: keep the boundary as koppa instead of collapsing to 0/inf",
     "Recompute a stored ratio after a time shift (da, db) exactly, including when the shift lands on a == 0",
     "Superpose candidate shifts and mask the zero-denominator branch in one pass (tag or mask+renormalize)",
     "Coherence/error checks: norm preservation and single-branch phase error via interferometer P(0)"
@@ -11,8 +11,8 @@
   "measured": {
     "zero_state": {
       "trials": 3000,
-      "anchor_kappa_retained": 3000,
-      "anchor_kappa_retention_pct": 100.0,
+      "anchor_koppa_retained": 3000,
+      "anchor_koppa_retention_pct": 100.0,
       "float_numerator_lost": 3000,
       "float_lost_pct": 100.0,
       "boundary_quotient_convention_zero": 3000
@@ -59,7 +59,7 @@
       "decrement_steps": 50,
       "naive_modular_wraps_to_n_minus_1": 50,
       "exact_to_zero_stops": 50,
-      "note": "crate qminsky_dec_branch wraps 0->N-1; corrected path stops and flags kappa"
+      "note": "crate qminsky_dec_branch wraps 0->N-1; corrected path stops and flags koppa"
     },
     "rust_crosscheck": {
       "dec_branch_from_zero": "after dec_branch from zero: level=255 (N-1=255 == wrap: true)",
@@ -80,7 +80,7 @@
       ]
     },
     "controls": {
-      "zero_state_kappa_retained_100": true,
+      "zero_state_koppa_retained_100": true,
       "float_baseline_loses_numerator": true,
       "formula_exact_off_boundary": true,
       "formula_degenerate_at_a0": true,
@@ -104,8 +104,8 @@
     "all_controls_fire": true
   },
   "demo_path": "seatE_zero_state_demo.py",
-  "bottom_line": "The register keeps the zero-state as kappa (3000/3000) where float division loses the numerator (3000/3000); the anchor difference formula is exact on 8841/8841 off-boundary shifts but undefined on 3000/3000 boundary shifts where direct pair re-resolution is exact (3000/3000); one masked pass zeroes exactly the 1/13 zero-denominator branch (boundary prob 0.0, valid prob 1.0, norm 1.0) while the baseline raises 1 exception(s) and skips 1 branch(es); a single-branch pi phase shows as P(0) 1.0 -> 0.715976331361. No runtime advantage is claimed: the register path is 3.572x the serial baseline at N=13 in Python because QFT is O(N^2).",
-  "falsifier": "Fails if any control does not fire, e.g. if kappa retention drops below 100%, if the off-boundary formula match falls below 100%, if the mask leaves nonzero boundary probability or drops valid probability below 1.0, if the interferometer drop is 0, or if the corrected decrement still wraps. This is a lightweight validation check, not a gate.",
+  "bottom_line": "The register keeps the zero-state as koppa (3000/3000) where float division loses the numerator (3000/3000); the anchor difference formula is exact on 8841/8841 off-boundary shifts but undefined on 3000/3000 boundary shifts where direct pair re-resolution is exact (3000/3000); one masked pass zeroes exactly the 1/13 zero-denominator branch (boundary prob 0.0, valid prob 1.0, norm 1.0) while the baseline raises 1 exception(s) and skips 1 branch(es); a single-branch pi phase shows as P(0) 1.0 -> 0.715976331361. No runtime advantage is claimed: the register path is 3.572x the serial baseline at N=13 in Python because QFT is O(N^2).",
+  "falsifier": "Fails if any control does not fire, e.g. if koppa retention drops below 100%, if the off-boundary formula match falls below 100%, if the mask leaves nonzero boundary probability or drops valid probability below 1.0, if the interferometer drop is 0, or if the corrected decrement still wraps. This is a lightweight validation check, not a gate.",
   "speculative": "Using this branch-masking as a genuine algorithmic speedup (superposition over many shifts) is SPECULATIVE: this simulation has N=13 branches and no quantum-advantage claim. A future instrument to test it would be a real processor with N >> 13 shifts and a clock/operation-count comparison against an exact serial baseline.",
   "simulation_only": true,
   "hardware_claim": false

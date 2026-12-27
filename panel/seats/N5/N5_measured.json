@@ -1500,14 +1500,14 @@
           "inf"
         ],
         "minus_zero": {
-          "kappa": -0.0,
+          "koppa": -0.0,
           "q": 0,
           "r": -0.0,
           "r_sign": -1.0,
           "zero_kind": "negative_zero"
         },
         "plus_zero": {
-          "kappa": 0.0,
+          "koppa": 0.0,
           "q": 0,
           "r": 0.0,
           "r_sign": 1.0,
@@ -1549,7 +1549,7 @@
         "A2",
         "A3"
       ],
-      "anchor": "dx = q*L + r, L = 1.0 span; kappa = signed nearest-anchor residual",
+      "anchor": "dx = q*L + r, L = 1.0 span; koppa = signed nearest-anchor residual",
       "differential": "dx_i = b_i + g_i*S + d_i*u + (e_0 - e_i)",
       "model": "raw_i = S + b_i + g_i*S + d_i*u + n_c + e_i; reference b0=g0=d0=0",
       "n_actors": 3,
@@ -1699,14 +1699,14 @@
             "inf"
           ],
           "minus_zero": {
-            "kappa": -0.0,
+            "koppa": -0.0,
             "q": 0,
             "r": -0.0,
             "r_sign": -1.0,
             "zero_kind": "negative_zero"
           },
           "plus_zero": {
-            "kappa": 0.0,
+            "koppa": 0.0,
             "q": 0,
             "r": 0.0,
             "r_sign": 1.0,
@@ -1752,9 +1752,9 @@
     },
     {
       "condition": "properties small relative to L (C1, C5 comparison)",
-      "formula": "dx = q*L + r, r in [0, L); kappa = dx - round(dx/L)*L, |kappa| <= L/2; B1 uses q*L only",
+      "formula": "dx = q*L + r, r in [0, L); koppa = dx - round(dx/L)*L, |koppa| <= L/2; B1 uses q*L only",
       "id": "UC2 remainder retention / division anchor",
-      "statement": "Keeping (q, r, kappa) instead of q*L retains the sub-anchor part of dx; a coarse-only path is quantized to the anchor grid and cannot resolve properties smaller than about L."
+      "statement": "Keeping (q, r, koppa) instead of q*L retains the sub-anchor part of dx; a coarse-only path is quantized to the anchor grid and cannot resolve properties smaller than about L."
     },
     {
       "condition": "multi-actor residual attribution (E2, E3)",

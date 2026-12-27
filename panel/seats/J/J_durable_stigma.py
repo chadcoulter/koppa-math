@@ -5,7 +5,7 @@ sparse DAG, persisted across a simulated crash/restart and replayed.
 
 Non-closure model (panel/NONCLOSURE_STIGMA_PANEL.md, "The stigma model"):
   under non-closure a result is PARTIALLY CLOSED, never merely open/closed.
-  A stigma is a per-scope marker (kind closed|boundary, value or (a,b)/kappa,
+  A stigma is a per-scope marker (kind closed|boundary, value or (a,b)/koppa,
   receipt, epoch, input fingerprint). A scope is recomputed iff its stigma
   exists AND its OWN input fingerprint still matches AND it is not force-reopened;
   otherwise it is re-opened, recomputed, and minted a new stigma.
@@ -25,7 +25,7 @@ The demo:
   3. demonstrates the root-only check passes while a sub-scope is stale, and
      that per-sub-scope validation catches it;
   4. demonstrates the VALUE-ONLY-KEY control: a fingerprint from the projected
-     value alone (boundary 0/0 collapsed to 0, kappa dropped) is a cache in
+     value alone (boundary 0/0 collapsed to 0, koppa dropped) is a cache in
      disguise — it resumes a stale scope and returns a wrong value. kind+taint
      stigma reopens and is correct;
   5. one boundary (1/0) and one bot (⊥/nontermination) case;
@@ -58,7 +58,7 @@ import tempfile
 from fractions import Fraction
 
 # ---------------------------------------------------------------------------
-# exact values: Num | Bnd (0/0 and nonzero/0 distinct via kappa) | Bot (⊥)
+# exact values: Num | Bnd (0/0 and nonzero/0 distinct via koppa) | Bot (⊥)
 # ---------------------------------------------------------------------------
 
 
@@ -90,23 +90,23 @@ class Num:
 
 class Bnd:
     """Boundary: quotient 0 by convention, retained numerator/remainder `rem`
-    and kappa `kappa` so 0/0 and nonzero/0 stay distinct (kappa_core/zeros.py:
+    and koppa `koppa` so 0/0 and nonzero/0 stay distinct (koppa_core/zeros.py:
     a value-keyed structure collapses both to 0; a typed one keeps them apart)."""
 
-    __slots__ = ("rem", "kappa")
+    __slots__ = ("rem", "koppa")
 
-    def __init__(self, rem, kappa):
+    def __init__(self, rem, koppa):
         self.rem = rem
-        self.kappa = kappa
+        self.koppa = koppa
 
     def __eq__(self, o):
-        return isinstance(o, Bnd) and self.rem == o.rem and self.kappa == o.kappa
+        return isinstance(o, Bnd) and self.rem == o.rem and self.koppa == o.koppa
 
     def __hash__(self):
-        return hash(("Bnd", self.rem, self.kappa))
+        return hash(("Bnd", self.rem, self.koppa))
 
     def __repr__(self):
-        return f"Bnd(rem={self.rem},kappa={self.kappa})"
+        return f"Bnd(rem={self.rem},koppa={self.koppa})"
 
 
 def is_num(v):
@@ -124,24 +124,24 @@ def is_bot(v):
 def project_value(v):
     """The projected numeric value used by the VALUE-ONLY control.
 
-    This is exactly the value-keyed collapse kappa_core/zeros.py warns about:
-    a boundary's quotient is 0 and its kappa is dropped, so Bnd(0,0) (0/0)
+    This is exactly the value-keyed collapse koppa_core/zeros.py warns about:
+    a boundary's quotient is 0 and its koppa is dropped, so Bnd(0,0) (0/0)
     projects to the same key as Num(0). kind+taint never does this.
     """
     if is_bot(v):
         return "Bot"
     if is_num(v):
         return ("N", v.n)
-    return ("N", 0)  # value-only: quotient 0, kind and kappa discarded
+    return ("N", 0)  # value-only: quotient 0, kind and koppa discarded
 
 
 def project_text(v):
-    """Text form of the value-only projection (kind/kappa/taint dropped)."""
+    """Text form of the value-only projection (kind/koppa/taint dropped)."""
     if is_bot(v):
         return "Bot"
     if is_num(v):
         return str(v.n)
-    return "0"  # boundary quotient 0, kappa dropped
+    return "0"  # boundary quotient 0, koppa dropped
 
 
 def value_text(v):
@@ -149,7 +149,7 @@ def value_text(v):
         return "Bot"
     if is_num(v):
         return f"Num({v.n})"
-    return f"Bnd(rem={v.rem},kappa={v.kappa})"
+    return f"Bnd(rem={v.rem},koppa={v.koppa})"
 
 
 # ---------------------------------------------------------------------------
@@ -164,7 +164,7 @@ def apply_op(op, av, bv):
         if is_bnd(av) or is_bnd(bv):
             # the panel's model has no rule that collapses a boundary; absorbing
             # keeps the result open instead of fabricating a value. The operand's
-            # kappa stays in its own stigma for audit.
+            # koppa stays in its own stigma for audit.
             return Bnd(0, 0)
         a, b = av.n, bv.n
         if op == "add":
@@ -178,7 +178,7 @@ def apply_op(op, av, bv):
         if is_bnd(av) or is_bnd(bv):
             return Bnd(0, 0)  # division by a boundary is indeterminate
         if bv.n == 0:
-            # 0/0 -> Bnd(0,0); nonzero/0 -> Bnd(rem=nonzero, kappa=1)
+            # 0/0 -> Bnd(0,0); nonzero/0 -> Bnd(rem=nonzero, koppa=1)
             return Bnd(0, 0) if av.n == 0 else Bnd(av.n, 1)
         return Num(av.n / bv.n)
     raise ValueError(op)
@@ -194,7 +194,7 @@ def _fp_parts(kind, value_repr, taint):
 
 
 def fingerprint_kind_taint(parts):
-    """Correct input fingerprint: hashes the OPERANDS' kind, value/kappa, and
+    """Correct input fingerprint: hashes the OPERANDS' kind, value/koppa, and
     taint. A Num(0) and a Bnd(0,0) hash differently; a taint change hashes
     differently. This is the per-sub-scope key."""
     h = hashlib.sha256()
@@ -204,7 +204,7 @@ def fingerprint_kind_taint(parts):
 
 
 def fingerprint_value_only(parts):
-    """CONTROL: value-only key. Drops kind and kappa and taint; boundary 0/0
+    """CONTROL: value-only key. Drops kind and koppa and taint; boundary 0/0
     projects to the same key as Num(0). This is a cache-in-disguise."""
     h = hashlib.sha256()
     for _kind, value_repr, _taint in sorted(parts, key=lambda p: p[1]):
@@ -257,14 +257,14 @@ class Dag:
 
 
 class Stigma:
-    __slots__ = ("scope", "kind", "value", "kappa", "receipt", "epoch", "in_fp",
+    __slots__ = ("scope", "kind", "value", "koppa", "receipt", "epoch", "in_fp",
                  "taint", "op", "args")
 
-    def __init__(self, scope, kind, value, kappa, receipt, epoch, in_fp, taint, op, args):
+    def __init__(self, scope, kind, value, koppa, receipt, epoch, in_fp, taint, op, args):
         self.scope = scope
         self.kind = kind              # "closed" | "boundary"
-        self.value = value            # text form (Num(..) / Bnd(rem=,kappa=))
-        self.kappa = kappa            # int or None
+        self.value = value            # text form (Num(..) / Bnd(rem=,koppa=))
+        self.koppa = koppa            # int or None
         self.receipt = receipt
         self.epoch = epoch
         self.in_fp = in_fp
@@ -275,14 +275,14 @@ class Stigma:
     def to_json(self):
         return {
             "scope": self.scope, "kind": self.kind, "value": self.value,
-            "kappa": self.kappa, "receipt": self.receipt, "epoch": self.epoch,
+            "koppa": self.koppa, "receipt": self.receipt, "epoch": self.epoch,
             "in_fp": self.in_fp, "taint": list(self.taint), "op": self.op,
             "args": list(self.args),
         }
 
     @classmethod
     def from_json(cls, d):
-        return cls(d["scope"], d["kind"], d["value"], d["kappa"], d["receipt"],
+        return cls(d["scope"], d["kind"], d["value"], d["koppa"], d["receipt"],
                    d["epoch"], d["in_fp"], tuple(d["taint"]), d["op"], tuple(d["args"]))
 
 
@@ -379,7 +379,7 @@ class Eval:
         if force or (old is not None and (old.in_fp != in_fp
                                          or old.value != value_text(value))):
             self.epoch += 1
-        st = Stigma(name, kind, value_text(value), value.kappa if is_bnd(value) else None,
+        st = Stigma(name, kind, value_text(value), value.koppa if is_bnd(value) else None,
                     f"R{self.epoch}:{name}", self.epoch, in_fp,
                     tuple(sorted(self._taint(args))), op, tuple(args))
         validate_stigma(st)   # refuses a fully_closed stamp on a boundary
@@ -533,7 +533,7 @@ class Eval:
         if force or (old is not None and (old.in_fp != in_fp
                                          or old.value != value_text(value))):
             self.epoch += 1
-        st = Stigma(name, kind, value_text(value), value.kappa if is_bnd(value) else None,
+        st = Stigma(name, kind, value_text(value), value.koppa if is_bnd(value) else None,
                     f"R{self.epoch}:{name}", self.epoch, in_fp,
                     tuple(sorted(self._taint(args))), op, tuple(args))
         self.stigmas[name] = st
@@ -570,10 +570,10 @@ def _parse_num(s):
 
 
 def _parse_bnd(s):
-    # Bnd(rem=1,kappa=1)
+    # Bnd(rem=1,koppa=1)
     import re
     rem = int(re.search(r"rem=(-?\d+)", s).group(1))
-    kap = int(re.search(r"kappa=(-?\d+)", s).group(1))
+    kap = int(re.search(r"koppa=(-?\d+)", s).group(1))
     return rem, kap
 
 
@@ -680,7 +680,7 @@ def _values_equal(a, b):
     if is_num(a) and is_num(b):
         return a.n == b.n
     if is_bnd(a) and is_bnd(b):
-        return a.rem == b.rem and a.kappa == b.kappa
+        return a.rem == b.rem and a.koppa == b.koppa
     return False
 
 
@@ -838,7 +838,7 @@ def boundary_and_bot_cases():
     r0 = ev.evaluate(leaves0)
     # 1/0 must be a boundary, distinct from 0/0
     d0 = ev.values["d"]
-    boundary_retained = is_bnd(d0) and d0.rem == 1 and d0.kappa == 1
+    boundary_retained = is_bnd(d0) and d0.rem == 1 and d0.koppa == 1
     # shift y 0 -> 2: d re-resolves to 1/2, root exact 13/2
     leaves1 = dict(leaves0)
     leaves1["y"] = Num(2)
@@ -1265,7 +1265,7 @@ def main(argv=None):
     }
 
     out = {
-        "application": "Durable stigma for partially-closed results: an incremental evaluator with a per-scope kind+taint stigma (marker: kind closed|boundary, value/(a,b)/kappa, receipt, epoch, input fingerprint) on a sparse DAG, persisted to an append-only journal + atomic snapshot and replayed after a simulated crash/restart, with the functional differential measured against a full-recompute oracle and against a value-only key.",
+        "application": "Durable stigma for partially-closed results: an incremental evaluator with a per-scope kind+taint stigma (marker: kind closed|boundary, value/(a,b)/koppa, receipt, epoch, input fingerprint) on a sparse DAG, persisted to an append-only journal + atomic snapshot and replayed after a simulated crash/restart, with the functional differential measured against a full-recompute oracle and against a value-only key.",
         "end_user": "runtime/engineer maintaining cached derived results under non-closure (partial closure, boundaries, nontermination) who must resume still-valid scopes, re-open stale or boundary ones, and prove after a crash/restart that the reconstructed state matches a full recompute and that no stale or fabricated value was served.",
         "use_cases": [
             "incremental recompute with per-sub-scope kind+taint stigma on a sparse DAG (resume valid scopes, reopen stale/boundary ones)",
@@ -1277,7 +1277,7 @@ def main(argv=None):
         ],
         "baseline": {
             "full_recompute_oracle": "re-run the entire DAG from the leaves after every update, with no stigma reuse (independent oracle; 0 mismatches target)",
-            "value_only_key": "input fingerprint from the projected value only (boundary 0/0 projects to 0, kappa and taint dropped) — a cache in disguise",
+            "value_only_key": "input fingerprint from the projected value only (boundary 0/0 projects to 0, koppa and taint dropped) — a cache in disguise",
             "root_only_check": "validates only the root scope's stigma/value, ignoring sub-scope stigmas",
             "note": "baselines are correctness references, not wall-time; no speedup claim is made",
         },

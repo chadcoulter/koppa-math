@@ -203,7 +203,7 @@
       "gauge_nonzero"
     ],
     "lean_axioms": "no sorryAx; depends only on core propext/Quot.sound",
-    "gap": "kappa has no formal type yet (Int-level laws only); the fractional identity is verified exhaustively in Python, not in Lean"
+    "gap": "koppa has no formal type yet (Int-level laws only); the fractional identity is verified exhaustively in Python, not in Lean"
   },
   "runtime_seconds": 17.816
 }

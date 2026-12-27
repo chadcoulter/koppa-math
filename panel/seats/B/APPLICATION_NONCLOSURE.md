@@ -69,18 +69,18 @@ through addition. That is the substantive difference non-closure makes here.
 and never silently converted to a scalar. It does **not** mean "never resolved" — it
 means "not closed without an explicit, recorded event".
 
-## 3. Productive vs terminating, and κ as open boundary
+## 3. Productive vs terminating, and koppa as open boundary
 
 * **Productive, no terminal state.** An infinite lazy shift chain yields a valid deferred
   state per step; the first 9 lazy states equal the finite reference, and checkpoints at
   **0, 1, 2, 5, 50, 150, 300, 6000** all resume to the same final state. Stopping early
   is a valid observation, not an incomplete run. (Prior B3b: ~198 ns/step flat vs O(k)
   replay, 190.13x at k=800 — unchanged; the addendum adds the prefix/checkpoint semantics.)
-* **κ as open boundary, not closed receipt.** κ is the boundary datum (the retained
+* **koppa as open boundary, not closed receipt.** koppa is the boundary datum (the retained
   remainder / zero-denominator provenance), transported with the object. The anchor is
   *open*, not closed: it carries no value, and Lean records it as `closed = false` with
   `value = 0`. Departure and re-entry return `(0,n)` exactly **1000/1000**; a collapsed
-  sentinel (remainder dropped) fails **1000/1000**. Under the closure reading, κ would
+  sentinel (remainder dropped) fails **1000/1000**. Under the closure reading, koppa would
   be discharged by the `e` receipt into a scalar; under non-closure it is carried and
   re-read, and the receipt is at most a local provenance/open-anchor record, not a
   global closure certificate.
@@ -146,9 +146,9 @@ same file also carries the openness laws: `tb_mul_mono`, `tb_add_mono`, `tb_shif
 
 ## 6. Blockers and workarounds (no stops)
 
-* **κ has no formal type** (prior gap, unchanged). *Workaround:* the addendum models the
+* **koppa has no formal type** (prior gap, unchanged). *Workaround:* the addendum models the
   boundary datum as the retained remainder plus `tb`, and the stigma value as an
-  Int-encoded closed value with String deps; a typed `Fraction`/receipt and typed κ are
+  Int-encoded closed value with String deps; a typed `Fraction`/receipt and typed koppa are
   a future Lean extension, not claimed.
 * **Stigma dependencies are explicit by construction**, not inferred from a program
   dependence graph. *Workaround:* deps are recorded per closed scope by hand

@@ -3,9 +3,9 @@
 Seat B — deferred exact ratios with remainder retention and O(1) time-shift recomputation.
 
 Representation (koppa anchor, Seat B):
-    D = (a, b, kappa)  representing  b / a  when a != 0
+    D = (a, b, koppa)  representing  b / a  when a != 0
     a == 0             -> zero-boundary anchor 0dx: quotient is the convention 0,
-                          remainder b is RETAINED, kappa = "DIV0"
+                          remainder b is RETAINED, koppa = "DIV0"
 
 Division is deferred too:  n / d  ->  D(d, n), so n/0dx = (0, n, DIV0) and never
 raises.  Operations are total:
@@ -44,35 +44,35 @@ DIV0 = "DIV0"
 class Anchor:
     """Zero-boundary state: quotient is the convention 0, remainder is retained."""
 
-    __slots__ = ("num", "kappa")
+    __slots__ = ("num", "koppa")
 
-    def __init__(self, num: int, kappa: str = DIV0):
+    def __init__(self, num: int, koppa: str = DIV0):
         self.num = num
-        self.kappa = kappa
+        self.koppa = koppa
 
     def __repr__(self) -> str:
-        return f"Anchor(0,{self.num},{self.kappa})"
+        return f"Anchor(0,{self.num},{self.koppa})"
 
     def __eq__(self, other) -> bool:
-        return isinstance(other, Anchor) and other.num == self.num and other.kappa == self.kappa
+        return isinstance(other, Anchor) and other.num == self.num and other.koppa == self.koppa
 
 
 class Deferred:
     """Deferred exact ratio b/a, with a retained remainder and boundary tag at a == 0."""
 
-    __slots__ = ("a", "b", "kappa")
+    __slots__ = ("a", "b", "koppa")
 
-    def __init__(self, a: int, b: int, kappa: str | None = None):
+    def __init__(self, a: int, b: int, koppa: str | None = None):
         self.a = a
         self.b = b
-        self.kappa = kappa if kappa is not None else (DIV0 if a == 0 else "OK")
+        self.koppa = koppa if koppa is not None else (DIV0 if a == 0 else "OK")
 
     def __repr__(self) -> str:
-        return f"Deferred({self.a},{self.b},{self.kappa})"
+        return f"Deferred({self.a},{self.b},{self.koppa})"
 
     def __eq__(self, other) -> bool:
         return (isinstance(other, Deferred) and self.a == other.a
-                and self.b == other.b and self.kappa == other.kappa)
+                and self.b == other.b and self.koppa == other.koppa)
 
     # ---- constructors -------------------------------------------------------
     @staticmethod
@@ -103,7 +103,7 @@ class Deferred:
 
     def value(self):
         """Exact Fraction when resolvable, else the Anchor carrying the remainder."""
-        return Anchor(self.b, self.kappa) if self.a == 0 else F(self.b, self.a)
+        return Anchor(self.b, self.koppa) if self.a == 0 else F(self.b, self.a)
 
     def delta_value(self, da: int, db: int):
         """r' - r exactly, using the quotient-rule numerator (no division of the pair)."""
@@ -519,7 +519,7 @@ def main() -> int:
                 "delta_num", "delta_cross", "shift_determines", "gauge_nonzero",
             ],
             "lean_axioms": "no sorryAx; depends only on core propext/Quot.sound",
-            "gap": "kappa has no formal type yet (Int-level laws only); the fractional identity is verified exhaustively in Python, not in Lean",
+            "gap": "koppa has no formal type yet (Int-level laws only); the fractional identity is verified exhaustively in Python, not in Lean",
         },
         "runtime_seconds": round(time.perf_counter() - t_start, 3),
     }

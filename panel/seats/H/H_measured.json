@@ -111,7 +111,7 @@
           "values": [
             "Fraction(7, 2)",
             "Fraction(11, 3)",
-            "Bnd(rem=13,kappa=1)",
+            "Bnd(rem=13,koppa=1)",
             "Fraction(17, 5)",
             "Fraction(19, 7)",
             "Fraction(23, 11)"
@@ -208,7 +208,7 @@
           "naive_values": [
             "Fraction(7, 2)",
             "Fraction(11, 3)",
-            "Bnd(rem=13,kappa=1)",
+            "Bnd(rem=13,koppa=1)",
             "Fraction(17, 5)",
             "Fraction(19, 7)",
             "Fraction(23, 11)",

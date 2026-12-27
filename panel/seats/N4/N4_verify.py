@@ -101,17 +101,17 @@ def main():
     check("E3 [0,1]^2 cannot hold the determined sum (~5)", not feasible,
           f"observed_sum={observed_sum:.3f}, max feasible sum=2.0")
 
-    # --- 4. E5: kappa is not recoverable from increments but is with levels
+    # --- 4. E5: koppa is not recoverable from increments but is with levels
     p5 = [[float(t) for t in range(60)], [float(t) ** 2 for t in range(60)]]
     M5 = n4.Model(p5, list(range(60)))
     y5 = n4.simulate(p5, [1.5, -0.5], 2.5, 0.02, __import__("random").Random(5))
     st_inc = n4.report_state(M5, y5, 0.02, mode="increments")
     st_lvl = n4.report_state(M5, y5, 0.02, mode="increments+levels")
-    check("E5 kappa not observable under increments",
+    check("E5 koppa not observable under increments",
           st_inc["common_offset"]["min_norm_value"] is None)
-    check("E5 kappa estimated with levels", st_lvl["common_offset"]["min_norm_value"] is not None
+    check("E5 koppa estimated with levels", st_lvl["common_offset"]["min_norm_value"] is not None
           and abs(st_lvl["common_offset"]["min_norm_value"] - 2.5) < 0.1,
-          f"kappa={st_lvl['common_offset']['min_norm_value']}")
+          f"koppa={st_lvl['common_offset']['min_norm_value']}")
     check("E5 actors determined under increments",
           all(st_inc["per_actor"][j] == "determined" for j in range(2)))
 
@@ -131,7 +131,7 @@ def main():
     check("measured has all experiments", all(k in doc["measured"] for k in
           ["E1_structural_underdetermination", "E2_resolution_by_new_information",
            "E3_inconsistency", "E4_cancelled_shared_zero",
-           "E5_kappa_erasure_and_signed_zero", "baseline_cost"]))
+           "E5_koppa_erasure_and_signed_zero", "baseline_cost"]))
 
     summary = {"checks": checks, "n_pass": sum(1 for c in checks if c["pass"]),
                "n_fail": len(failures), "failures": failures}

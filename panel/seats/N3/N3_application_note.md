@@ -55,7 +55,7 @@ definition because it changes how many unknowns exist.
 |---|---|
 | residual / remainder | `r[t]` after the primary signal is removed; the thing to attribute |
 | provenance | which actor(s) and which zero-group produced each term, with the stamp that says so |
-| zero-boundary datum κ | the zero offset itself: a collapsed value discards *that* the term exists and where its zero sits |
+| zero-boundary datum koppa | the zero offset itself: a collapsed value discards *that* the term exists and where its zero sits |
 | shared vs independent zero | number of unknowns: one per zero-group vs one per actor |
 | identifiability / rank | full column rank → exact point; rank deficiency → bracket (d = 1 null direction) or open |
 | least squares | noisy/over-determined case (S7); reported with max fit residual |

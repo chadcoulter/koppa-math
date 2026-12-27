@@ -8,19 +8,19 @@ device.
 ## End user
 
 A quantum/algorithm researcher who stores a deferred ratio `r = b/a` in a
-register and needs the zero denominator to stay a *boundary* (with its kappa
+register and needs the zero denominator to stay a *boundary* (with its koppa
 datum) rather than collapsing to `0` or `inf`, and needs to re-resolve the ratio
 after a time shift `(da, db)` exactly — including when the shift lands on `a = 0`.
 
 ## What the register does
 
-A basis state `|s>` carries a deferred pair `(a, b)` with `r = b/a` plus a kappa
+A basis state `|s>` carries a deferred pair `(a, b)` with `r = b/a` plus a koppa
 datum: the remainder the quotient discards when `a = 0`.
 
-* `resolve(0, b)` → quotient `0` (convention), remainder `b`, kappa `b`. No
+* `resolve(0, b)` → quotient `0` (convention), remainder `b`, koppa `b`. No
   exception, no collapse.
 * **TAG mode**: the boundary branch keeps its amplitude and carries
-  `kappa != 0`; norm stays 1, so the zero-state is retained, not deleted.
+  `koppa != 0`; norm stays 1, so the zero-state is retained, not deleted.
 * **MASK mode**: the boundary amplitude is multiplied by exactly `0` and the
   state is renormalized (post-selection). Boundary prob `0.0`, valid prob `1.0`,
   norm `1.0`.
@@ -43,7 +43,7 @@ datum: the remainder the quotient discards when `a = 0`.
 
 | Quantity | Register / anchor | Correct baseline (serial `Fraction`) | Lossy path (float) |
 |---|---|---|---|
-| Zero-state `(a=0,b!=0)` kappa retained | 3000/3000 (100%) | n/a (raises `ZeroDivisionError`) | 0/3000 numerator kept (100% lost) |
+| Zero-state `(a=0,b!=0)` koppa retained | 3000/3000 (100%) | n/a (raises `ZeroDivisionError`) | 0/3000 numerator kept (100% lost) |
 | Recompute off-boundary, formula exact | 8841/8841 (100%) | 8841/8841 direct | — |
 | Recompute at `a=0`, formula | undefined 3000/3000 | direct exact 3000/3000 | — |
 | 13-branch mask | boundary prob 0.0, valid 1.0, norm 1.0 | 13 attempts, 1 exception, 1 skipped, 12 valid | — |
@@ -52,7 +52,7 @@ datum: the remainder the quotient discards when `a = 0`.
 
 Runtime is **not** an advantage: the register path is ~3x the serial baseline at
 N=13 in Python because the QFT is O(N²). The measured differential is semantic
-(no abort, exact kappa retention, one masked pass), not speed.
+(no abort, exact koppa retention, one masked pass), not speed.
 
 ## Blocker and the workaround adopted
 
@@ -61,7 +61,7 @@ decrementing level 0 wraps to `N-1`. Measured on the real crate at N=256:
 `0 -> 255`, `wrap: true` (50/50 steps in the demo's modular model). That is a
 collapsed zero, not a stop, so "decrement exact to zero" needs an explicit
 boundary test. Workaround: the corrected register tests `level == 0`, stops, and
-flags kappa; the demo asserts the crate behavior (`crate_wraps_at_zero`) and the
+flags koppa; the demo asserts the crate behavior (`crate_wraps_at_zero`) and the
 corrected behavior (`corrected_never_wraps`) as separate controls.
 
 Cross-check against the real crate (`--rust`, builds `probes/`):
@@ -83,7 +83,7 @@ The JSON is machine-written from the same run, so its numbers match the console.
 
 ## Falsifier / controls (lightweight validation, not a gate)
 
-20 checks must fire, e.g.: kappa retention 100%; float baseline loses the
+20 checks must fire, e.g.: koppa retention 100%; float baseline loses the
 numerator every trial; off-boundary formula match 100%; formula degenerate on
 every `a=0` case; boundary direct exact 3000/3000; tag boundary prob `1/13` with
 norm 1; mask boundary prob 0 and valid prob 1 with norm 1; QFT/IQFT residual 0;

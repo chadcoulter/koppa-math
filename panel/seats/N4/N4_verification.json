@@ -36,14 +36,14 @@
       "detail": "observed_sum=5.001, max feasible sum=2.0"
     },
     {
-      "check": "E5 kappa not observable under increments",
+      "check": "E5 koppa not observable under increments",
       "pass": true,
       "detail": ""
     },
     {
-      "check": "E5 kappa estimated with levels",
+      "check": "E5 koppa estimated with levels",
       "pass": true,
-      "detail": "kappa=2.474966"
+      "detail": "koppa=2.474966"
     },
     {
       "check": "E5 actors determined under increments",

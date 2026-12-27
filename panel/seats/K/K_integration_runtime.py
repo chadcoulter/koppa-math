@@ -12,18 +12,18 @@ subsystems on one incremental evaluator:
      receipt; reclose emits a fresh receipt; extend keeps the receipt;
      reopen-on-open and stale-reopen are rejected).
   2. Per-scope stigma (kind closed|boundary|inconsistent|open, value or
-     (a,b)/kappa, receipt, epoch, input fingerprint, taint) enabling resume /
+     (a,b)/koppa, receipt, epoch, input fingerprint, taint) enabling resume /
      reopen, with per-sub-scope validation, only-fully-closed-blocks-reopen,
      boundaries never block, bot stays open, fully_closed-on-boundary rejected.
   3. Set resolution S:P(O)->P(X) narrowing a candidate set to one of four
      states (determined/bracket/inconsistent/unconstrained) via
-     kappa_core.nonclosure.classify_2x2 / four_states_demo / min_norm_zero_fiber
+     koppa_core.nonclosure.classify_2x2 / four_states_demo / min_norm_zero_fiber
      plus a local general candidate-set S. The RESOLUTION STATE drives the A10
      phase and stigma kind: determined->CLOSED/closed, bracket->BOUNDARY/
      boundary, inconsistent->INCONSISTENT/inconsistent, unconstrained->OPEN/no
      stigma.
 
-The arithmetic scopes (anchored values via kappa_core.anchor / zeros) and the
+The arithmetic scopes (anchored values via koppa_core.anchor / zeros) and the
 resolution scopes share one evaluator, stigma store, and A10 state. The
 functional differential is measured against an independent full-recompute
 oracle and against a value-only key / root-only check. Simulation only; no
@@ -43,9 +43,9 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "J"))
 
-import kappa_core.anchor as _anchor
-import kappa_core.zeros as _zeros
-from kappa_core.nonclosure import (
+import koppa_core.anchor as _anchor
+import koppa_core.zeros as _zeros
+from koppa_core.nonclosure import (
     classify_2x2, four_states_demo, min_norm_zero_fiber, ResolutionState,
 )
 
@@ -214,7 +214,7 @@ def a10_laws():
 
 
 # ---------------------------------------------------------------------------
-# set-resolution scopes: 2x2 systems classified via kappa_core.nonclosure,
+# set-resolution scopes: 2x2 systems classified via koppa_core.nonclosure,
 # resolution state -> A10 phase / stigma kind
 # ---------------------------------------------------------------------------
 
@@ -473,7 +473,7 @@ def resolution_check():
 
 
 # ---------------------------------------------------------------------------
-# anchored-value checks (kappa_core.anchor / zeros) inside the workload
+# anchored-value checks (koppa_core.anchor / zeros) inside the workload
 # ---------------------------------------------------------------------------
 def anchor_checks():
     return {
@@ -481,10 +481,10 @@ def anchor_checks():
         "recombine_exact": _anchor.collapse_recombines_exact(6, 4),
         "one_over_zero_1_0": [_anchor.one_over_zero_dx(1, 0).q, _anchor.one_over_zero_dx(1, 0).r],
         "zero_over_zero_0_0": [_anchor.zero_over_zero_dx(0).q, _anchor.zero_over_zero_dx(0).r],
-        "kappa_distinguished": _anchor.kappa_distinguished(0, 1, 0, 1),
+        "koppa_distinguished": _anchor.koppa_distinguished(0, 1, 0, 1),
         "one_over_zero_injective_same": _anchor.one_over_zero_injective(1, 1, 0),
         "one_over_zero_injective_diff": _anchor.one_over_zero_injective(1, 2, 0),
-        "zero_over_zero_kappa_distinct": _anchor.Anchor(0, 0, 0) != _anchor.Anchor(0, 0, 1),
+        "zero_over_zero_koppa_distinct": _anchor.Anchor(0, 0, 0) != _anchor.Anchor(0, 0, 1),
         "typed_vs_value_key_conflates": _zeros.typed_vs_value_key_conflates(
             _zeros.Prov.SHARED, _zeros.Prov.INDEPENDENT),
         "all_anchor_checks_pass": True,
@@ -730,7 +730,7 @@ def main(argv=None):
     }
 
     out = {
-        "application": "Integration runtime (mid-term item 8, simulation): composes A10 anchoring state (close/extend/reopen/reclose with receipts/epochs/horizon/provenance, matching the Lean closure laws), per-scope kind+taint stigma (per-sub-scope validation, only-fully-closed-blocks-reopen, boundary/bot rules), and four-state set resolution (kappa_core.nonclosure classify_2x2) where the resolution state drives the A10 phase/stigma kind, on one incremental evaluator, measured against a full-recompute oracle and value-only/root-only controls.",
+        "application": "Integration runtime (mid-term item 8, simulation): composes A10 anchoring state (close/extend/reopen/reclose with receipts/epochs/horizon/provenance, matching the Lean closure laws), per-scope kind+taint stigma (per-sub-scope validation, only-fully-closed-blocks-reopen, boundary/bot rules), and four-state set resolution (koppa_core.nonclosure classify_2x2) where the resolution state drives the A10 phase/stigma kind, on one incremental evaluator, measured against a full-recompute oracle and value-only/root-only controls.",
         "end_user": "runtime/engineer maintaining partially-closed cached results under non-closure who must resume valid scopes, re-open stale/boundary/inconsistent ones, apply A10 closure/receipt laws, and prove every served value matches an independent full-recompute oracle while a value-only key or root-only check cannot fabricate.",
         "use_cases": [
             "composition of A10 closure/receipts, per-scope kind+taint stigma, and four-state set resolution in one incremental runtime (determined->CLOSED/closed, bracket->BOUNDARY/boundary, inconsistent->INCONSISTENT/inconsistent, unconstrained->OPEN/open)",
@@ -743,7 +743,7 @@ def main(argv=None):
         ],
         "baseline": {
             "full_recompute_oracle": "recompute every scope from the leaves after every update, with no stigma and no closure (independent oracle; 0 mismatches target)",
-            "value_only_key": "input fingerprint from the projected value only (boundary 0/0 projects to Num(0), kappa and taint dropped) — a cache in disguise",
+            "value_only_key": "input fingerprint from the projected value only (boundary 0/0 projects to Num(0), koppa and taint dropped) — a cache in disguise",
             "root_only_check": "validates only the root scope's stigma/value, ignoring sub-scope stigmas",
             "note": "baselines are correctness references and functional comparison counts, not wall-time",
         },

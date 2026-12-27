@@ -13,7 +13,7 @@ recovers.  One plant, one noise stream, four estimators paired.
   pinv   -- Kalman/least-squares update: when g == 0 the gain is 0 (minimum
             norm, correct), so the estimate holds.
   anchor -- same update, plus a zero-gain event with the retained last valid
-            measurement (kappa), and NO reset on recovery.
+            measurement (koppa), and NO reset on recovery.
   reinit -- correct update but resets the state from the first valid measurement
             on recovery (common engineering policy).
 
@@ -70,9 +70,9 @@ def main():
                 Kp = s["Pp"] * g / S
                 Kv = s["Pv"] * g / S
                 if g == 0.0:
-                    pass                       # hold retained kappa
+                    pass                       # hold retained koppa
                 else:
-                    retained = (z, k * DT)      # kappa: last valid measurement
+                    retained = (z, k * DT)      # koppa: last valid measurement
                     if prev_g == 0.0:
                         events += 1
                     pe = pe + Kp * innov
@@ -121,7 +121,7 @@ def main():
             "reinit_max_err_recovery_window": mx["reinit"][2],
             "anchor_max_err_recovery_window": mx["anchor"][2],
             "gain_transitions": 2,
-            "retained_kappa": retained,
+            "retained_koppa": retained,
             "note": "anchor and pinv share the same update; the measured difference "
                     "is against naive (NaN) and reinit (reset on recovery).",
         },

@@ -30,11 +30,11 @@ everything or trusting a stale value*.
    without losing progress or mistaking it for closed.
 2. **`open` is operational, not a mood.** A scope is open when it has no usable
    stigma (never evaluated, or its input fingerprint no longer matches), when it
-   is a boundary (zero denominator, κ retained), or when it is downstream of an
+   is a boundary (zero denominator, koppa retained), or when it is downstream of an
    open scope. Open means *this scope must be re-evaluated* — it is not an error
    and not a terminal state. Fully open means no scope has a valid stigma.
 3. **The stigma is what makes a partial result recomputable.** Per scope it
-   stores `(kind: closed|boundary, a/b or κ, receipt id, epoch, input fingerprint)`.
+   stores `(kind: closed|boundary, a/b or koppa, receipt id, epoch, input fingerprint)`.
    On an update:
    - **resume** — fingerprint still matches → keep the value (cheap, no re-eval);
    - **re-open** — fingerprint changed, or forced, or the scope is a boundary
@@ -75,13 +75,13 @@ Story: `(x/y) + (z*w)`, with `d = x/y`, `m1 = z*w`, `s = d + m1`.
 | Step | d | m1 | s (root) | State | Resumed / Re-opened |
 |---|---|---|---|---|---|
 | initial | closed 1/2 | closed 6 | closed 6.5 | fully_closed | — (fresh) |
-| y: 2 → 0 | **boundary κ=1** | closed 6 | **boundary κ=1** | partially_closed | m1 resumed; d, s re-opened |
+| y: 2 → 0 | **boundary koppa=1** | closed 6 | **boundary koppa=1** | partially_closed | m1 resumed; d, s re-opened |
 | y: 0 → 3 | closed 1/3 | closed 6 | closed 19/3 | fully_closed (recovered) | m1 resumed; d, s re-opened |
-| z: 3 → 4 | **boundary κ=1** (inputs unchanged) | closed 8 | closed 25/3 | fully_closed (recovered) | d resumed; s, m1 re-opened |
+| z: 3 → 4 | **boundary koppa=1** (inputs unchanged) | closed 8 | closed 25/3 | fully_closed (recovered) | d resumed; s, m1 re-opened |
 
 What this shows:
 
-- A **boundary is retained with its κ** and is distinct from a closed scalar
+- A **boundary is retained with its koppa** and is distinct from a closed scalar
   (`0/1` vs `0/2` stay distinct; the prior 2,000-case time-shift check still
   passes with 0 mismatches).
 - The closed sibling (`m1`) **keeps its progress** across the boundary and
@@ -147,7 +147,7 @@ Reading:
 
 - **Sparse: the speedup holds under partiality — with a compact marker.** A
   lean marker costs 1.35× the plain engine and still gives 14.75× vs naive.
-  The full audit marker (rid/epoch/value/κ) costs 2.37× the engine and still
+  The full audit marker (rid/epoch/value/koppa) costs 2.37× the engine and still
   gives 8.4×. The win is dependency tracking plus a small marker, not the
   marker alone.
 - **The stigma walk is not a speed strategy.** A whole-graph fingerprint walk
@@ -188,7 +188,7 @@ left untouched as the prior artifact; this addendum carries the correction.
   simple memo invalidated on any leaf change; the stigma resumes clean scopes
   and re-opens only the scopes whose inputs moved (300 updates: 45,377 resumes
   vs 3,823 re-openings).
-- **Boundaries are first-class and retained.** `0dx` keeps κ, stays distinct
+- **Boundaries are first-class and retained.** `0dx` keeps koppa, stays distinct
   from other boundaries, and is neither "closed" nor an error; a boundary root
   is `partially_closed`, so it cannot silently block or silently satisfy a
   terminal contract.
@@ -207,7 +207,7 @@ left untouched as the prior artifact; this addendum carries the correction.
 
 What it does **not** add: no durability (markers are in-memory), no crash
 recovery, no hardware/photonic claim, and no new claim about the underlying
-koppa math — the anchor, κ, τ, π, and the A10 algebra are used as-is.
+koppa math — the anchor, koppa, τ, π, and the A10 algebra are used as-is.
 
 ---
 
@@ -218,7 +218,7 @@ koppa math — the anchor, κ, τ, π, and the A10 algebra are used as-is.
 | Stigmas are in-memory only; no durable store or restart replay | In-memory markers + input fingerprints; every resume validates the fingerprint, so a stale marker is detected, not trusted | Measured; persistence/replay is the named next instrument |
 | Per-scope marker writes make dense updates slower than a rebuild | Benchmark uses a lean marker (fp, kind, a, b) for the timing row and the full audit marker in the demo; recommendation: mark selectively / lazily, not every scope every update | Measured (dense lean 0.53× vs naive) |
 | Prior dense benchmark row did not recompute (harness artifact) | Added `Dag.propagate_all` with a real full recompute; corrected dense numbers reported; prior 4.88×/6.32× withdrawn | Corrected here |
-| Boundary propagation in the scope evaluator needed explicit division semantics (a generic pair division would turn 1/0 into 0) | `add_div` / `_pair_from_parts` treat a zero denominator as a boundary and retain κ (divisor boundary κ = divisor numerator; dividend boundary κ = numerator × denominator) | Implemented; 0 mismatches over 300 updates |
+| Boundary propagation in the scope evaluator needed explicit division semantics (a generic pair division would turn 1/0 into 0) | `add_div` / `_pair_from_parts` treat a zero denominator as a boundary and retain koppa (divisor boundary koppa = divisor numerator; dividend boundary koppa = numerator × denominator) | Implemented; 0 mismatches over 300 updates |
 | Timing noise across runs | Best-of-5, same workload, ratios reported with ±10–15% caveat; the dense correction is structural (a missing recompute), not a timing artifact | Noted |
 
 ---
@@ -231,7 +231,7 @@ koppa math — the anchor, κ, τ, π, and the A10 algebra are used as-is.
   restart/replay harness that kills the process between updates, reloads
   stigmas, revalidates fingerprints, and asserts (a) every resumed scope's
   inputs still match, (b) no scope resumes from a mismatched marker, and
-  (c) a boundary stigma is retained with κ, not collapsed to a value.
+  (c) a boundary stigma is retained with koppa, not collapsed to a value.
 - **SPECULATIVE:** treating a closure receipt as a durable capability (only a
   holder of `C_k` may recompile epoch k+1), extended with the stigma so a
   partially closed epoch can resume per scope. First instrument: crash injection

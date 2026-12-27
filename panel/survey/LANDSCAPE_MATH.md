@@ -25,7 +25,7 @@ verification status, and proposes experiments as builds. It does not grade, and 
 | Check | Command | Result |
 |---|---|---|
 | Core Lean files | `lean` on copies of `lean/Basic.lean`, `ZeroRemainder.lean`, `ZeroProvenance.lean`, `AnchoredState.lean` | all exit 0; `#eval` outputs match the README (`(30,42)`, `2`, `(0,1)`, `(0,2)`, `(0,0)`, `(2,1)`, `Res.some (3,7)`, `Res.none`) |
-| Axiom set | `#print axioms` on 18 key theorems | only `propext`/`Quot.sound`; `a8_determinism`, `one_over_zero_dx_injective`, `kappa_distinguished`, `collapsed_not_separating` depend on no axioms; no `sorryAx` |
+| Axiom set | `#print axioms` on 18 key theorems | only `propext`/`Quot.sound`; `a8_determinism`, `one_over_zero_dx_injective`, `koppa_distinguished`, `collapsed_not_separating` depend on no axioms; no `sorryAx` |
 | Executable checks | `python3 tools/worked_examples.py` | exit 0, `all_checks_pass: true`, `n_checks: 20`, all 8 closure laws true |
 | N1 prototype | re-ran `n1_prototype.py` on a scratch copy | exit 0, regenerated `N1_measured.json` **byte-identical** to the repo file |
 | N4 verification | re-ran `N4_verify.py` on a scratch copy | exit 0, `n_pass: 13`, `n_fail: 0`, regenerated JSON **byte-identical** |
@@ -51,11 +51,11 @@ anywhere in this memo.
    are `INDETERMINATE_0_0`. The Lean models the *dispatch* only.
 4. **Total division anchor** `(q, r)` with `a = b·q + r`; total at `b = 0` by Lean's
    `a/0 = 0`, `a%0 = a`, giving `(0, a)`. The quotient collapses; the anchor is injective in `a`.
-5. **Anchoring state** `A = (R, κ, τ, π, e)`: deferred relation `R`, zero-boundary datum `κ`,
+5. **Anchoring state** `A = (R, koppa, τ, π, e)`: deferred relation `R`, zero-boundary datum `koppa`,
    dynamics/time `τ`, append-only provenance `π`, active closure receipt `e`.
-6. **`0dx`** = an anchor at a zero denominator that retains `κ` (a boundary, not the number 0).
-   **`1/0dx`** = reciprocal resolution through the division anchor: `(0, n, κ)`.
-   **`0/0dx`** = `(0, 0, κ)`, indeterminate and distinct from `n/0dx` for `n ≠ 0`.
+6. **`0dx`** = an anchor at a zero denominator that retains `koppa` (a boundary, not the number 0).
+   **`1/0dx`** = reciprocal resolution through the division anchor: `(0, n, koppa)`.
+   **`0/0dx`** = `(0, 0, koppa)`, indeterminate and distinct from `n/0dx` for `n ≠ 0`.
 7. **A10** closure/reopening: CLOSE / EXTEND / REOPEN / RECLOSE, first-terminal prefix,
    duplicate-receipt law, single-active-receipt, epoch monotonicity, CLOSE and REOPEN not inverses.
 8. **A9** public-state transitions (12 off-diagonal), A5 transforms (applicability vs success),
@@ -76,24 +76,24 @@ typed retained datum plus provenance so the state can be re-resolved, audited, o
 | `lean/Basic.lean` | `Pair := Int × Int`, `compose`, `identity`, `FracEq`, `qnum`, `quotientState` | `compose_assoc`, `compose_identity`, `fracEq_smul`, `qnum_eq`, `quotientState_denom_ne_zero`, `quotientState_resolves`, `inv_t_derivative_anchor` | Lean-proven |
 | `lean/ZeroRemainder.lean` | `anchor a b := (a/b, a%b)` | `division_identity`, `anchor_zero`, `quotient_zero_const`, `anchor_zero_injective`, `anchor_zero_ne_of_ne` | Lean-proven |
 | `lean/ZeroProvenance.lean` | `Prov`, `Res`, `resolve` | `shared_cancels`, `independent_refuses`, `independent_ne_shared`, `tag_matters` | Lean-proven |
-| `lean/AnchoredState.lean` | `Anchor := (q, r, κ)`, `divAnchor`, `oneOverZeroDx`, `zeroOverZeroDx`, `Cfg`, `close/extend/reopen/reclose`, `s1..s4` | `divAnchor_zero`, `one_over_zero_dx_quotient_collapses`, `one_over_zero_dx_retains`, `division_identity_at_zero`, `zero_over_zero_dx_ne_one_over_zero`, `one_over_zero_dx_injective`, `kappa_distinguished`, `nonzero_kappa_is_not_collapsed`, the 8 `law_*` theorems, `epoch_monotonicity`, `a8_determinism`, `a8_recompute_deterministic` | Lean-proven (see 2.2 for strength) |
+| `lean/AnchoredState.lean` | `Anchor := (q, r, koppa)`, `divAnchor`, `oneOverZeroDx`, `zeroOverZeroDx`, `Cfg`, `close/extend/reopen/reclose`, `s1..s4` | `divAnchor_zero`, `one_over_zero_dx_quotient_collapses`, `one_over_zero_dx_retains`, `division_identity_at_zero`, `zero_over_zero_dx_ne_one_over_zero`, `one_over_zero_dx_injective`, `koppa_distinguished`, `nonzero_koppa_is_not_collapsed`, the 8 `law_*` theorems, `epoch_monotonicity`, `a8_determinism`, `a8_recompute_deterministic` | Lean-proven (see 2.2 for strength) |
 
 `#print axioms` results (verified): the arithmetic theorems and the A10 laws depend only on
 `propext`/`Quot.sound` (standard logic); `a8_determinism`, `one_over_zero_dx_injective`,
-`kappa_distinguished` depend on no axioms. No `sorryAx` anywhere.
+`koppa_distinguished` depend on no axioms. No `sorryAx` anywhere.
 
 ### 2.2 What those proofs say — and the strength at which they say it
 
 These are facts about the **definitions**, and they are correct. The interesting question is what
 a reader is entitled to infer.
 
-* **`Anchor` is a flat `Int × Int × Int` triple.** `κ` is a single `Int`. The spec's
-  `A = (R, κ, τ, π, e)` is **not** one Lean type: `Anchor` carries `(q, r, κ)`; `Cfg` carries
+* **`Anchor` is a flat `Int × Int × Int` triple.** `koppa` is a single `Int`. The spec's
+  `A = (R, koppa, τ, π, e)` is **not** one Lean type: `Anchor` carries `(q, r, koppa)`; `Cfg` carries
   `(epoch, phase, receipt, receipt_epoch, horizon, prov)`. There is no theorem embedding one into
   the other, and no single object that is both the anchor and the closure state.
-* **`0dx` is not a Lean constant.** `oneOverZeroDx n κ` is `(0, n, κ)` — the *reciprocal*
-  resolution. The spec's `0dx = (R = (0,κ), τ, π, e)` is the anchored zero state; Lean proves
-  arithmetic *about* the reciprocal, not a theorem of the form "`0dx` retains `κ` and `π`".
+* **`0dx` is not a Lean constant.** `oneOverZeroDx n koppa` is `(0, n, koppa)` — the *reciprocal*
+  resolution. The spec's `0dx = (R = (0,koppa), τ, π, e)` is the anchored zero state; Lean proves
+  arithmetic *about* the reciprocal, not a theorem of the form "`0dx` retains `koppa` and `π`".
 * **`divAnchor` is `Nat × Nat`; `Anchor` is `Int`.** The discrete division anchor and the `Int`
   anchor are unrelated definitions; no theorem connects `divAnchor a b` to `Anchor`.
 * **The 8 A10 laws are statements about the canonical path** `OPEN_0 → CLOSE → EXTEND → REOPEN →
@@ -117,7 +117,7 @@ a reader is entitled to infer.
   laws proposed below (verified: `by ring` is `unknown tactic`).
 
 **Net:** the arithmetic core and the closure *path* are kernel-checked; the specification's
-structural claims (5-field anchor, κ's type, A9, A7, A8's five rules, determinism as independence
+structural claims (5-field anchor, koppa's type, A9, A7, A8's five rules, determinism as independence
 from provenance) are not.
 
 ---
@@ -127,7 +127,7 @@ from provenance) are not.
 | Item | Where it lives | Status | What a formal statement would look like |
 |---|---|---|---|
 | **A9** 12 off-diagonal public-state transitions + A9-1..A9-14 | `set-calculus/.../RESOLUTION_TRANSITION_SEMANTICS.md`, cited in MATH.md §1/§5 | **Spec/prose** | An inductive `Transition` (12 constructors), a `step : PublicState → Cause → Option (PublicState × Witness)`, and theorems: material cause ⇒ exactly one transition; non-material ⇒ none; terminal equivalence; old receipt retained in `π` on reopen. |
-| **κ type** | MATH.md §7.1 ("what is the type of κ … open"); Lean gives `κ : Int` | **Spec/prose + coarse Lean** | An origin-indexed `Kappa` (remainder / quotient numerator / differential coefficient / provenance) with a common carrier and agreement theorems where two origins are defined. |
+| **koppa type** | MATH.md §7.1 ("what is the type of koppa … open"); Lean gives `koppa : Int` | **Spec/prose + coarse Lean** | An origin-indexed `koppa` (remainder / quotient numerator / differential coefficient / provenance) with a common carrier and agreement theorems where two origins are defined. |
 | **A7** recomputation (closure → material cause → reopen → recompute → reclose; epoch +1; old receipt retained; fresh receipt; provenance monotone) | MATH.md §2.4, W5; executable mini-model 8/8; F3a/F6b scripts | **Spec/prose + executable** | A `reresolve : Anchor → Delta → Anchor` (or `Option`) function, the cocycle law for deltas, and epoch/provenance bookkeeping as theorems. |
 | **A8 structural rules** (five RESTRICTED) | `set-calculus/.../STRUCTURAL_PROOF_RULES.md` | **Spec/prose** | The five rules as inference restrictions on the transition relation; a proof that the A9 step respects each. |
 | **RTP NP-completeness + PO-1..PO-12** | `RTP_*.md` proof artifacts, cited in MATH.md §5 | **Spec/prose (math proof artifacts)** | `RTP-ENC-v1` as an inductive type, a `verify : Certificate → Bool`, soundness (`verify c = true → satisfying assignment`), and the `3SAT ≤p RTP_SAT` reduction as a theorem about the encoding. |
@@ -147,10 +147,10 @@ N1 re-run byte-identical). None is Lean-proven; none claims a new estimator.
 
 | Seat | What it is / does (internal mechanism) | Math content | Status |
 |---|---|---|---|
-| **N1** | Anchored `(q, r, κ)` with typed zero provenance; collapse baseline `q*d` discards `r`; differencing estimator for the noise floor; collinear regressors → bracket. | The decomposition `q·d + r` is exact; collapse error equals the remainder RMS by construction. `Var(r)` saturates at `d²/12` and is amplitude-blind — a quantizer property, not a noise meter (exact discrete uniform variance `(d²−1)/12`, confirmed for d = 1..59). Identifiability fails exactly when regressors are collinear (rank deficiency). | Prototype-verified. |
+| **N1** | Anchored `(q, r, koppa)` with typed zero provenance; collapse baseline `q*d` discards `r`; differencing estimator for the noise floor; collinear regressors → bracket. | The decomposition `q·d + r` is exact; collapse error equals the remainder RMS by construction. `Var(r)` saturates at `d²/12` and is amplitude-blind — a quantizer property, not a noise meter (exact discrete uniform variance `(d²−1)/12`, confirmed for d = 1..59). Identifiability fails exactly when regressors are collinear (rank deficiency). | Prototype-verified. |
 | **N2** | `x = b + a·t + η`; differencing annihilates the level; remainder OLS recovers `b` with error `σ/√n` × anchor-position factor; independent zeros give bias floor `b − b_ref`. | The level lies in the kernel of the differencing operator, so it is invisible in increments and needs a level anchor. The `σ/√n` term is the usual OLS rate; the independent-zero bias is model misspecification and does not shrink with `n`. | Prototype-verified (use cases UC1–UC4). |
 | **N3** | Residual `r[t] = Σ_i a[t][i] g_i z_group[i]`; per-actor stamps; full rank → exact zeros; rank deficient → bracket; cancellation (`r = 0` with nonzero contributions) → indeterminate; value-only key mis-assigns 2 samples in S5. | The map from zero-groups to residuals is linear; its solution set is an affine space (particular + null space); rank deficiency ⟹ bracket; non-injectivity of the residual map ⟹ attribution is not identifiable from the residual alone. | Prototype-verified (exact rationals; S1/S2/S7/S8 exact, S3/S4/S4b/S6b brackets, forced point misses by 400). |
-| **N4** | State taxonomy `DETERMINED` / `BRACKET` / `INCONSISTENT` / `UNCONSTRAINED`; structural bracket width ~4.0 invariant to N (20→320) while the identified sum's 1σ falls ~16×; min-norm baseline reports zero variance in null directions; E4 two truths bit-identical `dx`; `κ` not observable under increments (`ZERO_SHARED`) but estimable with levels. | The admissible set is affine (`Ax = b`); its dimension is `n − rank`; bracket width tracks the null-space extent; the min-norm solution is the row-space projection, hence zero null component; two truths differing by a null vector give identical observations. Structural openness = nullity; noise-limited = standard-error shrinkage. | Prototype-verified (13/13, byte-identical re-run). |
+| **N4** | State taxonomy `DETERMINED` / `BRACKET` / `INCONSISTENT` / `UNCONSTRAINED`; structural bracket width ~4.0 invariant to N (20→320) while the identified sum's 1σ falls ~16×; min-norm baseline reports zero variance in null directions; E4 two truths bit-identical `dx`; `koppa` not observable under increments (`ZERO_SHARED`) but estimable with levels. | The admissible set is affine (`Ax = b`); its dimension is `n − rank`; bracket width tracks the null-space extent; the min-norm solution is the row-space projection, hence zero null component; two truths differing by a null vector give identical observations. Structural openness = nullity; noise-limited = standard-error shrinkage. | Prototype-verified (13/13, byte-identical re-run). |
 | **N5** | Integrated K vs B1 (coarse) and B2 (careful value-only). C1 matches B2 when identifiable; C2/C3 bracket 9/9 while B2 fabricates 6/5; C6 outside-basis: K flags 9/9, B2 confident (max err 0.655); **C7 unmodeled actor in span: both fabricate** (K max err 1.000, B2 0.816, 6/9 coverage); C8 stale prior: K `INCONSISTENT`, B2 point. | Identifiability = whether the unmodeled signature lies in the column space of the modeled design. If in-span, the residual projector vanishes and the data are literally identical for different truths; if outside-span, a residual appears and can be flagged. | Prototype-verified (C1–C8). This is the precise edge of the "not for in-span unmodeled actors" limit. |
 
 **The shared mathematical core of N1–N5.** A linear design map `A` (actors/groups/regressors),
@@ -212,9 +212,9 @@ or **spec/prose**. There is not a single `.lean` file in `robotics-transform-non
 
 ## 6. Consolidated formalization gaps (named)
 
-1. **The 5-field anchor is not a Lean type.** `Anchor = (q,r,κ)`, `Cfg` separate; no embedding,
+1. **The 5-field anchor is not a Lean type.** `Anchor = (q,r,koppa)`, `Cfg` separate; no embedding,
    no `0dx` constant, no `Nat`↔`Int` division bridge. *(E1, E10)*
-2. **κ has no origin type.** Lean `κ : Int` is coarse; the spec says operational. *(E1)*
+2. **koppa has no origin type.** Lean `koppa : Int` is coarse; the spec says operational. *(E1)*
 3. **A9 is prose only.** No transition type, no step function, no witness, no material-cause
    predicate, no 12-cardinality statement. *(E4)*
 4. **A7 is prose + executable, not a Lean function.** No `reresolve`, no delta cocycle, no epoch
@@ -224,11 +224,11 @@ or **spec/prose**. There is not a single `.lean` file in `robotics-transform-non
 6. **A8's five structural rules are prose**, with "RESTRICTED" semantics unspecified. *(E4/E6 scope)*
 7. **RTP is markdown proof artifacts.** No encoding, verifier, reduction theorem, or
    certificate-as-trajectory statement. *(E7)*
-8. **The discrete/continuous anchor translation is not developed.** Different carriers; different κ
+8. **The discrete/continuous anchor translation is not developed.** Different carriers; different koppa
    for the same "1/0" (dividend `n` vs numerator `b'a−ba'`). *(E3)*
 9. **The projective/quotient structure is implicit.** `FracEq` is defined and `fracEq_smul` is proved,
    but `FracEq` is not shown to be an equivalence on the nonzero-denominator subset and `compose`
-   is not proved well-defined on classes. The anchor is not formalized as a blow-up with `κ` as a
+   is not proved well-defined on classes. The anchor is not formalized as a blow-up with `koppa` as a
    fiber coordinate. *(E10)*
 10. **Stigma has no place in the calculus** and no soundness theorem for reuse; durable stigma and
     receipt-as-capability are unimplemented. *(E11)*
@@ -244,32 +244,32 @@ or **spec/prose**. There is not a single `.lean` file in `robotics-transform-non
 Each: **question / builds on / new result-mechanism / cheap scope / baseline / falsifiable
 benchmark / dead-end conditions.** "Verified seed" means I compiled or ran it in scratch for this memo.
 
-### E1 — κ as an origin-indexed typed datum
-* **Question.** What is the type of κ, and can the three origins (division remainder, quotient-rule
+### E1 — koppa as an origin-indexed typed datum
+* **Question.** What is the type of koppa, and can the three origins (division remainder, quotient-rule
   numerator, differential coefficient) be one type with a provenance tag rather than three informal
   notions?
-* **Builds on.** `AnchoredState.lean` (`κ : Int`), `ZeroRemainder.lean` (Nat remainder),
+* **Builds on.** `AnchoredState.lean` (`koppa : Int`), `ZeroRemainder.lean` (Nat remainder),
   `Basic.lean` (`qnum`), MATH.md §2.3/§7.1.
-* **New result/mechanism.** `inductive KappaKind | remainder | numerator | differential | provenance`
-  plus `structure Kappa (k : KappaKind) (value : Int)`; a `Kappa` carries origin and value, and
-  `kappa_distinguished` lifts to `(kind, value)`: two Kappas with the same value but different origin
+* **New result/mechanism.** `inductive KoppaKind | remainder | numerator | differential | provenance`
+  plus `structure koppa (k : KoppaKind) (value : Int)`; a `koppa` carries origin and value, and
+  `koppa_distinguished` lifts to `(kind, value)`: two Koppas with the same value but different origin
   are distinct. Add agreement theorems only where two origins are both defined (e.g. the `1/t`
   numerator at a simple zero vs the division remainder of a chosen linearization), and state the
   agreement as a *conditional* theorem with the side condition made explicit — do not assert an
   identity across unrelated origins.
-* **Cheap scope.** ~100–150 lines core Lean; reuse `kappa_distinguished` (axiom-free). A coarse
-  version (`Kappa` with a kind tag, value `Int`) is the first milestone; a dependent version indexed
-  by origin is the second. **Verified seed:** the existing `kappa_distinguished`/`nonzero_kappa_is_not_collapsed`
+* **Cheap scope.** ~100–150 lines core Lean; reuse `koppa_distinguished` (axiom-free). A coarse
+  version (`koppa` with a kind tag, value `Int`) is the first milestone; a dependent version indexed
+  by origin is the second. **Verified seed:** the existing `koppa_distinguished`/`nonzero_koppa_is_not_collapsed`
   compile and are axiom-free, so the extension point is real.
-* **Baseline.** Current `κ : Int` (Lean) and the spec's operational κ (prose). Correct baseline: the
+* **Baseline.** Current `koppa : Int` (Lean) and the spec's operational koppa (prose). Correct baseline: the
   Int version must be a coercion of the typed one, and every Int-level theorem must lift unchanged.
-* **Falsifiable benchmark.** A table of ≥10 κ-origin cases drawn from W1–W4 (1/0, 2/0, 0/0, `1/t`
+* **Falsifiable benchmark.** A table of ≥10 koppa-origin cases drawn from W1–W4 (1/0, 2/0, 0/0, `1/t`
   at 0 and at d, quotient numerator at a shift), each typed, with the Int projection recovering the
   original value. If the typed model cannot express a case the spec requires (higher-order zero,
-  series coefficient, provenance-bearing κ), the type is too coarse; if the algebra forces two
+  series coefficient, provenance-bearing koppa), the type is too coarse; if the algebra forces two
   distinct (kind, value) pairs to be equal, the type is ill-posed.
 * **Dead-end conditions.** If no single value carrier works for all origins (differential needs a
-  series, remainder a Nat/Int, numerator an Int), κ must be a *dependent* type indexed by origin and
+  series, remainder a Nat/Int, numerator an Int), koppa must be a *dependent* type indexed by origin and
   the cheap version becomes three structures with a common interface. If the A5 retention law cannot
   be stated per origin without a side condition for each, the interface is too weak and the milestone
   should be split by origin rather than unified.
@@ -278,7 +278,7 @@ benchmark / dead-end conditions.** "Verified seed" means I compiled or ran it in
 * **Question.** What is the general theorem behind "the anchor carries what the collapse discards"?
   Is it exactly non-injectivity of a projection?
 * **Builds on.** `ZeroRemainder.anchor_zero_injective`, `AnchoredState.one_over_zero_dx_injective`,
-  `kappa_distinguished`; the verified seed in `Proposals2.lean`.
+  `koppa_distinguished`; the verified seed in `Proposals2.lean`.
 * **New result/mechanism.** A parametrized schema: given a collapse `c : A → B` and a retained
   coordinate `π : A → D`, if `c` is constant on a family `F` where `π` separates `F`, then for every
   `f : B → X`, `f ∘ c` is constant on `F`; hence no function of the collapsed value can recover the
@@ -306,12 +306,12 @@ benchmark / dead-end conditions.** "Verified seed" means I compiled or ran it in
 ### E3 — Discrete↔continuous anchor translation (the named gap)
 * **Question.** What law relates the discrete division anchor `(q, r)` at `b = 0` and the continuous
   quotient-rule anchor `(a², N)` at `a = 0`, given that both collapse the quotient to 0 but retain
-  different κ (`n` vs `b'a − ba'`)?
+  different koppa (`n` vs `b'a − ba'`)?
 * **Builds on.** `ZeroRemainder.anchor`/`anchor_zero`, `Basic.quotientState`/`inv_t_derivative_anchor`,
   MATH.md §6.3/§7.4, W1 vs W2.
 * **New result/mechanism.** Two pieces. (i) **Homogeneity/scaling laws**: the quotient numerator is
   degree 1 in `(a, da)` with `(b, db)` fixed (verified: `qnum_homo_ad`), degree 2 if both pairs
-  scale; the Nat remainder at zero is degree 1 in the dividend. So both κ's are "degree 1 in the
+  scale; the Nat remainder at zero is degree 1 in the dividend. So both koppa's are "degree 1 in the
   retained numerator, degree 0 in the denominator" — a shared homogeneity law that survives the
   representation change. (ii) **A common carrier**: a truncated formal power series or a
   `Linearized` pair (constant term, first coefficient), in which both anchors are order-0 truncations
@@ -322,7 +322,7 @@ benchmark / dead-end conditions.** "Verified seed" means I compiled or ran it in
   custom structure with `rfl` definitions; no Mathlib. Higher-order zeros are a separate milestone
   (E3b), not part of the cheap scope.
 * **Baseline.** The two anchors as separately defined (no translation), and the naive conflation
-  "1/0dx = (0,1) = (0,−1)" — which merges two different κ values and is the error the translation
+  "1/0dx = (0,1) = (0,−1)" — which merges two different koppa values and is the error the translation
   must prevent.
 * **Falsifiable benchmark.** A family of functions (`1/t`, `t/(t+1)`, `sin t / t` at 0, a simple
   zero with a scale factor, and a double zero) where both anchors are computable; the translation
@@ -394,25 +394,25 @@ benchmark / dead-end conditions.** "Verified seed" means I compiled or ran it in
 
 ### E6 — Substantive A8: resolution independent of provenance/receipt
 * **Question.** What does A8 actually say, and can it be stated as: re-resolution depends only on
-  `(R, κ, τ, cause)` and not on `π` or `e`?
+  `(R, koppa, τ, cause)` and not on `π` or `e`?
 * **Builds on.** `AnchoredState.a8_determinism` (currently `close c t = close c t`), spec A8, the C
   engine's monotone SHA-π, and the rebuild-from-π prototype (0 mismatches/1994 steps).
 * **New result/mechanism.** Split A8 into (i) **determinism** — the spec is a function, trivial in
   Lean — and (ii) **provenance independence** — `resolve` factors through the quotient by `(π, e)`,
-  i.e. `resolve (a with π′) c = resolve a c` for any `π′` with the same `R, κ, τ`. The substantive
+  i.e. `resolve (a with π′) c = resolve a c` for any `π′` with the same `R, koppa, τ`. The substantive
   theorem is (ii). A third, genuinely useful statement is **audit sufficiency**: the original state
   can be rebuilt from `π` alone (this is what makes the receipt/provenance pair more than a cache).
-* **Cheap scope.** Define `resolve` on `Anchor` (q, r, κ) with a signature that omits `π`/`e`;
+* **Cheap scope.** Define `resolve` on `Anchor` (q, r, koppa) with a signature that omits `π`/`e`;
   independence is then `rfl`-shaped, which is why the type must actually carry `π`/`e` for the
   theorem to mean anything. Realistic scope: a small `Anchor` with `π` as a list and `e` as an
-  option, plus a `resolve` that reads only `R, κ, τ`; prove the independence by the definition not
+  option, plus a `resolve` that reads only `R, koppa, τ`; prove the independence by the definition not
   mentioning them (a proof-irrelevance/congruence lemma), and prove rebuild-from-`π` on a finite
   history by induction.
 * **Baseline.** The current rfl-level `a8_determinism` and the C engine's deterministic replay
   (0 mismatches/300 updates). The correct baseline is the *spec's* independence claim, not the
   tautology.
 * **Falsifiable benchmark.** A differential test between two configs differing only in `π`/`e` but
-  with the same `(R, κ, τ, cause)`: if the spec allows different results, A8 is violated; the
+  with the same `(R, koppa, τ, cause)`: if the spec allows different results, A8 is violated; the
   benchmark is that pair. If no such scenario exists in the model, A8 is definitional and the
   theorem is trivial — the honest finding is that A8 needs a semantic model with hidden state (an
   interpreter with a cache) to be non-trivial.
@@ -512,14 +512,14 @@ benchmark / dead-end conditions.** "Verified seed" means I compiled or ran it in
 
 ### E10 — Projective-line / blow-up structure of the pair and the anchor
 * **Question.** Is the deferred pair a presentation of `ℙ¹` (quotient by scaling) with boundary
-  points, and is the anchor a blow-up at `0`/`∞` in which `κ` is the exceptional-fiber coordinate?
+  points, and is the anchor a blow-up at `0`/`∞` in which `koppa` is the exceptional-fiber coordinate?
 * **Builds on.** `Basic.lean` (`Pair`, `FracEq`, `fracEq_smul`, `compose_assoc`, `compose_identity`,
   `inv_t_derivative_anchor`), `ZeroRemainder.lean` (`anchor_zero_injective`), MATH.md §2.1–2.3.
 * **New result/mechanism.** Define `FracEq x y := x.1*y.2 = y.1*x.2`; prove it is an equivalence
   relation **on the subset with nonzero denominators** (the side condition is essential: `0/0` is
   not equivalent to anything under the ratio reading), and prove `compose` is well-defined on
   classes (if `x ~ x′` and `y ~ y′` then `x∘y ~ x′∘y′`). Then the anchor at zero is the fiber over
-  the boundary point, with `κ` as the extra coordinate — a blow-up, not a quotient. This is the
+  the boundary point, with `koppa` as the extra coordinate — a blow-up, not a quotient. This is the
   structural reading of "retention": the quotient forgets the representative, the blow-up keeps it.
 * **Cheap scope.** ~150–300 lines core Lean; the equivalence needs cancellation on integers
   (core has the needed `Int` lemmas but no `field_simp`/`ring`), and well-definedness of `compose`
@@ -537,8 +537,8 @@ benchmark / dead-end conditions.** "Verified seed" means I compiled or ran it in
 * **Dead-end conditions.** If the equivalence fails on the intended domain (e.g. zero divisors in
   the coefficient ring), the projective reading needs a domain without zero divisors or a
   localization, and the cheap scope should move to `ℚ`/`ℤ` nonzero denominators explicitly. If the
-  blow-up does not add structure beyond `(q,r,κ)`, the framing is a metaphor, not a result, and the
-  formal object should be the flat `Anchor` with the κ field — which is already Lean-proven.
+  blow-up does not add structure beyond `(q,r,koppa)`, the framing is a metaphor, not a result, and the
+  formal object should be the flat `Anchor` with the koppa field — which is already Lean-proven.
 
 ### E11 — Stigma as a first-class calculus field, with a reuse-soundness theorem and a stigma lattice
 * **Question.** Does the stigma belong in the anchor state (a field), and can the resume rule be
@@ -612,12 +612,12 @@ benchmark / dead-end conditions.** "Verified seed" means I compiled or ran it in
 
 * **The pair is a presentation of `ℙ¹`, plus boundary points.** Composition and cross-multiplication
   equality (`fracEq_smul`) are the projective equivalence; the Lean proves the presentation algebra,
-  not the quotient. The anchor at zero is the fiber over the boundary with `κ` as the extra coordinate
+  not the quotient. The anchor at zero is the fiber over the boundary with `koppa` as the extra coordinate
   (a blow-up). See E10.
-* **κ behaves as a density/coefficient, not a scalar.** The quotient numerator is degree 1 in
+* **koppa behaves as a density/coefficient, not a scalar.** The quotient numerator is degree 1 in
   `(a, da)` with `(b, db)` fixed and degree 2 if both pairs scale (verified for the first);
-  the Nat remainder at zero is degree 1 in the dividend. So κ's scaling law is representation-aware,
-  and any "κ is just a number" reading loses the transformation law. See E3.
+  the Nat remainder at zero is degree 1 in the dividend. So koppa's scaling law is representation-aware,
+  and any "koppa is just a number" reading loses the transformation law. See E3.
 * **Non-closure has several formal neighbourhoods, and the choice is a modeling decision, not a theorem.**
   Partiality/domain theory (⊥, continuous domains — G), co-induction/productive streams (H, I),
   universal-algebra non-closure (ℕ not closed under sub/div — I), open/transition systems (I), and
@@ -652,9 +652,9 @@ benchmark / dead-end conditions.** "Verified seed" means I compiled or ran it in
 2. **E12 (in-span/out-of-span)** — verified prototype seed, concrete Lean reflection, and it states
    the exact limit of N5/N4 in a falsifiable form. Cheap, and it protects the claims from
    overreach.
-3. **E1 (κ type)** — the named spec gap with a clear extension point (`kappa_distinguished` is
+3. **E1 (koppa type)** — the named spec gap with a clear extension point (`koppa_distinguished` is
    axiom-free); coarse first, dependent second.
-4. **E3 (discrete/continuous translation)** — builds on E1's κ and E2's schema; the homogeneity
+4. **E3 (discrete/continuous translation)** — builds on E1's koppa and E2's schema; the homogeneity
    lemma is already verified. Simple zeros first; higher order separate.
 5. **E5 (A7 + cocycle)** — small, and it turns the 3000-case executable check into a composition
    theorem; the provenance lift is the follow-on.
@@ -681,7 +681,7 @@ benchmark / dead-end conditions.** "Verified seed" means I compiled or ran it in
 **Lean-proven (verified by compilation/axiom check):** the deferred-pair monoid, quotient-rule
 numerator and `1/t` anchor, total division identity and zero-divisor anchor with injectivity at
 zero, shared/independent zero dispatch, the flat `Anchor` arithmetic (`0/0` distinct, `1/0dx`
-injective in `n`, κ-distinguished), the 8 A10-shaped laws on the canonical path, epoch monotonicity
+injective in `n`, koppa-distinguished), the 8 A10-shaped laws on the canonical path, epoch monotonicity
 on that path, and the two rfl-level A8 statements. Panel seat B's two Lean files also compile clean.
 
 **Prototype-verified (re-run here where noted):** N1 and N4 (byte-identical regeneration), the
@@ -689,7 +689,7 @@ uniform-quantization variance identity, and the in-span/out-of-span equivalence.
 and all R1–R3/S1–S3/T1–T2 numbers are as reported in the panel docs (exit-0 scripts, deterministic
 JSON, re-run clean); I did not re-run every prototype in this seat.
 
-**Spec/prose:** A9, A7, A8's five rules, κ's type, RTP/PO-1..12, stigma placement, durable stigma,
+**Spec/prose:** A9, A7, A8's five rules, koppa's type, RTP/PO-1..12, stigma placement, durable stigma,
 receipt-as-capability, continuous/higher-order zeros, and the discrete↔continuous translation.
 
 **Not claimed here:** any hardware or throughput result; any new theorem in the repositories; any

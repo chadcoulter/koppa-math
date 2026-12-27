@@ -1,6 +1,6 @@
 """E13 — SDT Bridge extension for koppa-extension.
 
-Survey experiment: koppa-math κ origin algebra ↔ SDT Engine ϟ/Ϟ kinematic bridge.
+Survey experiment: koppa-math koppa origin algebra ↔ SDT Engine ϟ/Ϟ kinematic bridge.
 
 See sdt_bridge.py for the full correspondence tests.
 """

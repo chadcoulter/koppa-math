@@ -1,5 +1,5 @@
 {
-  "application": "Durable stigma for partially-closed results: an incremental evaluator with a per-scope kind+taint stigma (marker: kind closed|boundary, value/(a,b)/kappa, receipt, epoch, input fingerprint) on a sparse DAG, persisted to an append-only journal + atomic snapshot and replayed after a simulated crash/restart, with the functional differential measured against a full-recompute oracle and against a value-only key.",
+  "application": "Durable stigma for partially-closed results: an incremental evaluator with a per-scope kind+taint stigma (marker: kind closed|boundary, value/(a,b)/koppa, receipt, epoch, input fingerprint) on a sparse DAG, persisted to an append-only journal + atomic snapshot and replayed after a simulated crash/restart, with the functional differential measured against a full-recompute oracle and against a value-only key.",
   "end_user": "runtime/engineer maintaining cached derived results under non-closure (partial closure, boundaries, nontermination) who must resume still-valid scopes, re-open stale or boundary ones, and prove after a crash/restart that the reconstructed state matches a full recompute and that no stale or fabricated value was served.",
   "use_cases": [
     "incremental recompute with per-sub-scope kind+taint stigma on a sparse DAG (resume valid scopes, reopen stale/boundary ones)",
@@ -11,7 +11,7 @@
   ],
   "baseline": {
     "full_recompute_oracle": "re-run the entire DAG from the leaves after every update, with no stigma reuse (independent oracle; 0 mismatches target)",
-    "value_only_key": "input fingerprint from the projected value only (boundary 0/0 projects to 0, kappa and taint dropped) \u2014 a cache in disguise",
+    "value_only_key": "input fingerprint from the projected value only (boundary 0/0 projects to 0, koppa and taint dropped) \u2014 a cache in disguise",
     "root_only_check": "validates only the root scope's stigma/value, ignoring sub-scope stigmas",
     "note": "baselines are correctness references, not wall-time; no speedup claim is made"
   },
@@ -31,7 +31,7 @@
       "full_recompute_scope_evaluations": 21,
       "incremental_scope_evaluations": 13,
       "0_mismatches_vs_oracle": true,
-      "final_root": "Bnd(rem=0,kappa=0)",
+      "final_root": "Bnd(rem=0,koppa=0)",
       "final_root_matches_oracle": true,
       "per_step": [
         {
@@ -146,8 +146,8 @@
           },
           "force_reopened": [],
           "root_before": "Num(203/10)",
-          "root_after": "Bnd(rem=0,kappa=0)",
-          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "root_after": "Bnd(rem=0,koppa=0)",
+          "oracle_root": "Bnd(rem=0,koppa=0)",
           "state": "partially_closed",
           "resumed": [
             "m1"
@@ -169,9 +169,9 @@
           "force_reopened": [
             "s"
           ],
-          "root_before": "Bnd(rem=0,kappa=0)",
-          "root_after": "Bnd(rem=0,kappa=0)",
-          "oracle_root": "Bnd(rem=0,kappa=0)",
+          "root_before": "Bnd(rem=0,koppa=0)",
+          "root_after": "Bnd(rem=0,koppa=0)",
+          "oracle_root": "Bnd(rem=0,koppa=0)",
           "state": "partially_closed",
           "resumed": [
             "m1",
@@ -212,15 +212,15 @@
         "value_only_control": {
           "m_resumed_not_reopened": true,
           "q_resumed_not_reopened": true,
-          "m_value": "Bnd(rem=0,kappa=0)",
-          "q_value": "Bnd(rem=0,kappa=0)",
+          "m_value": "Bnd(rem=0,koppa=0)",
+          "q_value": "Bnd(rem=0,koppa=0)",
           "q_truth": "Num(1)",
           "wrong_value": true,
           "stale_m_kind": "boundary",
-          "stale_m_value": "Bnd(rem=0,kappa=0)",
+          "stale_m_value": "Bnd(rem=0,koppa=0)",
           "collides_with_Num0": true
         },
-        "note": "value-only key returns a confident WRONG root (Bnd(rem=0,kappa=0) vs truth Num(1)): a cache in disguise. kind+taint stigma reopens m and q and matches the oracle."
+        "note": "value-only key returns a confident WRONG root (Bnd(rem=0,koppa=0) vs truth Num(1)): a cache in disguise. kind+taint stigma reopens m and q and matches the oracle."
       },
       "note": "on the main sequence the value-only key happens to be right because every changed leaf changes a projected value; it fails on forced-equal inputs (0 * 0/0 vs 0 * 0), where it resumes a stale boundary and returns a confident wrong root"
     },
@@ -271,25 +271,25 @@
       "value_only_control": {
         "m_resumed_not_reopened": true,
         "q_resumed_not_reopened": true,
-        "m_value": "Bnd(rem=0,kappa=0)",
-        "q_value": "Bnd(rem=0,kappa=0)",
+        "m_value": "Bnd(rem=0,koppa=0)",
+        "q_value": "Bnd(rem=0,koppa=0)",
         "q_truth": "Num(1)",
         "wrong_value": true,
         "stale_m_kind": "boundary",
-        "stale_m_value": "Bnd(rem=0,kappa=0)",
+        "stale_m_value": "Bnd(rem=0,koppa=0)",
         "collides_with_Num0": true
       },
-      "note": "value-only key returns a confident WRONG root (Bnd(rem=0,kappa=0) vs truth Num(1)): a cache in disguise. kind+taint stigma reopens m and q and matches the oracle."
+      "note": "value-only key returns a confident WRONG root (Bnd(rem=0,koppa=0) vs truth Num(1)): a cache in disguise. kind+taint stigma reopens m and q and matches the oracle."
     },
     "boundary_and_bot": {
       "boundary": {
         "scenario": "(x/y)+(z*w), y: 0 -> 2 -> 0",
-        "root_at_1_over_0": "Bnd(rem=0,kappa=0)",
-        "d_at_1_over_0": "Bnd(rem=1,kappa=1)",
+        "root_at_1_over_0": "Bnd(rem=0,koppa=0)",
+        "d_at_1_over_0": "Bnd(rem=1,koppa=1)",
         "boundary_is_1_over_0_distinct": true,
         "root_after_0_to_2": "Num(13/2)",
         "root_exact_after_0_to_2": "Num(13/2)",
-        "root_after_2_to_0": "Bnd(rem=0,kappa=0)",
+        "root_after_2_to_0": "Bnd(rem=0,koppa=0)",
         "root_matches_oracle_after_2_to_0": true,
         "reopened_on_return_to_0": [
           "d",
@@ -300,8 +300,8 @@
         ],
         "no_stale_value": true,
         "zero_zero_distinct_from_one_zero": true,
-        "zero_zero_repr": "Bnd(rem=0,kappa=0)",
-        "one_zero_repr": "Bnd(rem=1,kappa=1)",
+        "zero_zero_repr": "Bnd(rem=0,koppa=0)",
+        "one_zero_repr": "Bnd(rem=1,koppa=1)",
         "fully_closed_stamp_on_boundary_rejected": true
       },
       "bot": {
@@ -400,13 +400,13 @@
         "work_avoided_scopes": 8,
         "full_recompute_scope_evals": 21,
         "incremental_scope_evals": 13,
-        "final_root": "Bnd(rem=0,kappa=0)",
+        "final_root": "Bnd(rem=0,koppa=0)",
         "final_root_matches_oracle": true
       },
       "value_only_key": {
         "sequence_mismatch_steps": 0,
         "forced_equal_wrong_root": true,
-        "forced_equal_value": "Bnd(rem=0,kappa=0)",
+        "forced_equal_value": "Bnd(rem=0,koppa=0)",
         "forced_equal_truth": "Num(1)",
         "forced_equal_stale_scope_resumed": true,
         "verdict": "fails (cache-in-disguise) on forced-equal inputs; succeeds where inputs actually change"
@@ -423,12 +423,12 @@
       },
       "boundary_1_over_0": {
         "scenario": "(x/y)+(z*w), y: 0 -> 2 -> 0",
-        "root_at_1_over_0": "Bnd(rem=0,kappa=0)",
-        "d_at_1_over_0": "Bnd(rem=1,kappa=1)",
+        "root_at_1_over_0": "Bnd(rem=0,koppa=0)",
+        "d_at_1_over_0": "Bnd(rem=1,koppa=1)",
         "boundary_is_1_over_0_distinct": true,
         "root_after_0_to_2": "Num(13/2)",
         "root_exact_after_0_to_2": "Num(13/2)",
-        "root_after_2_to_0": "Bnd(rem=0,kappa=0)",
+        "root_after_2_to_0": "Bnd(rem=0,koppa=0)",
         "root_matches_oracle_after_2_to_0": true,
         "reopened_on_return_to_0": [
           "d",
@@ -439,8 +439,8 @@
         ],
         "no_stale_value": true,
         "zero_zero_distinct_from_one_zero": true,
-        "zero_zero_repr": "Bnd(rem=0,kappa=0)",
-        "one_zero_repr": "Bnd(rem=1,kappa=1)",
+        "zero_zero_repr": "Bnd(rem=0,koppa=0)",
+        "one_zero_repr": "Bnd(rem=1,koppa=1)",
         "fully_closed_stamp_on_boundary_rejected": true
       },
       "bot": {
@@ -538,7 +538,7 @@
       "mismatches_kind_taint": 0,
       "mismatches_value_only_sequence": 0,
       "value_only_forced_equal_wrong": true,
-      "value_only_forced_equal_value": "Bnd(rem=0,kappa=0)",
+      "value_only_forced_equal_value": "Bnd(rem=0,koppa=0)",
       "value_only_forced_equal_truth": "Num(1)",
       "work_avoided_scopes": 8,
       "full_recompute_scope_evaluations": 21,

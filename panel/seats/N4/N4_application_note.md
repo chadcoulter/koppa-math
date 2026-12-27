@@ -10,17 +10,17 @@
 
 ## 1. The measurement model (exact)
 
-Discrete time `t = 0..N-1`, actors `j = 1..k` with parameters `θ_j`, and a common offset `κ` (the zero-boundary datum / anchor):
+Discrete time `t = 0..N-1`, actors `j = 1..k` with parameters `θ_j`, and a common offset `koppa` (the zero-boundary datum / anchor):
 
 ```
-x_t   = Σ_j θ_j φ_j(t) + κ + ε_t                       (level observations)
-dx_t  = x_t − x_{t−1} = Σ_j θ_j Δφ_j(t) + (κ cancels) + (ε_t − ε_{t−1})   t = 1..N−1
+x_t   = Σ_j θ_j φ_j(t) + koppa + ε_t                       (level observations)
+dx_t  = x_t − x_{t−1} = Σ_j θ_j Δφ_j(t) + (koppa cancels) + (ε_t − ε_{t−1})   t = 1..N−1
 ```
 
-Each measurement is a row `m` over the unknown vector `u = (θ_1..θ_k, κ)`:
+Each measurement is a row `m` over the unknown vector `u = (θ_1..θ_k, koppa)`:
 
-* differential row: `m[j] = φ_j(t) − φ_j(t−1)`, `m[κ] = 0` → **κ annihilated exactly**;
-* level row: `m[j] = φ_j(t)`, `m[κ] = 1`;
+* differential row: `m[j] = φ_j(t) − φ_j(t−1)`, `m[koppa] = 0` → **koppa annihilated exactly**;
+* level row: `m[j] = φ_j(t)`, `m[koppa] = 1`;
 * isolated single-actor row: `m[j] = φ_j(t)` only (the channel sees one actor).
 
 Geometry is computed exactly with `Fraction` arithmetic. With design matrix `M` (`r = rank(M)`, `d = k+1−r`):
@@ -68,12 +68,12 @@ All numbers below are from `N4_measured.json` (`measured`), produced by `N4_nonc
 
 ### E1 — structural underdetermination (3 actors, identical linear profiles)
 
-True `θ = (3, 1, 0)`, `κ = 0.7`, `σ = 0.05`. Identical profiles ⇒ every increment is `θ_0+θ_1+θ_2`; rank 1, family dim 3 (2 actor directions + `κ`).
+True `θ = (3, 1, 0)`, `koppa = 0.7`, `σ = 0.05`. Identical profiles ⇒ every increment is `θ_0+θ_1+θ_2`; rank 1, family dim 3 (2 actor directions + `koppa`).
 
 | mode | family dim | per actor | brackets |
 |---|---|---|---|
 | increments only | 3 | bracket / bracket / bracket | `[0, 4.000455]` each |
-| increments + levels | 2 | bracket / bracket / bracket | `[0, 4.001586]` each; `κ` estimated 0.643331 |
+| increments + levels | 2 | bracket / bracket / bracket | `[0, 4.001586]` each; `koppa` estimated 0.643331 |
 
 N-scaling, 200 seeds per N (identified sum's empirical 1-σ vs the actor bracket width):
 
@@ -97,7 +97,7 @@ Adding an isolated channel that sees one actor at `t=1` removes one null directi
 | actor 0 | 2 | determined / bracket / bracket | `θ_0 = 3.035804`; `θ_1, θ_2 ∈ [0, 0.964145]` |
 | actors 0, 1 | 1 | determined ×3 | `3.035804`, `0.954938`, `0.009207` |
 
-True values were `(3, 1, 0)`; after two anchors every actor is determined to within σ, and the residual family dimension is 1 — the common offset `κ`, not an actor. This is the "what new information resolves it" half of the seat: isolated channels (or a profile-distinct actor, or a calibration on that actor) resolve a null space one dimension at a time; more samples of the same profile do not.
+True values were `(3, 1, 0)`; after two anchors every actor is determined to within σ, and the residual family dimension is 1 — the common offset `koppa`, not an actor. This is the "what new information resolves it" half of the seat: isolated channels (or a profile-distinct actor, or a calibration on that actor) resolve a null space one dimension at a time; more samples of the same profile do not.
 
 ### E3 — genuine inconsistency, with cause
 
@@ -113,16 +113,16 @@ Two actors with identical profiles. Truth A `θ = (2, −2)` and truth B `θ = (
 
 The min-norm baseline returns `(0, 0)` for **both** — correct for B, wrong for A by 2 on actor 0 — while reporting zero variance in the null direction, and its estimate is invariant when the truth is moved along the null direction (see `baseline_cost`). The zero in `dx` is a *cancelled/shared* zero; no report can distinguish the two truths from these data, so the open report is the only correct one and the forced point is right 50% with no signal telling it which.
 
-### E5 — κ erasure and signed zero
+### E5 — koppa erasure and signed zero
 
-Actors with profiles `t` and `t²`, `θ = (1.5, −0.5)`, `κ = 2.5`, `σ = 0.02`:
+Actors with profiles `t` and `t²`, `θ = (1.5, −0.5)`, `koppa = 2.5`, `σ = 0.02`:
 
-| mode | actors | κ |
+| mode | actors | koppa |
 |---|---|---|
 | increments only | determined: `1.501715`, `−0.500022` | not observable (`min_norm_value = null`, `ZERO_SHARED`) |
 | increments + levels | determined: `1.500795`, `−0.499994` | estimated `2.474966` |
 
-Differencing annihilates `κ` exactly; the differential-only report determines both actors but leaves `κ` unobserved instead of asserting `0.0` as a measured value. With levels, `κ` is retained (2.4750 vs true 2.5, within noise) and the actors tighten.
+Differencing annihilates `koppa` exactly; the differential-only report determines both actors but leaves `koppa` unobserved instead of asserting `0.0` as a measured value. With levels, `koppa` is retained (2.4750 vs true 2.5, within noise) and the actors tighten.
 
 Signed zero: `−0.0 == 0.0` is `True` while `copysign(1, −0.0) = −1.0`; a zero test therefore cannot separate a cancelled increment from an absent one. In the `1e16` cancellation case the increments are exactly zero (`max|dx| = 0.0`) for two nonzero actors, which is the same trap at scale.
 
@@ -144,7 +144,7 @@ The baseline is right on the sum (`4.000`) and wrong on individual actors by up 
 
 ## 4. The correct baseline, and what the representation adds
 
-**Baseline:** minimum-norm least squares with pseudo-inverse covariance — the standard force-a-point filter. It is *correct* for the identifiable projection (that projection is a well-defined functional of the data) and it is *over-correcting* for the actor decomposition: it returns a minimum-norm point with zero reported variance in the null directions, and a differential-only variant reports the annihilated `κ` as exactly zero. This is a fair baseline, not a strawman: it is what a standard LS filter returns, and it is optimal for the projection.
+**Baseline:** minimum-norm least squares with pseudo-inverse covariance — the standard force-a-point filter. It is *correct* for the identifiable projection (that projection is a well-defined functional of the data) and it is *over-correcting* for the actor decomposition: it returns a minimum-norm point with zero reported variance in the null directions, and a differential-only variant reports the annihilated `koppa` as exactly zero. This is a fair baseline, not a strawman: it is what a standard LS filter returns, and it is optimal for the projection.
 
 **What the N4 representation adds, stated narrowly:**
 
@@ -174,7 +174,7 @@ So: the open report is correct when the admissible set is a nonempty family (bra
 ## 6. Edges, by internal mechanism and status
 
 * **Signed zero.** Mechanism: IEEE `−0.0 == 0.0` is `True`; the sign lives only in the sign bit. Status: a zero-only test is insufficient; the report carries provenance and (where relevant) the sign, and E5 shows `−0.0` with `equals_zero = True`, `sign_bit = −1.0`.
-* **Shared vs independent zeros.** Mechanism: differencing annihilates `κ` and any constant offset, and equal-and-opposite actors cancel exactly, so `dx` can be zero while actors are nonzero or while an actor is genuinely off. Status: from `dx` alone these are `ZERO_UNKNOWN`; a level or isolated channel promotes them (`ZERO_INDEPENDENT` when determined and zero, `ESTIMATED` when nonzero). E4/E5 demonstrate both.
+* **Shared vs independent zeros.** Mechanism: differencing annihilates `koppa` and any constant offset, and equal-and-opposite actors cancel exactly, so `dx` can be zero while actors are nonzero or while an actor is genuinely off. Status: from `dx` alone these are `ZERO_UNKNOWN`; a level or isolated channel promotes them (`ZERO_INDEPENDENT` when determined and zero, `ESTIMATED` when nonzero). E4/E5 demonstrate both.
 * **Tautological / underdetermined.** Mechanism: identical profiles ⇒ rank 1 regardless of N; the data determine only the sum. Status: `bracket` (or `unconstrained` with no bounds), never a point; E1 shows the bracket invariant to N while the sum's 1-σ falls.
 * **Constraint contradiction.** Mechanism: bounds intersecting an empty affine slice. Status: `INCONSISTENT (constraint_vs_data)`, not a bracket (E3).
 * **Catastrophic cancellation.** Mechanism: `1e16`-scale opposite contributions cancel to exactly zero in `dx`. Status: the increment is a zero with `ZERO_SHARED` provenance; the actors are not zero, and a "zero means no signal" rule would erase them.
@@ -188,11 +188,11 @@ So: the open report is correct when the admissible set is a nonempty family (bra
 2. *Resolution by isolated channels:* if adding an isolated channel did not reduce the family dimension by exactly one and shrink that actor's bracket to a noise-limited point, the resolution claim would fail.
 3. *Residual attribution:* if the min-norm baseline's estimate moved under a null-space truth perturbation, the "zero reported variance / erased property" claim would fail; if the two E4 truths produced different `dx`, the ambiguity claim would fail.
 4. *Commit-vs-hold:* if a dataset with a nonempty admissible set were reported `INCONSISTENT`, or one with an empty admissible set were reported `bracket`, the inconsistency discriminator would fail.
-5. *κ retention:* if `κ` were recoverable from increments alone, the `ZERO_SHARED`/not-observable claim would fail.
+5. *koppa retention:* if `koppa` were recoverable from increments alone, the `ZERO_SHARED`/not-observable claim would fail.
 6. *Signed zero:* if `−0.0 == 0.0` were `False` in the target runtime, the signed-zero edge would not apply as described (it is an IEEE-754 property, checked here directly).
 7. *Determinism:* any difference between two runs of `N4_measured.json` falsifies reproducibility.
 
-**Control:** re-run twice and diff; `N4_verify.py` must print `n_fail: 0` and exit 0; check the E1 table (width ≈ 4.0 constant, 1-σ falling), E2 family dims 3→2→1, E3 both `INCONSISTENT` causes plus the `UNDERDETERMINED` control, E4 bit-identical `dx` and min-norm `(0,0)` for both truths, E5 `κ` null under increments and `2.474966` with levels.
+**Control:** re-run twice and diff; `N4_verify.py` must print `n_fail: 0` and exit 0; check the E1 table (width ≈ 4.0 constant, 1-σ falling), E2 family dims 3→2→1, E3 both `INCONSISTENT` causes plus the `UNDERDETERMINED` control, E4 bit-identical `dx` and min-norm `(0,0)` for both truths, E5 `koppa` null under increments and `2.474966` with levels.
 
 ---
 
@@ -204,7 +204,7 @@ So: the open report is correct when the admissible set is a nonempty family (bra
 * The min-norm point is a particular solution, not an estimate of the truth; the report uses it only as a point on the affine set.
 * Whether to commit or hold is a cost decision (cost of a wrong committed value vs cost of latency), not something the prototype decides; it supplies the bracket, the width, and the resolution path so the decision can be made with the erasure risk quantified. A narrow bracket that shrinks with N is a commit candidate; a bracket invariant to N is a hold candidate until the named information arrives.
 
-**SPECULATIVE / future instrument:** a fusion front end that tags every measurement with its zero provenance (shared/independent/unknown), retains the level anchor `κ` alongside the differential stream, and emits the per-actor state machine above as a first-class output (determined / bracket / unconstrained / inconsistent+cause) with a resolution request naming the observation that would remove each null direction. That instrument is **not built here**; this prototype is the arithmetic and the state logic it would run, and the labels are speculative until such a front end exists and is tested on real sensor data.
+**SPECULATIVE / future instrument:** a fusion front end that tags every measurement with its zero provenance (shared/independent/unknown), retains the level anchor `koppa` alongside the differential stream, and emits the per-actor state machine above as a first-class output (determined / bracket / unconstrained / inconsistent+cause) with a resolution request naming the observation that would remove each null direction. That instrument is **not built here**; this prototype is the arithmetic and the state logic it would run, and the labels are speculative until such a front end exists and is tested on real sensor data.
 
 ---
 

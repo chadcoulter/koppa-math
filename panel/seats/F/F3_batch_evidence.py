@@ -4,7 +4,7 @@ F3 -- quality / regulatory provenance: a zero denominator is no evidence, not a
 zero percent and not a perfect batch.
 
 Synthetic batch records with (good, total).  When total == 0 the ratio is
-undefined; the koppa anchor keeps (good, total) with kappa = good, so the record
+undefined; the koppa anchor keeps (good, total) with koppa = good, so the record
 stays distinguishable from a real 0% batch (total > 0, good == 0).
 
 Policies compared on the same records:

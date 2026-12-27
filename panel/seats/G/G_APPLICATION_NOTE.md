@@ -15,9 +15,9 @@ keep the partial progress, don't mistake it for fully closed (which would wrongl
 block re-opening), and don't lose it as fully open.
 
 ## Model (values, stigma, states)
-- **Values:** `Bot` (non-termination), `Num(n)` (resolved scalar), `Bnd(rem, kappa)`
-  (boundary / division by zero: quotient 0, remainder rem, zero-boundary datum kappa;
-  `0/0` distinguished from `nonzero/0` via kappa).
+- **Values:** `Bot` (non-termination), `Num(n)` (resolved scalar), `Bnd(rem, koppa)`
+  (boundary / division by zero: quotient 0, remainder rem, zero-boundary datum koppa;
+  `0/0` distinguished from `nonzero/0` via koppa).
 - **Stigma(scope, value, receipt, epoch, in_fp, kind)** — `kind ∈ {closed, boundary}`.
 - **Partial** = root + per-scope stigmas + open/closed scopes.
 - **States (kept distinct):**

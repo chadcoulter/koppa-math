@@ -112,7 +112,7 @@ the local set-calculus core (`RESOLUTION_TRANSITION_PROBLEM.md`,
 PASS; markdown proof artifacts, not machine-checked).
 
 Artifacts in this repo:
-- `MATH.md` — spec: anchor `(R,κ,τ,π,e)`, `0dx`/`1/0dx`, axioms, worked
+- `MATH.md` — spec: anchor `(R,koppa,τ,π,e)`, `0dx`/`1/0dx`, axioms, worked
   examples W1–W5, falsifiable claims F1–F9, RTP status, known/missing.
 - `lean/Basic.lean`, `lean/ZeroRemainder.lean`,
   `lean/ZeroProvenance.lean` — Lean 4.36 core proofs (no Mathlib/sorry).

@@ -27,7 +27,10 @@ from dataclasses import dataclass
 from enum import Enum
 from fractions import Fraction
 
-from ..core import anchor_split
+try:
+    from extensions.core import anchor_split
+except ImportError:  # package context
+    from ..core import anchor_split
 
 
 class Origin(Enum):
@@ -166,7 +169,7 @@ def anchor_law(vnum, vden, dnum, dden) -> dict:
         "q_is_floor": q == math.floor(v / d),
         "recombines": v == q * d + r,
         "remainder_in_range": 0 <= r < d,
-        "kappa_floor_is_remainder": kf == r,
+        "koppa_floor_is_remainder": kf == r,
         "koppa_ceil": kc == r - d,
         "tie_iff_half": tie == (2 * r == d),
         "q": q, "r": r, "koppa_floor": kf, "koppa_ceil": kc, "tie": tie,
@@ -179,7 +182,7 @@ def anchor_law_holds() -> dict:
     for c in cases:
         res = anchor_law(*c)
         if not all(res[k] for k in ("q_is_floor", "recombines", "remainder_in_range",
-                                   "kappa_floor_is_remainder", "koppa_ceil", "tie_iff_half")):
+                                   "koppa_floor_is_remainder", "koppa_ceil", "tie_iff_half")):
             failures.append((c, res))
     return {"cases": len(cases), "failures": len(failures),
             "holds": len(failures) == 0, "sample_failures": failures[:3]}

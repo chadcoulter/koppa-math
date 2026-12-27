@@ -5,7 +5,7 @@
 This directory is the shared, language-neutral test package for the koppa math
 core. Each language implementation (Go, Rust, Ruby, …) implements the same core
 ops and runs the same cases here. The cases are generated from the verified
-Python core (`kappa_core/`) by `tools/gen_vectors.py`, so the expected values
+Python core (`koppa_core/`) by `tools/gen_vectors.py`, so the expected values
 come from the reference implementation, not from any one target language.
 
 ## Layout
@@ -51,20 +51,20 @@ Each case file is a JSON array of cases:
 ## Operations (the contract)
 
 All integer args are `int64`-range. The Go reference implementation is
-`go/kappa`; the runner is `go/cmd/vectorcheck`.
+`go/koppa`; the runner is `go/cmd/vectorcheck`.
 
-Anchor (`go/kappa/anchor.go`):
+Anchor (`go/koppa/anchor.go`):
 - `div_anchor(a, b) -> {q, r}` — floor-division anchor; at `b=0`, `(0, a)`.
 - `division_identity(a, b) -> bool` — `a == b*q + r`.
-- `one_over_zero_dx(n, k) -> {q: 0, r: n, kappa: k}`.
-- `zero_over_zero_dx(k) -> {q: 0, r: 0, kappa: k}`.
+- `one_over_zero_dx(n, k) -> {q: 0, r: n, koppa: k}`.
+- `zero_over_zero_dx(k) -> {q: 0, r: 0, koppa: k}`.
 - `division_identity_at_zero(n) -> bool`.
 - `one_over_zero_injective(n1, n2, k) -> bool` — `== (n1 == n2)`.
-- `kappa_distinguished(q, r, k1, k2) -> bool` — `== (k1 != k2)`.
-- `nonzero_kappa_is_not_collapsed(q, r, k) -> bool`.
+- `koppa_distinguished(q, r, k1, k2) -> bool` — `== (k1 != k2)`.
+- `nonzero_koppa_is_not_collapsed(q, r, k) -> bool`.
 - `collapse_recombines_exact(a, b) -> bool`.
 
-Zeros (`go/kappa/zeros.go`):
+Zeros (`go/koppa/zeros.go`):
 - `resolve_typed(tag, U, V) -> {result:"ratio",U,V} | {result:"indeterminate"} |
   {result:"nonzero_or_none",U,V}`; tag in `shared|independent|nonzero|none`.
 - `value_key_zero() -> 0`.
@@ -84,7 +84,7 @@ Zeros (`go/kappa/zeros.go`):
     The exact contract uses the `(val, sign)` model above instead (matching the
     Lean `Sz`); implement that, and document any native float ±0 edge separately.
 
-Non-closure (`go/kappa/nonclosure.go`):
+Non-closure (`go/koppa/nonclosure.go`):
 - `obs_sum(v0, v1) -> int`, `norm(v0, v1) -> int` (L1).
 - `min_norm_zero_fiber() -> object` (true `(2,-2)` vs min-norm `(0,0)`, same
   observation, erased, erasure per component).
@@ -94,9 +94,9 @@ Non-closure (`go/kappa/nonclosure.go`):
   bounds, and per-coordinate brackets over `[tlo,thi]`.
 - `four_states_demo() -> {determined,bracket,inconsistent,unconstrained}`.
 
-Retention (`go/kappa/retention.go`):
-- `anchor_split(value_num,value_den, d_num,d_den) -> {q, r, kappa_floor,
-  kappa_ceil, tie}` — exact rationals; `r` in `[0,d)`, `q` the floor quotient,
+Retention (`go/koppa/retention.go`):
+- `anchor_split(value_num,value_den, d_num,d_den) -> {q, r, koppa_floor,
+  koppa_ceil, tie}` — exact rationals; `r` in `[0,d)`, `q` the floor quotient,
   `tie` when `r == d/2`.
 - `anchor_split_recombines(value_num,value_den, d_num,d_den) -> bool`.
 - `collapse_identity_demo(values..., d) -> object` (floats; tol).
@@ -132,7 +132,7 @@ ruby vectors/runner_ruby/run.rb
 # Rust (cargo; serde_json + num-rational):
 cd vectors/runner_rust && cargo run -- ../   # pass the vectors directory
 
-# Python (checks kappa_core directly; stdlib only):
+# Python (checks koppa_core directly; stdlib only):
 python3 vectors/runner_python/run.py
 
 # Node (core library + runner; no dependencies):
@@ -147,7 +147,7 @@ free-x0 bracket and contradictory-y, signed zero, and float edges) = 1108 cases.
 an independent hand-computed check of the core (catches logic errors that
 self-generated vectors could encode — e.g. the classify proportionality bug).
 All five reference runners (Go/Ruby/Rust/Python/Node) must pass the same 1108
-vectors. The Python runner delegates to `kappa_core` (anchor/zeros/nonclosure/retention)
+vectors. The Python runner delegates to `koppa_core` (anchor/zeros/nonclosure/retention)
 with thin adapters; the Node runner ships the core as a library
 (`vectors/runner_node/src/koppa.js`, also the package `main`) with the same
 adapters, so it is reusable, not just a checker.

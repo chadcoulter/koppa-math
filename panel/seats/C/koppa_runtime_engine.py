@@ -2,10 +2,10 @@
 """
 Seat C — systems_runtime_compiler.
 
-Maps the koppa anchoring state A = (R, kappa, tau, pi, e) onto runtime primitives:
+Maps the koppa anchoring state A = (R, koppa, tau, pi, e) onto runtime primitives:
 
   R  deferred relational pair (a,b) for r = b/a            -> DeferredPair / anchor
-  kappa  zero-boundary datum retained on a==0              -> resolve() -> BOUNDARY with kappa=b
+  koppa  zero-boundary datum retained on a==0              -> resolve() -> BOUNDARY with koppa=b
   tau  dynamics/time coordinate (epoch + rule profile)     -> Ledger.tau + Ledger.epoch
   pi  append-only monotone provenance                      -> Provenance hash chain (<=_P)
   e  closure receipt                                       -> immutable Receipt C_k
@@ -38,12 +38,12 @@ def resolve(a, b):
     """Resolve deferred pair (a,b) for r = b/a.  Exact.
 
     a != 0 -> VALUE b/a.
-    a == 0 -> BOUNDARY: quotient 0 by convention, remainder b retained as kappa,
-              i.e. the anchored zero 0dx = (0, kappa), NOT a collapsed zero.
+    a == 0 -> BOUNDARY: quotient 0 by convention, remainder b retained as koppa,
+              i.e. the anchored zero 0dx = (0, koppa), NOT a collapsed zero.
     """
     if a == 0:
-        return {"status": "BOUNDARY", "value": None, "kappa": b, "quotient": 0}
-    return {"status": "VALUE", "value": Fraction(b, a), "kappa": None, "quotient": None}
+        return {"status": "BOUNDARY", "value": None, "koppa": b, "quotient": 0}
+    return {"status": "VALUE", "value": Fraction(b, a), "koppa": None, "quotient": None}
 
 
 def pair_value(a, b):
@@ -509,7 +509,7 @@ class Dag:
             n["b"] = pb * qb
         elif n["op"] == "div":
             if qa == 0:
-                n["a"], n["b"] = 0, qb      # divisor boundary: retain kappa
+                n["a"], n["b"] = 0, qb      # divisor boundary: retain koppa
             elif pa == 0:
                 n["a"], n["b"] = 0, pb * qa  # dividend numerator retained
             else:
@@ -821,7 +821,7 @@ def time_shift_checks(n=2000, seed=5):
     """Verify the koppa recomputation/time-shift relation:
          r' - r = (a*db - b*da) / (a*(a+da))
     against direct resolution of (a+da, b+db), including the zero boundary
-    (a+da == 0 -> BOUNDARY retaining kappa = b+db, quotient 0), common-scaling
+    (a+da == 0 -> BOUNDARY retaining koppa = b+db, quotient 0), common-scaling
     invariance, and 0dx distinctness (1/0dx vs 2/0dx vs 0/0dx)."""
     rnd = random.Random(seed)
     bad = 0
@@ -835,7 +835,7 @@ def time_shift_checks(n=2000, seed=5):
         got = resolve(a2, b2)
         if a2 == 0:
             boundary_cases += 1
-            if not (got["status"] == "BOUNDARY" and got["kappa"] == b2
+            if not (got["status"] == "BOUNDARY" and got["koppa"] == b2
                     and got["quotient"] == 0):
                 bad += 1
             continue
@@ -853,8 +853,8 @@ def time_shift_checks(n=2000, seed=5):
     # zero-boundary anchors retain their numerator and stay distinct
     distinct = (resolve(0, 1) != resolve(0, 2)
                 and resolve(0, 0) != resolve(0, 1)
-                and resolve(0, 1)["kappa"] == 1
-                and resolve(0, 2)["kappa"] == 2)
+                and resolve(0, 1)["koppa"] == 1
+                and resolve(0, 2)["koppa"] == 2)
     return {"cases": n, "boundary_cases": boundary_cases,
             "finite_change_mismatches": bad,
             "common_scale_mismatches": scale_bad,
@@ -1190,7 +1190,7 @@ def main():
     s = bench["sparse"]
     d = bench["dense"]
     print("=" * 74)
-    print("Seat C — koppa anchor A=(R,κ,τ,π,e) -> runtime primitives")
+    print("Seat C — koppa anchor A=(R,koppa,τ,π,e) -> runtime primitives")
     print("=" * 74)
     print(f"[verify] DAG updates: {dag_check['updates']}  mismatches: {dag_check['mismatches']}"
           f"  nodes: {dag_check['nodes']}  leaves: {dag_check['leaves']}")
@@ -1256,7 +1256,7 @@ def main():
 
     if args.json:
         out = {
-            "application": ("Map the koppa anchoring state A=(R,κ,τ,π,e) to runtime primitives: "
+            "application": ("Map the koppa anchoring state A=(R,koppa,τ,π,e) to runtime primitives: "
                             "deferred pair recompute under time shifts, and an A10 closure/reopen "
                             "engine with immutable receipts, epochs, and append-only provenance. "
                             "Simulation in Python; no hardware claim."),
@@ -1365,7 +1365,7 @@ def main():
 #
 # A result is not simply open or closed: under non-closure it can be
 # PARTIALLY CLOSED -- some scopes closed (value/receipt retained), some open,
-# some boundary (zero denominator retaining kappa).  The stigma is the marker
+# some boundary (zero denominator retaining koppa).  The stigma is the marker
 # that makes a partially-closed result recomputable.  Per scope it stores
 # (value, receipt id, epoch, input fingerprint, kind closed|boundary):
 #   resume  : scope input fingerprint still matches -> keep the value
@@ -1411,7 +1411,7 @@ def evaluate_stigmas(dag, stigmas, pairs=None, epoch=0, force=frozenset()):
         pairs[i] = (a, b)
         stigmas[i] = {"scope": f"S{i}", "status": "boundary" if a == 0 else "closed",
                       "value": None if a == 0 else (a, b),
-                      "kappa": None if a != 0 else b,
+                      "koppa": None if a != 0 else b,
                       "rid": f"S{epoch}:{i}", "epoch": epoch,
                       "in_fp": in_fp, "a": a, "b": b}
         reopened.append(i)
@@ -1427,7 +1427,7 @@ def _stig_value(st):
 
 def _stig_str(st):
     if st["status"] == "boundary":
-        return f"boundary(kappa={st['kappa']})"
+        return f"boundary(koppa={st['koppa']})"
     return str(_stig_value(st))
 
 
@@ -1465,7 +1465,7 @@ def _scope_names(dag, idx, name):
 def demo_partial_closure():
     """(x/y) + (z*w); y: 2 -> 0 -> 3, then z: 3 -> 4.
 
-    Shows: closed scopes resume; a boundary is retained with kappa and is NOT
+    Shows: closed scopes resume; a boundary is retained with koppa and is NOT
     closed; a boundary scope re-opens when its input changes; the closed
     sibling still resumes; the root flips fully_closed -> partially_closed ->
     partially_closed (boundary) -> partially_closed; and a naive 'non-boundary
@@ -1496,7 +1496,7 @@ def demo_partial_closure():
 
     def root_str(i):
         a, b = pairs[i]
-        return f"BOUNDARY(kappa={b})" if a == 0 else str(Fraction(b, a))
+        return f"BOUNDARY(koppa={b})" if a == 0 else str(Fraction(b, a))
 
     def scope_str(i):
         return _stig_str(stigmas[i])
@@ -1509,7 +1509,7 @@ def demo_partial_closure():
     dag.touch_leaf(1, -2)
     pairs, resumed, reopened = evaluate_stigmas(dag, stigmas, pairs, epoch=1)
     check("partial_y_zero_boundary_retained", stigmas[idx["d"]]["status"] == "boundary"
-          and stigmas[idx["d"]]["kappa"] == 1 and stigmas[idx["s"]]["status"] == "boundary",
+          and stigmas[idx["d"]]["koppa"] == 1 and stigmas[idx["s"]]["status"] == "boundary",
           {"d": scope_str(idx["d"]), "s": scope_str(idx["s"])})
     check("partial_m1_resumed_d_reopened_s_reopened",
           idx["m1"] in resumed and idx["d"] in reopened and idx["s"] in reopened,
@@ -1544,7 +1544,7 @@ def demo_partial_closure():
           {"resumed": [dag.nodes[i]["name"] for i in resumed],
            "reopened": [dag.nodes[i]["name"] for i in reopened],
            "d_status": stigmas[idx["d"]]["status"],
-           "d_kappa": stigmas[idx["d"]]["kappa"]})
+           "d_koppa": stigmas[idx["d"]]["koppa"]})
     check("partial_boundary_scope_resumes_and_parent_reopens",
           idx["d"] in resumed and idx["d"] not in reopened
           and idx["s"] in reopened and idx["m1"] in reopened,
@@ -1625,7 +1625,7 @@ def demo_fully_closed_blocks():
     st2, p2 = {}, [None] * len(dag2.nodes)
     p2, _, _ = evaluate_stigmas(dag2, st2, p2, epoch=0)
     check("full_boundary_not_fully_closed", classify_scope_state(dag2, p2, st2, d2) == "partially_closed",
-          {"root": "BOUNDARY(kappa=1)" if p2[d2][0] == 0 else str(_val(p2, d2)),
+          {"root": "BOUNDARY(koppa=1)" if p2[d2][0] == 0 else str(_val(p2, d2)),
            "note": "a boundary is not a closed scalar, so it never blocks"})
 
     ok = all(c["ok"] for c in checks)
@@ -1699,7 +1699,7 @@ def _pair_from_parts(pa, pb, qa, qb, op):
         return (pa * qa, pb * qb)
     if op == "div":
         if qa == 0:
-            return (0, qb)            # divisor boundary: retain kappa
+            return (0, qb)            # divisor boundary: retain koppa
         if pa == 0:
             return (0, pb * qa)       # dividend numerator retained
         return (pa * qb, pb * qa)
@@ -1743,7 +1743,7 @@ def _stigma_recompute_dirty(dag, stigmas, dirty, epoch=0):
         n["a"], n["b"] = a, b
         stigmas[i] = {"scope": f"S{i}", "status": "boundary" if a == 0 else "closed",
                       "value": None if a == 0 else (a, b),
-                      "kappa": None if a != 0 else b,
+                      "koppa": None if a != 0 else b,
                       "rid": f"S{epoch}:{i}", "epoch": epoch,
                       "in_fp": ((dag.nodes[p0]["a"], dag.nodes[p0]["b"]),
                                 (dag.nodes[p1]["a"], dag.nodes[p1]["b"])),
@@ -1754,7 +1754,7 @@ def _stigma_recompute_dirty(dag, stigmas, dirty, epoch=0):
 def _stigma_recompute_dirty_lean(dag, markers, dirty, epoch=0):
     """Same dirty recompute with a compact marker: (input_fp, kind, a, b).
 
-    The audit-grade marker in the demos carries rid/epoch/value/kappa; the
+    The audit-grade marker in the demos carries rid/epoch/value/koppa; the
     benchmark uses this compact form so the measurement isolates the cost of
     marking a scope from the cost of formatting an audit record.
     """

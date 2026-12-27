@@ -61,8 +61,8 @@ Set Calculus closure/reopening layer.
   "Lean" occurrences are incidental). The reduction is about graph/reconciliation
   transitions, **not** about ratios or `1/0`.
 
-**Gap flagged:** there is no formal object in any source for `κ = dx|_{t=0}`.
-This spec treats `κ` operationally (what the zero-resolution rule retains) and
+**Gap flagged:** there is no formal object in any source for `koppa = dx|_{t=0}`.
+This spec treats `koppa` operationally (what the zero-resolution rule retains) and
 says so; making it a formal type is open (§7).
 
 ---
@@ -110,15 +110,15 @@ independent zeros must not fabricate a finite ratio.
 An **anchor** is a tuple
 
 ```
-A = (R, κ, τ, π, e)
+A = (R, koppa, τ, π, e)
 ```
 
 - `R` — the deferred relational state: a `Pair(a,b)`, or a `ProjPair` with
   zero multiplicity/tag when the denominator is zero.
-- `κ` — the **zero-boundary datum**: what the zero-resolution rule retains at
-  the boundary. Operationally `κ = dx|_{t=0}` in the analytic case, or the
+- `koppa` — the **zero-boundary datum**: what the zero-resolution rule retains at
+  the boundary. Operationally `koppa = dx|_{t=0}` in the analytic case, or the
   division-algorithm remainder in the discrete case, or the quotient-rule
-  numerator `b'a − ba'` evaluated at the boundary. `κ = ⊥` when `R` has no
+  numerator `b'a − ba'` evaluated at the boundary. `koppa = ⊥` when `R` has no
   zero denominator.
 - `τ` — the dynamics/time coordinate: the epoch/index and the active Context,
   Authority, and rule profile under which `R` was formed. (A10 epochs are
@@ -134,18 +134,18 @@ boundary state, not a value. This is the formal content of "unresolved is
 not unknown" and of "diverged is not contradiction".
 
 **`0dx` (the anchored zero).** `0dx` is an anchor whose `R` is a zero
-denominator with retained datum `κ`:
+denominator with retained datum `koppa`:
 
 ```
-0dx := (R = (0, κ), τ, π, e)
+0dx := (R = (0, koppa), τ, π, e)
 ```
 
 It denotes a **boundary**, not the real number `0`. Two anchors with the
-same numerical zero are distinguished by `κ` and `π`:
+same numerical zero are distinguished by `koppa` and `π`:
 
-- a **true zero**: no unresolved relationship, nothing retained (`κ = 0`
+- a **true zero**: no unresolved relationship, nothing retained (`koppa = 0`
   in the discrete sense, no boundary provenance);
-- a **collapsed zero**: an unresolved relationship whose `κ` was discarded —
+- a **collapsed zero**: an unresolved relationship whose `koppa` was discarded —
   numerically the same zero, but the anchor has lost what the Zero
   Resolution Principle says must be retained.
 
@@ -153,25 +153,25 @@ The distinction is the point: `0dx` is not "zero", it is "the zero boundary
 of this relationship, with its originating differential/remainder still attached".
 
 **`1/0dx` (reciprocal resolution via the remainder).** Let `n` be an integer
-numerator and `0dx = (0,κ)` an anchored zero. Use the **total division
+numerator and `0dx = (0,koppa)` an anchored zero. Use the **total division
 anchor**: for all integers `a,b` with the canonical division algorithm
 `a = b·q + r`, at `b = 0` the canonical pair is `(q,r) = (0,a)`. (This is
 Lean's total `Nat`/`Int` division convention: `a/0 = 0`, `a%0 = a`.) Then
 
 ```
-1/0dx := (q, r, κ) = (0, 1, κ)
-n/0dx := (0, n, κ)
+1/0dx := (q, r, koppa) = (0, 1, koppa)
+n/0dx := (0, n, koppa)
 ```
 
 The identity `n = 0·0 + n` holds by construction. **This is not a claim that
 `1/0 = 0`.** The quotient component `0` is the algorithmic quotient at a zero
-divisor; the remainder `n` is the retained dividend; `κ` is the retained
+divisor; the remainder `n` is the retained dividend; `koppa` is the retained
 denominator datum. If a scalar is required, the spec does **not** invent one:
-the anchor supplies a state from which `n` and `κ` are recoverable, and any
+the anchor supplies a state from which `n` and `koppa` are recoverable, and any
 scalar projection is an explicit convention (here: quotient `0`), made visible
 rather than hidden inside an infinity/NaN.
 
-`0/0dx` is `(0,0,κ)`: the indeterminate anchor, distinct from `1/0dx` and
+`0/0dx` is `(0,0,koppa)`: the indeterminate anchor, distinct from `1/0dx` and
 from `2/0dx`, because the remainder carries no numerator information.
 
 ### 2.4 Minimal axioms
@@ -182,7 +182,7 @@ from `2/0dx`, because the remainder carries no numerator information.
 | A2 | Resolution is multiplicative under composition when denominators are nonzero | 0.1.1 seat1 (`Rat`); not reproved here |
 | A3 | Quotient-rule state `(a², b'a−ba')`; numerator identity; nonzero denominator iff `a≠0` | Lean `qnum_eq`, `quotientState_denom_ne_zero` |
 | A4 | Shared zero cancels; independent zero is indeterminate | Lean `ZeroProvenance`; 0.1.1 `ProjPair` |
-| A5 | Zero retention: at a zero denominator, `κ` and `π` are retained; no collapse to ∞/NaN | Spec (A5 is a design requirement, not yet a Lean theorem) |
+| A5 | Zero retention: at a zero denominator, `koppa` and `π` are retained; no collapse to ∞/NaN | Spec (A5 is a design requirement, not yet a Lean theorem) |
 | A6 | Division anchor is total: `a = b(a/b) + a%b` for all `b`, including `b=0`, where it is `(0,a)` | Lean `division_identity`, `anchor_zero` |
 | A7 | Recomputation: closure → material cause → reopen → recompute → reclose; epoch +1 on reopen; old receipt retained; fresh receipt on reclose; provenance monotone | Spec, mapped to A10; executable mini-model in the tool (8/8 laws) |
 | A8 | Determinism: same anchor + same cause + same dynamics → same re-resolution | Spec + executable determinism check |
@@ -226,7 +226,7 @@ For `r = 1/t`: `a=t`, `b=1`, `a'=1`, `b'=0`. At `t=0`:
 - derivative anchor: `Q = (a², b'a − ba') = (0, −1)`.
 
 The derivative anchor is a zero-boundary state `0dx` with retained numerator
-`κ = −1 = (b'a − ba')|_{t=0}`. It is **not** NaN and **not** ∞; it is the
+`koppa = −1 = (b'a − ba')|_{t=0}`. It is **not** NaN and **not** ∞; it is the
 first-order coefficient that the collapsed value would destroy. Off the
 boundary (`t=3`) the same state resolves to `−1/9`, matching `−1/t²`.
 
@@ -283,7 +283,7 @@ numerator `−1` is invariant, while the resolved value `−1/d²` changes:
 **Recomputation/time-shift relation:** the anchor is the invariant; the
 resolution is a function of `(anchor, shifted dynamics)`. Re-resolution after
 a shift is not a re-derivation from scratch — it consumes the retained
-`(numerator, denominator, κ)` plus the shift, which is exactly what makes
+`(numerator, denominator, koppa)` plus the shift, which is exactly what makes
 it auditable and cheap. If the shift is a common scaling, the value is
 invariant (W3a); if the shift changes the dynamics, the value changes by the
 finite-change rule (W3b); if it hits a zero boundary, the result is a new
@@ -385,7 +385,7 @@ an A9 transition contract; RTP proof artifacts claim NP-completeness.
 
 **Missing / not claimed.**
 
-1. A formal type for `κ = dx|_{t=0}`. Currently `κ` is operational
+1. A formal type for `koppa = dx|_{t=0}`. Currently `koppa` is operational
    (remainder / quotient-rule numerator / differential). This is the main
    gap.
 2. A machine-checked `0dx`/`1/0dx` derivation. It is a spec + Lean lemmas
@@ -406,9 +406,9 @@ an A9 transition contract; RTP proof artifacts claim NP-completeness.
 
 - `0dx` = an anchor that retains the zero-boundary relationship and its
   originating differential/remainder instead of collapsing it; numerically
-  it may look like `0`, but the anchor is `(R,κ,τ,π,e)`.
+  it may look like `0`, but the anchor is `(R,koppa,τ,π,e)`.
 - `1/0dx` = reciprocal resolution through the total division anchor:
-  `(q,r) = (0,n)` with the denominator's `κ` retained. It is a state, not
+  `(q,r) = (0,n)` with the denominator's `koppa` retained. It is a state, not
   a scalar; the quotient `0` is explicit algorithmic convention, and the
   remainder `n` is the information the quotient discards.
 - Recomputation as dynamics change / time shift = re-resolution from the
@@ -418,7 +418,7 @@ an A9 transition contract; RTP proof artifacts claim NP-completeness.
   scaling leaves the value invariant; genuine dynamics change moves it by
   the finite-change rule; hitting zero yields a new anchored boundary.
 
-This reading adds only `κ` and the time/epoch/provenance coordinates to the
+This reading adds only `koppa` and the time/epoch/provenance coordinates to the
 existing pair; it does not add a new algebra beyond the division algorithm
 and the quotient rule.
 
@@ -426,7 +426,7 @@ and the quotient rule.
 
 ## 7. Open questions
 
-1. What is the type of `κ` — differential, remainder, formal power-series
+1. What is the type of `koppa` — differential, remainder, formal power-series
    coefficient, or a provenance-bearing expression? Until fixed, A5 is a
    requirement, not a theorem.
 2. Should anchors support arithmetic (addition/composition of `0dx` states),

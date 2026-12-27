@@ -6,18 +6,18 @@ Q-Minsky-style deferred-pair registers. SIMULATION ONLY (no photonic hardware).
 Model
 -----
 A Q-Minsky register is an N-level counter of complex amplitudes. Here each
-basis state |s> carries a deferred pair (a, b) with r = b/a, plus a kappa
+basis state |s> carries a deferred pair (a, b) with r = b/a, plus a koppa
 zero-boundary datum (the remainder the quotient discards). The register never
-collapses a zero denominator: it keeps (a, b) and kappa.
+collapses a zero denominator: it keeps (a, b) and koppa.
 
 Two register modes, both measured:
-  TAG   : boundary branch keeps its amplitude and is flagged kappa != 0.
+  TAG   : boundary branch keeps its amplitude and is flagged koppa != 0.
           Norm stays 1; the zero-state is retained, not deleted.
   MASK  : boundary amplitude is multiplied by exactly 0 and the state is
           renormalized (post-selection). Norm back to 1, boundary prob 0.
 
 Claims, each measured against a correct baseline:
-  1. ZERO-STATE: (a=0, b!=0) is a boundary, not a collapsed zero; kappa retained.
+  1. ZERO-STATE: (a=0, b!=0) is a boundary, not a collapsed zero; koppa retained.
   2. RECOMPUTE UNDER SHIFT: re-resolving (a+da, b+db) is exact; the anchor
      difference formula r'-r = (a*db - b*da)/(a*(a+da)) is undefined when
      a*(a+da) == 0, so the pair must be re-resolved directly at the boundary.
@@ -62,11 +62,11 @@ def renormalize(amps):
     nrm = l2(amps)
     return [a / nrm for a in amps] if nrm > 0 else amps
 
-# ------------------------------------------------------------- anchor + kappa
+# ------------------------------------------------------------- anchor + koppa
 
 def resolve(a, b):
     """Anchor resolution. Never raises on a == 0: quotient convention 0,
-    remainder b becomes kappa. Returns (quotient, remainder, kappa)."""
+    remainder b becomes koppa. Returns (quotient, remainder, koppa)."""
     if a == 0:
         return F(0), b, b          # 0dx: quotient 0 by convention, remainder kept
     return F(b, a), F(0), None
@@ -111,20 +111,20 @@ def float_divide(pairs):
 # -------------------------------------------------------------------- demo 1
 
 def demo_zero_state(trials, seed=7):
-    """(a=0, b!=0) must keep kappa; the float path loses the numerator."""
+    """(a=0, b!=0) must keep koppa; the float path loses the numerator."""
     rng = random.Random(seed)
     anchor_keep = float_lost = 0
     for _ in range(trials):
         b = rng.randint(1, 10**6)
-        q, rem, kappa = resolve(F(0), F(b))
-        assert q == 0 and rem == b and kappa == b, "anchor lost kappa"
+        q, rem, koppa = resolve(F(0), F(b))
+        assert q == 0 and rem == b and koppa == b, "anchor lost koppa"
         anchor_keep += 1
         _, lost = float_divide([(F(0), F(b))])
         float_lost += lost
     return {
         "trials": trials,
-        "anchor_kappa_retained": anchor_keep,
-        "anchor_kappa_retention_pct": round(100.0 * anchor_keep / trials, 2),
+        "anchor_koppa_retained": anchor_keep,
+        "anchor_koppa_retention_pct": round(100.0 * anchor_keep / trials, 2),
         "float_numerator_lost": float_lost,
         "float_lost_pct": round(100.0 * float_lost / trials, 2),
         "boundary_quotient_convention_zero": trials,
@@ -189,10 +189,10 @@ def demo_branch_masking(branches):
     boundary_idx = [i for i, (a, _) in enumerate(branches) if a == 0]
     valid_idx = [i for i, (a, _) in enumerate(branches) if a != 0]
 
-    # TAG: boundary amplitude kept, kappa flag set, norm == 1
+    # TAG: boundary amplitude kept, koppa flag set, norm == 1
     tagged: list[complex] = list(amps)
     for i in boundary_idx:
-        tagged[i] = amps[i]            # amplitude retained, kappa != 0
+        tagged[i] = amps[i]            # amplitude retained, koppa != 0
     tag_norm = norm2(tagged)
 
     # MASK: boundary amplitude * 0, then renormalize (post-selection)
@@ -271,7 +271,7 @@ def demo_zero_boundary_decrement(n=256, steps=50):
     """The shipped photonic-qminsky qminsky_dec_branch is a modular decrement:
     decrementing level 0 wraps to N-1 (measured: 0 -> 255 at N=256). That is a
     collapsed zero, not a stop. The corrected register tests the boundary and
-    refuses to wrap, retaining kappa."""
+    refuses to wrap, retaining koppa."""
     wraps = 0
     stopped = 0
     for _ in range(steps):
@@ -290,7 +290,7 @@ def demo_zero_boundary_decrement(n=256, steps=50):
         "decrement_steps": steps,
         "naive_modular_wraps_to_n_minus_1": wraps,
         "exact_to_zero_stops": stopped,
-        "note": "crate qminsky_dec_branch wraps 0->N-1; corrected path stops and flags kappa",
+        "note": "crate qminsky_dec_branch wraps 0->N-1; corrected path stops and flags koppa",
     }
 
 # ------------------------------------------------------------ rust cross-check
@@ -359,7 +359,7 @@ def main():
     print("=" * 74)
 
     zs = demo_zero_state(trials)
-    print("\n[1] ZERO-STATE (a=0, b!=0) -> boundary, kappa retained")
+    print("\n[1] ZERO-STATE (a=0, b!=0) -> boundary, koppa retained")
     for k, v in zs.items():
         print(f"    {k}: {v}")
 
@@ -385,7 +385,7 @@ def main():
         print(f"    {k}: {v}")
 
     checks = {
-        "zero_state_kappa_retained_100": zs["anchor_kappa_retention_pct"] == 100.0,
+        "zero_state_koppa_retained_100": zs["anchor_koppa_retention_pct"] == 100.0,
         "float_baseline_loses_numerator": zs["float_numerator_lost"] == trials,
         "formula_exact_off_boundary": rs["formula_exact_pct"] == 100.0,
         "formula_degenerate_at_a0": rs["boundary_a0_formula_degenerate"] == trials,
@@ -406,7 +406,7 @@ def main():
     checks["corrected_never_wraps"] = db["exact_to_zero_stops"] == db["decrement_steps"]
 
     summary = {
-        "anchor_kappa_retention_pct": zs["anchor_kappa_retention_pct"],
+        "anchor_koppa_retention_pct": zs["anchor_koppa_retention_pct"],
         "formula_exact_pct_off_boundary": rs["formula_exact_pct"],
         "boundary_a0_direct_exact": rs["boundary_a0_direct_exact"],
         "mask_boundary_prob": bm["mask_boundary_prob"],
@@ -448,7 +448,7 @@ def main():
             "application": "Zero-state resolution, coherence, and recompute-under-shift in Q-Minsky deferred-pair registers (simulation)",
             "end_user": "Quantum/algorithm researcher working with deferred or undefined ratios in register-based state",
             "use_cases": [
-                "Deferred ratio r=b/a where a can hit 0: keep the boundary as kappa instead of collapsing to 0/inf",
+                "Deferred ratio r=b/a where a can hit 0: keep the boundary as koppa instead of collapsing to 0/inf",
                 "Recompute a stored ratio after a time shift (da, db) exactly, including when the shift lands on a == 0",
                 "Superpose candidate shifts and mask the zero-denominator branch in one pass (tag or mask+renormalize)",
                 "Coherence/error checks: norm preservation and single-branch phase error via interferometer P(0)",
@@ -466,7 +466,7 @@ def main():
             },
             "demo_path": "seatE_zero_state_demo.py",
             "bottom_line": (
-                f"The register keeps the zero-state as kappa ({zs['anchor_kappa_retained']}/{trials}) where float division "
+                f"The register keeps the zero-state as koppa ({zs['anchor_koppa_retained']}/{trials}) where float division "
                 f"loses the numerator ({zs['float_numerator_lost']}/{trials}); the anchor difference formula is exact on "
                 f"{rs['formula_exact_matches']}/{rs['off_boundary_cases']} off-boundary shifts but undefined on "
                 f"{rs['boundary_a0_formula_degenerate']}/{rs['boundary_a0_cases']} boundary shifts where direct pair "
@@ -478,7 +478,7 @@ def main():
                 f"No runtime advantage is claimed: the register path is {bm['seconds_ratio_register_vs_baseline']}x the serial "
                 f"baseline at N={bm['branches']} in Python because QFT is O(N^2)."
             ),
-            "falsifier": "Fails if any control does not fire, e.g. if kappa retention drops below 100%, if the off-boundary formula match falls below 100%, if the mask leaves nonzero boundary probability or drops valid probability below 1.0, if the interferometer drop is 0, or if the corrected decrement still wraps. This is a lightweight validation check, not a gate.",
+            "falsifier": "Fails if any control does not fire, e.g. if koppa retention drops below 100%, if the off-boundary formula match falls below 100%, if the mask leaves nonzero boundary probability or drops valid probability below 1.0, if the interferometer drop is 0, or if the corrected decrement still wraps. This is a lightweight validation check, not a gate.",
             "speculative": "Using this branch-masking as a genuine algorithmic speedup (superposition over many shifts) is SPECULATIVE: this simulation has N=13 branches and no quantum-advantage claim. A future instrument to test it would be a real processor with N >> 13 shifts and a clock/operation-count comparison against an exact serial baseline.",
             "simulation_only": True,
             "hardware_claim": False,

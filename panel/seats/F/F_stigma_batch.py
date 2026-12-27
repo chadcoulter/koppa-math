@@ -6,9 +6,9 @@ Extends F3 (quality/regulatory: a zero denominator is no evidence).  F3's number
 are unchanged; this adds the non-closure/stigma layer on top:
 
   each batch record is a SCOPE with a stigma:
-      {kind: "computed" | "boundary" | "computed_retest", kappa: good,
+      {kind: "computed" | "boundary" | "computed_retest", koppa: good,
        in_fp: (good, total[, retest_good, retest_total]), receipt, epoch}
-  * kind "boundary"        = total == 0, no evidence yet (kappa retains the
+  * kind "boundary"        = total == 0, no evidence yet (koppa retains the
                             partial numerator); the record is OPEN, not 0% and
                             not 100%.
   * kind "computed"        = total > 0, a real yield.
@@ -43,7 +43,7 @@ def ledger0(rec):
     decision = F3.classify(rec, "anchor") if rec["total"] > 0 else "NO_EVIDENCE"
     return {
         "kind": kind,
-        "kappa": rec["good"],
+        "koppa": rec["good"],
         "in_fp": (rec["good"], rec["total"]),
         "receipt": f"R0:{rec['id']}",
         "epoch": 0,
@@ -86,7 +86,7 @@ def advance(ledger, r, epoch):
     kind = "computed_retest" if r["retest"] is not None else ledger[r["id"]]["kind"]
     ledger[r["id"]] = {
         "kind": kind,
-        "kappa": r["retest"][0] if r["retest"] is not None else r["good"],
+        "koppa": r["retest"][0] if r["retest"] is not None else r["good"],
         "in_fp": current_key(r, {r["id"]}),
         "receipt": f"R{epoch}:{r['id']}",
         "epoch": epoch,

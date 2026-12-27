@@ -176,17 +176,17 @@ module Kopt
       q, r = div_anchor(a, b)
       a == b * q + r
     when "one_over_zero_dx"
-      { "q" => 0, "r" => args[0], "kappa" => args[1] }
+      { "q" => 0, "r" => args[0], "koppa" => args[1] }
     when "zero_over_zero_dx"
-      { "q" => 0, "r" => 0, "kappa" => args[0] }
+      { "q" => 0, "r" => 0, "koppa" => args[0] }
     when "division_identity_at_zero"
       args[0] == 0 * 0 + args[0]
     when "one_over_zero_injective"
       args[0] == args[1]
-    when "kappa_distinguished"
+    when "koppa_distinguished"
       args[2] != args[3]
-    when "nonzero_kappa_is_not_collapsed"
-      true # (Anchor(q,r,k)!=Anchor(q,r,0)) || k==0, structurally true
+    when "nonzero_koppa_is_not_collapsed"
+      args[1] != 0 || args[2] != 0  # not collapsed iff r or koppa is retained
     when "collapse_recombines_exact"
       a, b = args[0], args[1]
       q, r = div_anchor(a, b)
@@ -231,8 +231,8 @@ module Kopt
       d = Rational(args[2], args[3])
       q = (v / d).floor
       r = v - q * d
-      { "q" => q, "r" => rat_json(r), "kappa_floor" => rat_json(r),
-        "kappa_ceil" => rat_json(r - d), "tie" => (r == d / 2) }
+      { "q" => q, "r" => rat_json(r), "koppa_floor" => rat_json(r),
+        "koppa_ceil" => rat_json(r - d), "tie" => (r == d / 2) }
     when "anchor_split_recombines"
       v = Rational(args[0], args[1])
       d = Rational(args[2], args[3])

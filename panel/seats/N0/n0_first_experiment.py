@@ -2,7 +2,7 @@
 """
 N0 -- N-panel first experiment (synthesis of N1-N5).
 
-Retention-by-default (q, r, kappa) estimator + typed-provenance attribution +
+Retention-by-default (q, r, koppa) estimator + typed-provenance attribution +
 honest open reporting, built on N1-N5, measured on the N5 C1 / C2 / C6 / C8
 conditions plus a deliberate in-span unmodeled actor (C7), against collapsed-
 scalar (B1) and min-norm (B2) baselines.  Measures ERASED and ATTRIBUTED
@@ -14,10 +14,10 @@ exits 0, re-runs byte-identical.
 
 CORE USE (imported, not re-derived): the anchored triple, the retention/collapse
 measurement, the typed zero provenance, and the non-closure / min-norm erasure
-all come from kappa_core (retention, zeros, nonclosure).  The N5 estimation
+all come from koppa_core (retention, zeros, nonclosure).  The N5 estimation
 model (scenario, OLS, rank-aware bracket, B1/B2) is reused as the model the
 experiment is built on; the experiment's OWN anchor/provenance/non-closure
-measurements use kappa_core.
+measurements use koppa_core.
 
 SCENARIO (from N5) -- three actors A1..A3 observe one primary signal S(t) plus a
 shared drift u(t); each has offset b_i and relative scale g_i; a fourth,
@@ -26,7 +26,7 @@ non-actor influence is a per-sensor coupling d_i to u(t); a reference channel
 + (e_0 - e_i); shared ambient noise n_c cancels exactly.
 
 ANCHORED REPRESENTATION (retention-by-default): every differential is kept as
-(q, r, kappa) with dx = q*L + r, r in [0, L), kappa the signed nearest-anchor
+(q, r, koppa) with dx = q*L + r, r in [0, L), koppa the signed nearest-anchor
 residual; the collapsed-scalar default (B1) keeps only q*L and discards r.
 
 ATTRIBUTION VIA TYPED PROVENANCE: residuals/zeros carry typed provenance
@@ -51,11 +51,11 @@ WHAT IS MEASURED (erased / attributed / open reporting -- NOT wall-time):
   erased:   (a) the sub-anchor remainder r that B1 discards, per actor
               (RMS r and the collapse cost mean(r^2), with the retention
               identity collapse_error == RMS r); (b) the min-norm erasure of
-              the true null (2,-2) -> (0,0), both observation 0 (kappa_core
+              the true null (2,-2) -> (0,0), both observation 0 (koppa_core
               min_norm_zero_fiber) -- the C7 / N4-E4 limit; (c) B2's fabricated
               split/point where K is non-closed (C2, C6) and the gain both K
               and B2 misattribute in C7 (in-span, erased from the residual).
-  attributed: (a) typed vs value-key conflation on zeros/residuals (kappa_core
+  attributed: (a) typed vs value-key conflation on zeros/residuals (koppa_core
               zeros: intrinsic vs inherited_shared zero, signed zero, equal
               residuals); (b) per-actor attribution by kind (K attributes by
               actor kind / zero provenance; B2 attributes nothing), including
@@ -78,11 +78,11 @@ import math
 import os
 import sys
 
-# walk up from this file to the repo root (which holds kappa_core) and import it
+# walk up from this file to the repo root (which holds koppa_core) and import it
 _here = os.path.dirname(os.path.abspath(__file__))
 _root = _here
 for _ in range(8):
-    if os.path.isdir(os.path.join(_root, "kappa_core")):
+    if os.path.isdir(os.path.join(_root, "koppa_core")):
         break
     _parent = os.path.dirname(_root)
     if _parent == _root:
@@ -90,14 +90,14 @@ for _ in range(8):
     _root = _parent
 sys.path.insert(0, _root)
 
-from kappa_core.retention import (
+from koppa_core.retention import (
     anchor_split as core_anchor_split, collapse_vs_anchor, cost_of_discarding,
     rmse as core_rmse,
 )
-from kappa_core.zeros import (
+from koppa_core.zeros import (
     typed_key_zero, signed_zero_typed_distinct, resolve_typed, Prov, ZeroSource,
 )
-from kappa_core.nonclosure import (
+from koppa_core.nonclosure import (
     min_norm_zero_fiber, null_direction_invisible, classify_2x2, ResolutionState,
     obs_sum,
 )
@@ -141,26 +141,26 @@ class SplitMix64:
 
 
 # ----------------------------------------------------------------------------
-# anchored triple via kappa_core (retention.anchor_split), with signed kappa
+# anchored triple via koppa_core (retention.anchor_split), with signed koppa
 # ----------------------------------------------------------------------------
 def core_anchor(x, L=1.0):
-    """(q, r, kappa, r_sign, zero_kind) using kappa_core.retention.anchor_split.
+    """(q, r, koppa, r_sign, zero_kind) using koppa_core.retention.anchor_split.
 
-    q = floor(x/L); r = x - q*L in [0, L) (Fraction from the core); kappa = the
+    q = floor(x/L); r = x - q*L in [0, L) (Fraction from the core); koppa = the
     signed nearest-anchor residual (floor side if r <= L/2 else ceil side;
-    tie -> floor).  r_sign / zero_kind come from the sign of x (kappa_core.zeros
+    tie -> floor).  r_sign / zero_kind come from the sign of x (koppa_core.zeros
     treats +0.0 / -0.0 as distinct by sign bit).
     """
     q, r, kf, kc, tie = core_anchor_split(x, L)
     r = float(r)
-    kappa = float(kf) if (tie or r <= L / 2.0) else float(kc)
+    koppa = float(kf) if (tie or r <= L / 2.0) else float(kc)
     if r == 0.0:
         r_sign = math.copysign(1.0, x)
         zero_kind = "negative_zero" if r_sign < 0 else "positive_zero"
     else:
         r_sign = 1.0
         zero_kind = "nonzero"
-    return int(q), r, kappa, r_sign, zero_kind
+    return int(q), r, koppa, r_sign, zero_kind
 
 
 # ----------------------------------------------------------------------------
@@ -278,7 +278,7 @@ def make_design(S, u):
 # methods
 # ----------------------------------------------------------------------------
 def coarse_only(raw, S, u, L=1.0):
-    """B1 coarse-only collapse via kappa_core anchored quotient q*L only."""
+    """B1 coarse-only collapse via koppa_core anchored quotient q*L only."""
     X = make_design(S, u)
     out = []
     for i in range(1, len(raw)):
@@ -416,28 +416,28 @@ def provenance_attribution(entries):
 
 
 # ----------------------------------------------------------------------------
-# erased / attributed / open-reporting layers (kappa_core-based)
+# erased / attributed / open-reporting layers (koppa_core-based)
 # ----------------------------------------------------------------------------
 def _anchored_series(dx, L=1.0):
-    qs, rs, kappas, kinds = [], [], [], []
+    qs, rs, koppas, kinds = [], [], [], []
     for x in dx:
-        q, r, kappa, r_sign, zk = core_anchor(x, L)
+        q, r, koppa, r_sign, zk = core_anchor(x, L)
         qs.append(q)
         rs.append(r)
-        kappas.append(kappa)
+        koppas.append(koppa)
         kinds.append(zk)
-    return qs, rs, kappas, kinds
+    return qs, rs, koppas, kinds
 
 
 def erasure_layer(case, L=1.0):
     """What collapsing to q*L (B1) erases, per actor: RMS r and mean(r^2) cost.
 
-    Uses kappa_core.retention.anchor_split / collapse_vs_anchor /
+    Uses koppa_core.retention.anchor_split / collapse_vs_anchor /
     cost_of_discarding.  Retention identity: collapse_error == RMS r.
     """
     per_actor = []
     for i, dx in enumerate(case["dx"]):
-        qs, rs, kappas, kinds = _anchored_series(dx, L)
+        qs, rs, koppas, kinds = _anchored_series(dx, L)
         coll, full, _ = collapse_vs_anchor(dx, L)
         coll_err = core_rmse(coll, dx)
         rms_r = math.sqrt(sum(r * r for r in rs) / len(rs))
@@ -476,7 +476,7 @@ def _typed_zero_key(source):
 
 
 def attribution_layer(case, k, priors, name):
-    """Typed vs value-key conflation + per-actor attribution by kind (kappa_core.zeros)."""
+    """Typed vs value-key conflation + per-actor attribution by kind (koppa_core.zeros)."""
     # E2: one intrinsic zero + one inherited_shared realization across A2/A3
     entries_e2 = [("A1", 0.0, "intrinsic_zero", 1.0),
                   ("A2", 0.0, "inherited_shared_zero", 1.0),
@@ -488,7 +488,7 @@ def attribution_layer(case, k, priors, name):
     typed_e3 = provenance_attribution([
         ("A1", 0.25, "independent", 1.0), ("A2", 0.25, "independent", 1.0),
         ("A3", -0.25, "independent", 1.0)])
-    # kappa_core zeros: typed keys distinct for intrinsic vs inherited_shared
+    # koppa_core zeros: typed keys distinct for intrinsic vs inherited_shared
     zero_keys_distinct = (_typed_zero_key(ZeroSource.INTRINSIC)
                          != _typed_zero_key(ZeroSource.INHERITED_SHARED))
     signed_distinct = signed_zero_typed_distinct(0.0, -0.0)
@@ -691,7 +691,7 @@ def run_condition(name, priors=None, **kw):
                                 "B2_error": e})
     out["B2_fabrication_points"] = fab
 
-    # ---- the experiment's own layers (kappa_core-based) ----
+    # ---- the experiment's own layers (koppa_core-based) ----
     out["erased"] = erasure_layer(case)
     out["attributed"] = attribution_layer(case, k, priors, name)
     out["open_reporting"] = open_reporting_layer(case, k, b1, b2, priors, name)
@@ -699,7 +699,7 @@ def run_condition(name, priors=None, **kw):
 
 
 # ----------------------------------------------------------------------------
-# synthetic edges (kappa_core.zeros-based typed keys)
+# synthetic edges (koppa_core.zeros-based typed keys)
 # ----------------------------------------------------------------------------
 def build_edges():
     edges = {}
@@ -708,8 +708,8 @@ def build_edges():
     q_p, r_p, k_p, sg_p, zk_p = core_anchor(0.0)
     q_n, r_n, k_n, sg_n, zk_n = core_anchor(-0.0)
     edges["E1_signed_zero_anchor"] = {
-        "plus_zero": {"q": q_p, "r": r_p, "kappa": k_p, "r_sign": sg_p, "zero_kind": zk_p},
-        "minus_zero": {"q": q_n, "r": r_n, "kappa": k_n, "r_sign": sg_n, "zero_kind": zk_n},
+        "plus_zero": {"q": q_p, "r": r_p, "koppa": k_p, "r_sign": sg_p, "zero_kind": zk_p},
+        "minus_zero": {"q": q_n, "r": r_n, "koppa": k_n, "r_sign": sg_n, "zero_kind": zk_n},
         "value_equal": (0.0 == -0.0),
         "dict_keyed_by_value_len": len({0.0: "A1", -0.0: "A2"}),
         "dict_keyed_by_provenance_len": len(provenance_attribution(
@@ -725,7 +725,7 @@ def build_edges():
     except Exception:
         edges["E1_signed_zero_anchor"]["division_by_signed_zero_numpy"] = "numpy unavailable"
 
-    # E2 zero provenance: intrinsic vs inherited_shared via kappa_core.zeros
+    # E2 zero provenance: intrinsic vs inherited_shared via koppa_core.zeros
     entries = [("A1", 0.0, "intrinsic_zero", 1.0),
                ("A2", 0.0, "inherited_shared_zero", 1.0),
                ("A3", 0.0, "inherited_shared_zero", 1.0)]
@@ -768,7 +768,7 @@ def build_edges():
         "stdlib raises for both signs; the IEEE-754 result is +/-inf, and the "
         "sign is the observable a signed-zero-aware path must keep")
 
-    # core non-closure four states (kappa_core.nonclosure)
+    # core non-closure four states (koppa_core.nonclosure)
     edges["E5_core_nonclosure_four_states"] = {
         "determined": classify_2x2((1, 0, 0, 1), (2, 3), bounds=(0, 1))[0].value,
         "bracket": classify_2x2((1, 1, 1, 1), (1, 1), bounds=(0, 1))[0].value,
@@ -911,7 +911,7 @@ def main():
     measured = {
         "application": (
             "Retention-by-default multi-actor estimator that keeps the anchored "
-            "(q, r, kappa) triple of every differential measurement, attributes "
+            "(q, r, koppa) triple of every differential measurement, attributes "
             "residuals/zeros by typed provenance, and reports bracket / inconsistent "
             "or an explicit in-span disclosure instead of collapsing to a fabricated "
             "point. Built on N1-N5; measured on N5 C1/C2/C6/C8 plus a deliberate "
@@ -927,8 +927,8 @@ def main():
             "modeled regressor (invisible to any residual test)."
         ),
         "use_cases": [
-            {"id": "UC1 retention-by-default (q,r,kappa) vs collapsed-scalar",
-             "statement": "Keeping (q,r,kappa) as the default retains the sub-anchor "
+            {"id": "UC1 retention-by-default (q,r,koppa) vs collapsed-scalar",
+             "statement": "Keeping (q,r,koppa) as the default retains the sub-anchor "
              "remainder r that a collapsed q*L baseline discards; the erasure is "
              "measured (RMS r and collapse cost mean r^2, with collapse_error == RMS r).",
              "formula": "dx = q*L + r; B1 keeps q*L; cost_of_discarding = MSE(q*L)-MSE(q*L+r) = mean(r^2)",
@@ -968,7 +968,7 @@ def main():
             "scenario": {
                 "model": "raw_i = S + b_i + g_i*S + d_i*u + n_c + e_i; reference b0=g0=d0=0",
                 "differential": "dx_i = b_i + g_i*S + d_i*u + (e_0 - e_i)",
-                "anchor": "dx = q*L + r, L = 1.0 span; kappa = signed nearest-anchor residual (kappa_core.retention.anchor_split)",
+                "anchor": "dx = q*L + r, L = 1.0 span; koppa = signed nearest-anchor residual (koppa_core.retention.anchor_split)",
                 "actors": ["A1", "A2", "A3"], "n_actors": 3, "T": T,
                 "conditions_run": ["C1_well_conditioned", "C2_collinear_u_eq_S",
                                    "C6_unmodeled_actor", "C8_prior_data_conflict",
@@ -977,14 +977,14 @@ def main():
                 "measures": "erased / attributed / open-reporting quantities (not wall-time)",
             },
             "core_integration": {
-                "imported_from_kappa_core": [
-                    "kappa_core.retention.anchor_split (anchored triple q,r,kappa)",
-                    "kappa_core.retention.collapse_vs_anchor / cost_of_discarding (erasure)",
-                    "kappa_core.zeros.typed_key_zero / signed_zero_typed_distinct / resolve_typed (typed provenance)",
-                    "kappa_core.nonclosure.min_norm_zero_fiber / null_direction_invisible / classify_2x2 (non-closure + erasure)",
+                "imported_from_koppa_core": [
+                    "koppa_core.retention.anchor_split (anchored triple q,r,koppa)",
+                    "koppa_core.retention.collapse_vs_anchor / cost_of_discarding (erasure)",
+                    "koppa_core.zeros.typed_key_zero / signed_zero_typed_distinct / resolve_typed (typed provenance)",
+                    "koppa_core.nonclosure.min_norm_zero_fiber / null_direction_invisible / classify_2x2 (non-closure + erasure)",
                 ],
                 "note": "the experiment's anchor/provenance/non-closure measurements import "
-                        "kappa_core instead of re-deriving them; the N5 estimation model "
+                        "koppa_core instead of re-deriving them; the N5 estimation model "
                         "(scenario/OLS/bracket) is the model it is built on",
             },
             "conditions": conditions,
@@ -1005,7 +1005,7 @@ def main():
             "python3 n0_first_experiment.py --out x.json  # redirect. Deterministic: re-runs byte-identical."
         ),
         "bottom_line": (
-            "The retention-by-default estimator keeps the anchored (q,r,kappa) triple and "
+            "The retention-by-default estimator keeps the anchored (q,r,koppa) triple and "
             "measures what collapsing to q*L (B1) erases -- the sub-anchor remainder r "
             "(RMS r and mean r^2, with collapse_error == RMS r) -- while typed provenance "
             "attributes residuals/zeros by actor kind, zero source, and sign instead of "

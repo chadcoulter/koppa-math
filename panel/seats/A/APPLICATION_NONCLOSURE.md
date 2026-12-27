@@ -20,17 +20,17 @@ From `APPLICATION_NOTE.md` / `measured.json` (2000 shifts, anchor `2/6`, seed 7)
 | ratio | **~650× median** (416–924× across 5 runs) | 1× |
 | scaling when k doubles | ~1.9–3.7× (≈linear) | ~3.6–4.8× (≈quadratic) |
 
-- Exactness: deferred and naive agree on `(value, κ, π-length)` at **all 2000
+- Exactness: deferred and naive agree on `(value, koppa, π-length)` at **all 2000
   steps — 0 mismatches**; **4 boundary steps** (`a == 0`), never raises.
-- `1/0dx`: total anchor gives `(q,r)=(0,n)`, κ=n retained, injective in n,
+- `1/0dx`: total anchor gives `(q,r)=(0,n)`, koppa=n retained, injective in n,
   `0/0=(0,0)` distinct; a plain numeric evaluation of `1/0` raises
   `ZeroDivisionError` while the anchor does not. A collapsed zero loses 5 of 5
   numerators.
 - DEC-JZ (nhf-core): decrements exactly to zero in `a` iterations for every
   swept value; at 8 levels, `100` is not representable and **aliases to 4**
   (`100 % 8`) — the register triggers only for values its width holds.
-- Dynamic CRT (photonic-vre, 14 moduli): recovers κ=4,000,000,000 exactly;
-  truncation to 9 moduli yields κ mod product, not κ.
+- Dynamic CRT (photonic-vre, 14 moduli): recovers koppa=4,000,000,000 exactly;
+  truncation to 9 moduli yields koppa mod product, not koppa.
 - Prior falsifier: 6/6 pass (F1–F6).
 
 A fresh run of the prior prototype reproduces the same invariant (0 mismatches,
@@ -54,11 +54,11 @@ of the relation — the ratio value stays open (`None`), and that distinction is
 the whole point.
 
 Closure becomes required only when a downstream consumer needs a scalar at
-`a == 0`. C1 puts three policies on one open anchor (`0/5dx`, κ=5):
+`a == 0`. C1 puts three policies on one open anchor (`0/5dx`, koppa=5):
 
 | Consumer policy | Downstream result |
 |---|---|
-| retain κ | `5` |
+| retain koppa | `5` |
 | collapse to zero | `0` |
 | halt / refuses | refused — closure undefined |
 
@@ -76,13 +76,13 @@ and not silence:
 
 - `value is None` at `a == 0` — no `inf`, no `NaN`, no coercion to zero
   (C3: zero non-exact/coerced values in 2000 steps);
-- `κ` is retained at every boundary step (4/4) and stays in π after leaving
+- `koppa` is retained at every boundary step (4/4) and stays in π after leaving
   the boundary;
 - the state is decidable (`is_boundary`), shiftable (`shifted`), and hashable
   (digest) — so it can be observed, carried, and audited;
 - π is append-only and strictly monotone (length == step index after every
   shift), and every past boundary step is **recoverable with its datum from π
-  alone** (4/4 replayed, κ == b at each);
+  alone** (4/4 replayed, koppa == b at each);
 - a rewritten receipt changes the chain digest (tamper-evident);
 - the default path never closes, so openness is the default stance, with
   closure entering only by consumer choice (C1).
@@ -102,7 +102,7 @@ The **measured equivalence does not change** — 0 mismatches over 2000 steps,
   carrier is total at every step, the *operation* is partial only at `a == 0`,
   and the recompute never needs a value there. The deferred path is total over
   every step including open ones, with partiality explicit (eager resolve
-  undefined at exactly the 4 boundary steps, κ retained, no coercion) and
+  undefined at exactly the 4 boundary steps, koppa retained, no coercion) and
   **productive**: the observation at sampled prefixes (1–5, 50, 500, 999, 1000,
   1500, 1999, 2000) is identical with or without the future shifts — no future
   knowledge required.
@@ -120,7 +120,7 @@ A result under non-closure is not binary. `1/0dx` has a **natural
 partially-closed state**:
 
 - **division is closed** at the total anchor: `(q, r) = (0, 5)` for `5/0dx`;
-- **ratio.value is open**: no numeric value, κ = 5 retained.
+- **ratio.value is open**: no numeric value, koppa = 5 retained.
 
 That split is the partial closure. What it needs for recomputation is a
 **stigma** — a marker recording *which scope/sub-result is closed, to what
@@ -138,7 +138,7 @@ For `5/0dx`:
                     "receipt": null, "epoch": 0}],
  "open_scopes": ["ratio.value"],
  "partial": true, "fully_closed": false,
- "resume_point": {"a": 0, "b": 5, "kappa": 5, "epoch": 0,
+ "resume_point": {"a": 0, "b": 5, "koppa": 5, "epoch": 0,
                   "pi_length": 0, "shift_index": 0}}
 ```
 
@@ -182,7 +182,7 @@ derived, not independent state.
 ## 4. What non-closure adds to the prior result
 
 - **Openness is the default, not a fallback:** 0 CLOSE in the default 2000-step
-  path; the 4 boundary steps are open observations with κ retained and
+  path; the 4 boundary steps are open observations with koppa retained and
   recoverable from π (C2).
 - **Closure is a three-way consumer choice** with distinct downstream outcomes
   (5 / 0 / refused), and is unavailable where `a != 0` (C1) — local/optional,
@@ -202,9 +202,9 @@ derived, not independent state.
 
 | Blocker | Workaround adopted |
 |---|---|
-| `κ` is a single current datum (overwritten when leaving the boundary); past κ live only in π | C2/C5 replay π to recover every boundary datum; future instrument = κ-set/Merkle root in the anchor state, rather than pretending the current field is cumulative |
+| `koppa` is a single current datum (overwritten when leaving the boundary); past koppa live only in π | C2/C5 replay π to recover every boundary datum; future instrument = koppa-set/Merkle root in the anchor state, rather than pretending the current field is cumulative |
 | Closure receipt is a stub, not a full set-calculus `C_k` (no Θ_x, W_k, rule profile) | `witness_ok` recorded; the check does not claim a full `C_k`; future instrument = Θ_x/W_k-bearing receipt |
-| `κ` has no formal type; no Mathlib; receipts are runtime dicts | exact `Fraction`/bigint arithmetic keeps values exact; claims are operational (state/receipt/audit), not kernel-checked |
+| `koppa` has no formal type; no Mathlib; receipts are runtime dicts | exact `Fraction`/bigint arithmetic keeps values exact; claims are operational (state/receipt/audit), not kernel-checked |
 | Stigma is rebuilt from π + state, not a state field (anchor schema unchanged) | C5 rebuilds and compares scope sets/open-scope evidence/resume point; future instrument = stigma/root field if O(1) access without π replay is needed |
 | Prior limits stand: `dt_verify` exact-rational CLI absent; 256-bit wide ALU absent; fixed-width register ALU used with measured aliasing (100 → 4 at 8 levels) | `Fraction`/bigint exact oracle; register ALU for the DEC-JZ trigger only, with the representability limit measured, not hidden |
 

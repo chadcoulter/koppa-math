@@ -1,5 +1,5 @@
 {
-  "application": "ML numerical stability for deferred ratios and zero-bearing probabilities: normalization and softmax kept as deferred (a,b)=b/a pairs with a kappa boundary, so a zero denominator becomes the anchored 0dx state (quotient 0, remainder n retained, kappa recorded) instead of nan/inf, a time shift is O(1) on the anchor, and every zero carries provenance (impossible / underflow / 0dx) so cross-entropy stays finite or is explicitly skipped rather than silently wrong.",
+  "application": "ML numerical stability for deferred ratios and zero-bearing probabilities: normalization and softmax kept as deferred (a,b)=b/a pairs with a koppa boundary, so a zero denominator becomes the anchored 0dx state (quotient 0, remainder n retained, koppa recorded) instead of nan/inf, a time shift is O(1) on the anchor, and every zero carries provenance (impossible / underflow / 0dx) so cross-entropy stays finite or is explicitly skipped rather than silently wrong.",
   "end_user": "ML engineer training or serving a classifier whose logits/weights can be unnormalized, shifted by a bias or calibration constant, or contain masked/impossible classes; owns the loss and normalization code and needs finite, auditable numbers instead of nan.",
   "use_cases": [
     "Softmax/CE on unnormalized or rescaled logits where a naive float32 softmax overflows to inf/nan",
@@ -44,7 +44,7 @@
               "0",
               "0"
             ],
-            "kappa_retained": [
+            "koppa_retained": [
               "zero_denominator",
               "zero_denominator",
               "zero_denominator"
@@ -67,7 +67,7 @@
               "1",
               "-1"
             ],
-            "kappa_retained": [
+            "koppa_retained": [
               "zero_denominator",
               "zero_denominator"
             ],
@@ -262,7 +262,7 @@
       }
     },
     "d3_cross_entropy_zero_provenance": {
-      "what": "Softmax CE with a true class that underflows, masked impossible classes, and a fully-masked row (T=0). Deferred arm records kappa per class and retains the log-score for underflow; float32 keeps only 0.0.",
+      "what": "Softmax CE with a true class that underflows, masked impossible classes, and a fully-masked row (T=0). Deferred arm records koppa per class and retains the log-score for underflow; float32 keeps only 0.0.",
       "cases": {
         "normal": {
           "logits": [
@@ -279,26 +279,26 @@
           "logsumexp_state": "ok",
           "deferred_loss": 0.24131129665715711,
           "deferred_state": "ok",
-          "deferred_kappa": [
+          "deferred_koppa": [
             "ok",
             "ok",
             "ok"
           ],
           "deferred_per_class": [
             {
-              "kappa": "ok",
+              "koppa": "ok",
               "log_score": -1.7413112966571571,
-              "deferred_pair": "Deferred(a=0.9999999999999999, b=0.1752903921400367, kappa=None)"
+              "deferred_pair": "Deferred(a=0.9999999999999999, b=0.1752903921400367, koppa=None)"
             },
             {
-              "kappa": "ok",
+              "koppa": "ok",
               "log_score": -3.241311296657157,
-              "deferred_pair": "Deferred(a=0.9999999999999999, b=0.03911257327068745, kappa=None)"
+              "deferred_pair": "Deferred(a=0.9999999999999999, b=0.03911257327068745, koppa=None)"
             },
             {
-              "kappa": "ok",
+              "koppa": "ok",
               "log_score": -0.24131129665715711,
-              "deferred_pair": "Deferred(a=0.9999999999999999, b=0.7855970345892758, kappa=None)"
+              "deferred_pair": "Deferred(a=0.9999999999999999, b=0.7855970345892758, koppa=None)"
             }
           ],
           "deferred_grad_finite": true
@@ -318,26 +318,26 @@
           "logsumexp_state": "ok",
           "deferred_loss": 10000.69314718056,
           "deferred_state": "ok",
-          "deferred_kappa": [
+          "deferred_koppa": [
             "underflow",
             "ok",
             "ok"
           ],
           "deferred_per_class": [
             {
-              "kappa": "underflow",
+              "koppa": "underflow",
               "log_score": -10000.69314718056,
-              "deferred_pair": "Deferred(a=1.0, b=0.0, kappa=underflow)"
+              "deferred_pair": "Deferred(a=1.0, b=0.0, koppa=underflow)"
             },
             {
-              "kappa": "ok",
+              "koppa": "ok",
               "log_score": -0.6931471805599453,
-              "deferred_pair": "Deferred(a=1.0, b=0.5, kappa=None)"
+              "deferred_pair": "Deferred(a=1.0, b=0.5, koppa=None)"
             },
             {
-              "kappa": "ok",
+              "koppa": "ok",
               "log_score": -0.6931471805599453,
-              "deferred_pair": "Deferred(a=1.0, b=0.5, kappa=None)"
+              "deferred_pair": "Deferred(a=1.0, b=0.5, koppa=None)"
             }
           ],
           "deferred_grad_finite": true
@@ -361,26 +361,26 @@
           "logsumexp_state": "ok",
           "deferred_loss": 0.0,
           "deferred_state": "ok",
-          "deferred_kappa": [
+          "deferred_koppa": [
             "ok",
             "impossible",
             "impossible"
           ],
           "deferred_per_class": [
             {
-              "kappa": "ok",
+              "koppa": "ok",
               "log_score": 0.0,
-              "deferred_pair": "Deferred(a=1.0, b=1.0, kappa=None)"
+              "deferred_pair": "Deferred(a=1.0, b=1.0, koppa=None)"
             },
             {
-              "kappa": "impossible",
+              "koppa": "impossible",
               "log_score": null,
-              "deferred_pair": "Deferred(a=1, b=0, kappa=impossible)"
+              "deferred_pair": "Deferred(a=1, b=0, koppa=impossible)"
             },
             {
-              "kappa": "impossible",
+              "koppa": "impossible",
               "log_score": null,
-              "deferred_pair": "Deferred(a=1, b=0, kappa=impossible)"
+              "deferred_pair": "Deferred(a=1, b=0, koppa=impossible)"
             }
           ],
           "deferred_grad_finite": true
@@ -404,7 +404,7 @@
           "logsumexp_state": "0dx",
           "deferred_loss": null,
           "deferred_state": "0dx",
-          "deferred_kappa": [
+          "deferred_koppa": [
             "zero_denominator",
             "zero_denominator",
             "zero_denominator"
@@ -427,26 +427,26 @@
           "logsumexp_state": "ok",
           "deferred_loss": 0.0,
           "deferred_state": "ok",
-          "deferred_kappa": [
+          "deferred_koppa": [
             "ok",
             "underflow",
             "underflow"
           ],
           "deferred_per_class": [
             {
-              "kappa": "ok",
+              "koppa": "ok",
               "log_score": 0.0,
-              "deferred_pair": "Deferred(a=1.0, b=1.0, kappa=None)"
+              "deferred_pair": "Deferred(a=1.0, b=1.0, koppa=None)"
             },
             {
-              "kappa": "underflow",
+              "koppa": "underflow",
               "log_score": -1000.0,
-              "deferred_pair": "Deferred(a=1.0, b=0.0, kappa=underflow)"
+              "deferred_pair": "Deferred(a=1.0, b=0.0, koppa=underflow)"
             },
             {
-              "kappa": "underflow",
+              "koppa": "underflow",
               "log_score": -1000.0,
-              "deferred_pair": "Deferred(a=1.0, b=0.0, kappa=underflow)"
+              "deferred_pair": "Deferred(a=1.0, b=0.0, koppa=underflow)"
             }
           ],
           "deferred_grad_finite": true
@@ -457,20 +457,20 @@
           "f32_loss": "inf",
           "logsumexp_loss": 10000.69314718056,
           "deferred_loss": 10000.69314718056,
-          "deferred_kappa_true_class": "underflow",
+          "deferred_koppa_true_class": "underflow",
           "deferred_retained_log_score": -10000.69314718056
         },
         "fully_masked_row": {
           "f32_loss": "nan",
           "logsumexp_state": "0dx",
           "deferred_state": "0dx",
-          "deferred_kappa": "zero_denominator"
+          "deferred_koppa": "zero_denominator"
         },
         "impossible_masked": {
           "f32_unmasked_loss": 1.0986122588657878,
           "logsumexp_loss": 0.0,
           "deferred_loss": 0.0,
-          "deferred_kappa_masked": [
+          "deferred_koppa_masked": [
             "impossible",
             "impossible"
           ]
@@ -539,24 +539,24 @@
       "F2_deferred_matches_exact_2000": true,
       "F3_control_injected_float32_path_is_flagged": true,
       "F4_anchor_shift_bit_exact": true,
-      "F5_zero_total_is_0dx_with_kappa": true,
+      "F5_zero_total_is_0dx_with_koppa": true,
       "F6_control_logsumexp_breaks_under_1e30_shift": true
     },
     "controls_all_pass": true,
     "how_measured": "Single run of python3 ml_deferred_ml.py; all numbers printed by that run. float32 simulated with ctypes.c_float rounding (binary32), IEEE division semantics for 0/0 and x/0. Decimal reference uses 60-digit precision."
   },
   "demo_path": "/home/ccoulter/.hermes/cache/scratch/koppa-panel/seats/D/ml_deferred_ml.py (run: python3 ml_deferred_ml.py; exits 0)",
-  "bottom_line": "Deferred/anchor arithmetic matches the exact baseline to 0.0 error on all resolvable normalization cases and on all softmax shifts (max abs err 0.0 vs a 60-digit Decimal reference, including a 1e30 logit shift), stays bit-exact under that shift where logsumexp recomputed from the shifted logits drifts 0.460 and goes uniform, and turns a zero total into an explicit 0dx (quotient 0, remainder retained, kappa set) where float32 gives nan. In CE, a true class that underflows gives float32 inf vs a finite 10000.69314718056 with kappa='underflow' and the log-score -10000.69314718056 retained; a fully masked row gives nan vs an explicit 0dx with a skip policy. On a tiny 180-sample training run all three arms converge to the same loss (spread 1.1e-8) and 0.8 accuracy, but on a 14-sample unnormalized inference batch the float32 naive arm is inf on all 14 while logsumexp and deferred stay finite at ~1061.98. Controls: 6/6 pass, including a bug-injection control where substituting the float32 path into the deferred pipeline is flagged.",
+  "bottom_line": "Deferred/anchor arithmetic matches the exact baseline to 0.0 error on all resolvable normalization cases and on all softmax shifts (max abs err 0.0 vs a 60-digit Decimal reference, including a 1e30 logit shift), stays bit-exact under that shift where logsumexp recomputed from the shifted logits drifts 0.460 and goes uniform, and turns a zero total into an explicit 0dx (quotient 0, remainder retained, koppa set) where float32 gives nan. In CE, a true class that underflows gives float32 inf vs a finite 10000.69314718056 with koppa='underflow' and the log-score -10000.69314718056 retained; a fully masked row gives nan vs an explicit 0dx with a skip policy. On a tiny 180-sample training run all three arms converge to the same loss (spread 1.1e-8) and 0.8 accuracy, but on a 14-sample unnormalized inference batch the float32 naive arm is inf on all 14 while logsumexp and deferred stay finite at ~1061.98. Controls: 6/6 pass, including a bug-injection control where substituting the float32 path into the deferred pipeline is flagged.",
   "falsifier": {
-    "what_could_fail": "If deferred normalization ever returned a number at a zero denominator, if it disagreed with exact Fraction on any of 2000 random rational cases, if an anchor shift changed a single probability bit, if a zero total lost its kappa/remainder, or if the logsumexp recompute control did NOT break under a 1e30 shift (in which case the claimed differential would be vacuous).",
-    "control_that_must_fire": "F3 injects the float32 naive resolver into the deferred pipeline and requires the differential checker to flag it; F6 requires logsumexp recomputed from 1e30-shifted logits to be non-invariant; F5 requires a zero total to be 0dx with kappa and quotient 0. All three must fire/pass as stated; if F3 does not flag the poisoned path, or F6 shows invariance, the measured differential is void.",
+    "what_could_fail": "If deferred normalization ever returned a number at a zero denominator, if it disagreed with exact Fraction on any of 2000 random rational cases, if an anchor shift changed a single probability bit, if a zero total lost its koppa/remainder, or if the logsumexp recompute control did NOT break under a 1e30 shift (in which case the claimed differential would be vacuous).",
+    "control_that_must_fire": "F3 injects the float32 naive resolver into the deferred pipeline and requires the differential checker to flag it; F6 requires logsumexp recomputed from 1e30-shifted logits to be non-invariant; F5 requires a zero total to be 0dx with koppa and quotient 0. All three must fire/pass as stated; if F3 does not flag the poisoned path, or F6 shows invariance, the measured differential is void.",
     "result": {
       "checks": {
         "F1_no_value_at_zero_denominator": true,
         "F2_deferred_matches_exact_2000": true,
         "F3_control_injected_float32_path_is_flagged": true,
         "F4_anchor_shift_bit_exact": true,
-        "F5_zero_total_is_0dx_with_kappa": true,
+        "F5_zero_total_is_0dx_with_koppa": true,
         "F6_control_logsumexp_breaks_under_1e30_shift": true
       },
       "all_pass": true,

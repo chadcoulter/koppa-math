@@ -18,11 +18,11 @@ lean DeferredAnchor.lean                  # exit 0, no sorry/axiom
 
 ## 1. The representation
 
-A deferred ratio is a triple `(a, b, κ)` standing for `b/a` when `a ≠ 0`.
+A deferred ratio is a triple `(a, b, koppa)` standing for `b/a` when `a ≠ 0`.
 
 - `a ≠ 0`: ordinary exact rational, reduced only when a value is needed (one gcd).
 - `a = 0`: the anchored zero-boundary state `0dx`. The quotient is the convention `0`,
-  the **remainder `b` is retained**, and `κ` records the boundary. So `n/0dx → (0, n)`,
+  the **remainder `b` is retained**, and `koppa` records the boundary. So `n/0dx → (0, n)`,
   `0/0 → (0, 0)`, and no path raises or yields NaN/Inf.
 - Division is deferred too: `n/d` builds `(d, n)`, so `n/0` is constructed, not evaluated.
 
@@ -89,7 +89,7 @@ Compiled clean, exit 0, no `sorryAx` (only core `propext`/`Quot.sound`):
 - `fraceq_zero_collapses` — cross-multiplication equality **cannot** distinguish
   `(0,n)` from `(0,m)`; the value relation alone loses the boundary information.
 - `zero_anchor_injective`, `anchor_pairs_distinct` — the pair `(0,n)` is injective in `n`,
-  which is why the representation carries the remainder and `κ` rather than a quotient.
+  which is why the representation carries the remainder and `koppa` rather than a quotient.
 - `compose_total`, `retention_mul`, `shift_after_zero_mul` — composition is total and the
   remainder is multiplicative: `(0,n)·(p,q) = (0, n·q)`, and after a shift by `(da·p, 0)`
   the pair is `(da·p, n·q)`.
@@ -102,7 +102,7 @@ Compiled clean, exit 0, no `sorryAx` (only core `propext`/`Quot.sound`):
 
 The *fractional* form of the delta identity involves division, which core Lean without
 Mathlib does not give me a clean tactic for; it is verified fractionally in Python on
-2000 exact cases (0 mismatches) instead. Honest gap: `κ` has no formal type yet, so the
+2000 exact cases (0 mismatches) instead. Honest gap: `koppa` has no formal type yet, so the
 Lean file proves the Int-level laws the representation rests on, not a typed
 `1/0dx` object.
 
@@ -128,5 +128,5 @@ Exit code is nonzero if any check fails or any control fails to fire.
 - End-to-end gains over recompute-from-scratch are modest at small `k` because the
   per-query gcd dominates; the algorithmic win shows in the fold phase and in B3b.
 - Anchor ordering uses the retained remainder, not a value (there is none).
-- `κ` remains untyped in Lean (gap listed in the brief); the fractional identity is
+- `koppa` remains untyped in Lean (gap listed in the brief); the fractional identity is
   exhaustively checked, not machine-checked in Lean.

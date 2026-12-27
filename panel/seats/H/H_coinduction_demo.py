@@ -46,7 +46,7 @@ MASK64 = (1 << 64) - 1
 
 
 # --------------------------------------------------------------------------
-# values: int/Fraction (resolved), Bnd (boundary, division by zero, retains kappa),
+# values: int/Fraction (resolved), Bnd (boundary, division by zero, retains koppa),
 # Bot (non-termination / never produced)
 # --------------------------------------------------------------------------
 class Bot:
@@ -60,21 +60,21 @@ BOT = Bot()
 
 
 class Bnd:
-    """A boundary: quotient 0, operand/remainder retained, kappa = zero-boundary datum."""
-    __slots__ = ("rem", "kappa")
+    """A boundary: quotient 0, operand/remainder retained, koppa = zero-boundary datum."""
+    __slots__ = ("rem", "koppa")
 
-    def __init__(self, rem, kappa):
+    def __init__(self, rem, koppa):
         self.rem = rem
-        self.kappa = kappa
+        self.koppa = koppa
 
     def __eq__(self, o):
-        return isinstance(o, Bnd) and self.rem == o.rem and self.kappa == o.kappa
+        return isinstance(o, Bnd) and self.rem == o.rem and self.koppa == o.koppa
 
     def __hash__(self):
-        return hash((self.rem, self.kappa))
+        return hash((self.rem, self.koppa))
 
     def __repr__(self):
-        return f"Bnd(rem={self.rem},kappa={self.kappa})"
+        return f"Bnd(rem={self.rem},koppa={self.koppa})"
 
 
 def is_closed(v):
@@ -109,7 +109,7 @@ def apply_op(op, avals):
         if is_bnd(a) or is_bnd(b):
             return Bnd(0, 0)
         if b == 0:
-            return Bnd(a, 0 if a == 0 else 1)  # 0/0 vs nonzero/0 via kappa
+            return Bnd(a, 0 if a == 0 else 1)  # 0/0 vs nonzero/0 via koppa
         if isinstance(a, int) and isinstance(b, int):
             return Fraction(a, b)
         return a / b

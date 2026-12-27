@@ -74,9 +74,15 @@ def koppa_distinguished(q: int, r: int, k1: int, k2: int) -> bool:
     return Anchor(q, r, k1) != Anchor(q, r, k2)
 
 
-def nonzero_kooppa_is_not_collapsed(q: int, r: int, koppa: int) -> bool:
-    """An anchor with nonzero koppa is not the collapsed zero anchor (koppa = 0)."""
-    return Anchor(q, r, koppa) != Anchor(q, r, 0) or koppa == 0
+def nonzero_koppa_is_not_collapsed(q: int, r: int, koppa: int) -> bool:
+    """The anchor is not collapsed iff it retains what collapse discards.
+
+    Collapse keeps only q*d and throws r away; the anchor keeps r and the
+    zero-boundary datum koppa. At a zero divisor the quotient collapses to 0
+    but r = n is still retained, so n/0dx is never collapsed -- only the
+    fully-zero anchor (0, 0, 0) is.
+    """
+    return r != 0 or koppa != 0
 
 
 def collapse_recombines_exact(a: int, b: int) -> bool:
@@ -88,5 +94,5 @@ def collapse_recombines_exact(a: int, b: int) -> bool:
 __all__ = [
     "Anchor", "div_anchor", "division_identity", "one_over_zero_dx",
     "zero_over_zero_dx", "division_identity_at_zero", "one_over_zero_injective",
-    "koppa_distinguished", "nonzero_kooppa_not_collapsed", "collapse_recombines_exact",
+    "koppa_distinguished", "nonzero_koppa_is_not_collapsed", "collapse_recombines_exact",
 ]

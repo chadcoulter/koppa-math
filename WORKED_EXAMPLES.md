@@ -209,7 +209,7 @@ Shows:
 Does not show:
 
 - a machine-checked theorem named `1/0dx = ...` (no such formal object/type
-  for `κ` exists yet);
+  for `koppa` exists yet);
 - a proof that the Set Calculus A8/A9/A10 prose contracts are correct (the
   mini-model only checks the eight implemented laws);
 - any RTP theorem about ratios or `1/0` (RTP is graph/reconciliation; R-03

@@ -20,10 +20,10 @@ a per-scope marker with:
 
 ```
 kind      : "closed" | "boundary"      (a boundary never carries a fully_closed stamp)
-value     : "Num(p/q)" | "Bnd(rem=,kappa=)"   (0/0 and nonzero/0 distinct via kappa)
+value     : "Num(p/q)" | "Bnd(rem=,koppa=)"   (0/0 and nonzero/0 distinct via koppa)
 receipt   : "R{epoch}:{scope}"           (minted on reopen/force-reopen)
 epoch     : per-scope epoch (bumped when the input fingerprint or value changes)
-in_fp     : input fingerprint over the OPERANDS' kind + value/kappa + taint
+in_fp     : input fingerprint over the OPERANDS' kind + value/koppa + taint
 taint     : sorted leaf/producer set (propagates through the DAG)
 ```
 
@@ -40,13 +40,13 @@ Rules implemented exactly as the panel specifies:
 * **A `fully_closed` stamp on a boundary is rejected** by `validate_stigma` on every mint
   (and a forged one is rejected in the demo).
 * **Value-only key is a cache in disguise**: the control fingerprints the projected value
-  only (boundary quotient 0, kappa and taint dropped), so `Num(0)` and `Bnd(0,0)` collide.
+  only (boundary quotient 0, koppa and taint dropped), so `Num(0)` and `Bnd(0,0)` collide.
 * **Root-only check is insufficient**: it can pass while a sub-scope is stale.
 
 Arithmetic is total and partial: boundaries are absorbing for `+ - *` and division by a
 boundary is indeterminate (fresh boundary), never collapsed to a number; `0/0` and
-`nonzero/0` stay distinct (`Bnd(rem=0,kappa=0)` vs `Bnd(rem=n,kappa=1)`), matching
-`kappa_core/zeros.py` (typed key vs value key) and `kappa_core/nonclosure.py`
+`nonzero/0` stay distinct (`Bnd(rem=0,koppa=0)` vs `Bnd(rem=n,koppa=1)`), matching
+`koppa_core/zeros.py` (typed key vs value key) and `koppa_core/nonclosure.py`
 (min-norm erasure / distinct zero fiber).
 
 ## 2. What the demo does
@@ -67,7 +67,7 @@ boundary is indeterminate (fresh boundary), never collapsed to a number; `0/0` a
    and `y = 0` in pass 1. Both input projections are `0`; the value-only key resumes the
    stale `Bnd(0,0)` and the root comes out `Bnd(0,0)` instead of `Num(1)` — a confident
    wrong value. kind+taint reopens `m` and `q` and matches.
-6. **Boundary case**: `(x/y)+(z*w)` with `y: 0→2→0`. `1/0` is `Bnd(rem=1,kappa=1)`, distinct
+6. **Boundary case**: `(x/y)+(z*w)` with `y: 0→2→0`. `1/0` is `Bnd(rem=1,koppa=1)`, distinct
    from `0/0`; the root re-resolves to exact `13/2` on the way out and back to a boundary
    on the way in, with `m1` resumed and `d,s` re-opened — no stale `13/2`.
 7. **⊥ case**: `y` nonterminating; `d` and `s` are ⊥ with no stigma, root not fully closed,
@@ -122,7 +122,7 @@ stamp on a boundary is rejected.
 **Value-only key control:** on the main sequence it coincides with the correct answer only
 because every changed leaf changes a projected value; on the forced-equal case it fails —
 `m` is resumed (not re-opened), `q` is `Bnd(0,0)` vs truth `Num(1)`. That is the
-cache-in-disguise failure the panel (B/F) and `kappa_core/zeros.py` predict.
+cache-in-disguise failure the panel (B/F) and `koppa_core/zeros.py` predict.
 
 **Durability / restart:** checkpoint seq 7; 10 good journal entries, 1 torn line rejected;
 3 entries after the checkpoint replayed (leaves + `m1` + `s`); reconstruction equals a full

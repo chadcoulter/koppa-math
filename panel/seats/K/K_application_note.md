@@ -3,7 +3,7 @@
 **Mid-term plan item 8: integrate anchoring state + stigma + set-resolution into a
 runtime prototype (simulation) and measure the functional differential on a workload.**
 
-Prototype: `K_integration_runtime.py` (stdlib + `kappa_core`, deterministic, exit 0,
+Prototype: `K_integration_runtime.py` (stdlib + `koppa_core`, deterministic, exit 0,
 re-run byte-stable). Measured JSON: `K_measured.json` (8-key schema:
 application/end_user/use_cases/baseline/measured/demo_path/bottom_line/falsifier, plus
 simulation_only/hardware_claim/wall_time_claim/cost_note).
@@ -21,22 +21,22 @@ One incremental evaluator carries three subsystems together:
    REOPEN-on-OPEN and stale-reopen are rejected; a fully_closed stamp on a
    boundary/inconsistent is rejected.
 2. **Per-scope stigma** (kind closed|boundary|inconsistent|open, value or
-   `(a,b)`/kappa, receipt, epoch, input fingerprint, taint): recompute iff the
+   `(a,b)`/koppa, receipt, epoch, input fingerprint, taint): recompute iff the
    stigma exists AND its own input fingerprint matches AND not force-reopened;
    per-sub-scope validation (not root-only); only a fully-closed result blocks
    re-open by default; boundaries never block; bot stays open (no stigma, no
    receipt, never silently closed); fully_closed-on-boundary rejected.
 3. **Set resolution** `S:P(O)->P(X)` to four states (`determined`/`bracket`/
-   `inconsistent`/`unconstrained`) via `kappa_core.nonclosure.classify_2x2` /
+   `inconsistent`/`unconstrained`) via `koppa_core.nonclosure.classify_2x2` /
    `four_states_demo` / `min_norm_zero_fiber` plus a local general candidate-set S.
    **The resolution state drives the A10 phase and stigma kind:** determined->
    CLOSED/closed, bracket->BOUNDARY/boundary, inconsistent->INCONSISTENT/
    inconsistent, unconstrained->OPEN/no stigma.
 
-The arithmetic scopes (anchored values via `kappa_core.anchor`/`zeros`) and the
+The arithmetic scopes (anchored values via `koppa_core.anchor`/`zeros`) and the
 resolution scopes share the evaluator, stigma store, and A10 state; the composition
 block records the mapping. Anchored-value checks (`div_anchor`, `one_over_zero_dx`,
-`zero_over_zero_dx`, `kappa_distinguished`, injectivity, `collapse_recombines_exact`,
+`zero_over_zero_dx`, `koppa_distinguished`, injectivity, `collapse_recombines_exact`,
 typed-vs-value-key) run in the workload.
 
 ## Workload and measurement

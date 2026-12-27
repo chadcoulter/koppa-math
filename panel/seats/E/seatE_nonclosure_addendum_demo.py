@@ -4,7 +4,7 @@ Seat E — NON-CLOSURE ADDENDUM: partially-closed deferred registers + stigma (m
 for recomputation. SIMULATION ONLY (no photonic hardware).
 
 Non-closure: a register is not simply open or closed — it can be PARTIALLY CLOSED.
-Some scopes are closed scalars, some are boundaries (a == 0) carrying kappa, some are
+Some scopes are closed scalars, some are boundaries (a == 0) carrying koppa, some are
 still deferred pairs. A stigma per scope records (value, receipt, epoch, input
 fingerprint, kind) so recomputation can RESUME scopes whose inputs still match,
 RE-OPEN boundaries/changed inputs (zero-state, branch masking), and treat only a
@@ -13,7 +13,7 @@ fully-closed result as a cache hit that blocks re-opening by default.
 Scopes are register branches (a, b) with r = b/a. Values:
   Open  — deferred pair (a, b), not yet resolved
   Num   — closed scalar (a != 0)
-  Bnd   — boundary (a == 0), kappa = remainder b retained
+  Bnd   — boundary (a == 0), koppa = remainder b retained
 
 Controls measured against a correct eager/Fraction baseline and a naive
 "non-boundary means closed / reuse old root" strawman.
@@ -48,17 +48,17 @@ class Num:
 
 
 class Bnd:
-    __slots__ = ("rem", "kappa")
+    __slots__ = ("rem", "koppa")
 
-    def __init__(self, rem, kappa):
+    def __init__(self, rem, koppa):
         self.rem = F(rem)
-        self.kappa = F(kappa)
+        self.koppa = F(koppa)
 
     def __eq__(self, o):
-        return isinstance(o, Bnd) and self.rem == o.rem and self.kappa == o.kappa
+        return isinstance(o, Bnd) and self.rem == o.rem and self.koppa == o.koppa
 
     def __repr__(self):
-        return f"Bnd(rem={self.rem},kappa={self.kappa})"
+        return f"Bnd(rem={self.rem},koppa={self.koppa})"
 
 
 class Open:
@@ -75,7 +75,7 @@ class Open:
 
 def resolve(a, b):
     """Anchor resolution. Never raises on a == 0: quotient convention 0,
-    remainder b becomes kappa. Returns (value, kind)."""
+    remainder b becomes koppa. Returns (value, kind)."""
     if a == 0:
         return Bnd(0, b), "boundary"
     return Num(b / a), "closed"
@@ -93,8 +93,8 @@ def is_open(v):
     return isinstance(v, Open)
 
 
-def kappa_of(v):
-    return v.kappa if is_bnd(v) else None
+def koppa_of(v):
+    return v.koppa if is_bnd(v) else None
 
 
 # ---------------------------------------------------------------- stigma
@@ -120,7 +120,7 @@ def evaluate_register(branches, stigmas, epoch, force_reopen=frozenset()):
     Per scope:
       - force_reopen                              -> REOPEN, recompute
       - inputs unchanged, fully closed             -> RESUME (reuse; blocks re-open by default)
-      - inputs unchanged, boundary/partial         -> RESUME stigma, kappa retained
+      - inputs unchanged, boundary/partial         -> RESUME stigma, koppa retained
       - inputs changed                            -> REOPEN, recompute (closed or boundary afterwards)
     """
     values, resumed, reopened, partial_resumed = {}, [], [], []
@@ -160,7 +160,7 @@ def classify(branches, values, stigmas):
 
 def register_mask(values, branches):
     """TAG/MASK over the register amplitudes, as in the prior seat: equal superposition,
-    boundary amplitude zeroed by MASK (post-selection), TAG keeps it with kappa."""
+    boundary amplitude zeroed by MASK (post-selection), TAG keeps it with koppa."""
     n = len(branches)
     amps: list[complex] = [1 / math.sqrt(n)] * n
     boundary_idx = [i for i, (nm, a, b) in enumerate(branches) if is_bnd(values[nm])]
@@ -168,7 +168,7 @@ def register_mask(values, branches):
 
     tagged = list(amps)
     for i in boundary_idx:
-        tagged[i] = amps[i]            # retained, kappa != 0
+        tagged[i] = amps[i]            # retained, koppa != 0
     masked = list(amps)
     for i in boundary_idx:
         masked[i] = 0j
@@ -198,7 +198,7 @@ def demo_partial_closure_and_shift(trials=300, seed=23):
     rng = random.Random(seed)
     rows = []
     stale_naive = 0
-    kappa_ok = 0
+    koppa_ok = 0
     boundary_after = 0
     mask_ok = 0
     total = 0
@@ -239,12 +239,12 @@ def demo_partial_closure_and_shift(trials=300, seed=23):
         naive_mismatch = sum(1 for nm, _, _ in branches1 if naive[nm] != vals1[nm])
         stale_naive += naive_mismatch
 
-        # kappa retention on boundary scopes after the shift
+        # koppa retention on boundary scopes after the shift
         for nm, a, b in branches1:
             if is_bnd(vals1[nm]):
                 boundary_after += 1
-                if kappa_of(vals1[nm]) == b:
-                    kappa_ok += 1
+                if koppa_of(vals1[nm]) == b:
+                    koppa_ok += 1
 
         # masking on the shifted, partially closed register
         m = register_mask(vals1, branches1)
@@ -272,10 +272,10 @@ def demo_partial_closure_and_shift(trials=300, seed=23):
         "register_state_after_states": sorted({r["state_after"] for r in rows}),
         "resumed_scope_hits": sum(len(r["resumed_scopes"]) for r in rows),
         "reopened_scope_recomputes": sum(len(r["reopened_scopes"]) for r in rows),
-        "boundary_scopes_resumed_with_kappa_kept": sum(
+        "boundary_scopes_resumed_with_koppa_kept": sum(
             len(r["partial_resumed_boundary_scopes"]) for r in rows),
         "naive_stale_scope_mismatches": stale_naive,
-        "boundary_kappa_retained_after_shift": f"{kappa_ok}/{boundary_after}",
+        "boundary_koppa_retained_after_shift": f"{koppa_ok}/{boundary_after}",
         "mask_clean_trials": f"{mask_ok}/{total}",
         "sample": rows[:3],
     }
@@ -314,15 +314,15 @@ def demo_deferred_only_vs_local_closure(trials=1500, seed=29):
     same registers:
       deferred_only : hold every branch as an Open pair and resolve only at the end
       local_closure : resolve each scope now, collapsing non-boundary scopes to Num
-                      while keeping boundary scopes as Bnd with kappa (never collapse
+                      while keeping boundary scopes as Bnd with koppa (never collapse
                       a boundary to a scalar)
-    Values must be identical, boundary kappa must be retained, and the deferred
+    Values must be identical, boundary koppa must be retained, and the deferred
     policy must raise no exception / block on closure.
     """
     rng = random.Random(seed)
     mismatches = 0
-    kappa_deferred = 0
-    kappa_local = 0
+    koppa_deferred = 0
+    koppa_local = 0
     local_collapsed_boundaries = 0
     deferred_exceptions = 0
     boundary_cases = 0
@@ -349,13 +349,13 @@ def demo_deferred_only_vs_local_closure(trials=1500, seed=29):
                 deferred_exceptions += 1
                 deferred[nm] = Bnd(0, o.b)
 
-        # local_closure: resolve now; Num where safe, Bnd+kappa where boundary
+        # local_closure: resolve now; Num where safe, Bnd+koppa where boundary
         local = {}
         for nm, a, b in branches:
             v, _ = resolve(a, b)
             nv = v.n if isinstance(v, Num) else None
             if nv is None:
-                local[nm] = Bnd(0, b)      # boundary retained, kappa not collapsed
+                local[nm] = Bnd(0, b)      # boundary retained, koppa not collapsed
             else:
                 local[nm] = Num(nv)        # local collapse where safe
 
@@ -363,10 +363,10 @@ def demo_deferred_only_vs_local_closure(trials=1500, seed=29):
         for nm, a, b in branches:
             if deferred[nm] != local[nm]:
                 mismatches += 1
-            if is_bnd(deferred[nm]) and kappa_of(deferred[nm]) == pair_lookup[nm][1]:
-                kappa_deferred += 1
-            if is_bnd(local[nm]) and kappa_of(local[nm]) == pair_lookup[nm][1]:
-                kappa_local += 1
+            if is_bnd(deferred[nm]) and koppa_of(deferred[nm]) == pair_lookup[nm][1]:
+                koppa_deferred += 1
+            if is_bnd(local[nm]) and koppa_of(local[nm]) == pair_lookup[nm][1]:
+                koppa_local += 1
             if is_num(local[nm]) and is_bnd(deferred[nm]):
                 local_collapsed_boundaries += 1
 
@@ -375,11 +375,11 @@ def demo_deferred_only_vs_local_closure(trials=1500, seed=29):
         "registers_with_one_boundary": boundary_cases,
         "deferred_only_vs_local_value_mismatches": mismatches,
         "deferred_only_exceptions": deferred_exceptions,
-        "boundary_kappa_retained_deferred_only": f"{kappa_deferred}/{boundary_cases}",
-        "boundary_kappa_retained_local_closure": f"{kappa_local}/{boundary_cases}",
+        "boundary_koppa_retained_deferred_only": f"{koppa_deferred}/{boundary_cases}",
+        "boundary_koppa_retained_local_closure": f"{koppa_local}/{boundary_cases}",
         "local_closure_collapsed_a_boundary_to_scalar": local_collapsed_boundaries,
         "note": "closure is local/optional: deferred-only and local-closure policies give "
-                "identical values and retain kappa on every boundary; no scope is blocked "
+                "identical values and retain koppa on every boundary; no scope is blocked "
                 "waiting for closure",
     }
 
@@ -387,11 +387,11 @@ def demo_deferred_only_vs_local_closure(trials=1500, seed=29):
 def demo_open_vs_modular_boundary(steps=50, n=256):
     """What does 'open' mean operationally? A modular decrement is total: from 0 it
     wraps to N-1 (a closed answer in the wrong domain — it closes over the boundary
-    by accident). The corrected register tests level == 0, stops, and sets kappa —
+    by accident). The corrected register tests level == 0, stops, and sets koppa —
     an open boundary with no value in the intended domain. The deferred pair resolve
-    is a third operationalization: quotient convention 0 + remainder kept as kappa,
+    is a third operationalization: quotient convention 0 + remainder kept as koppa,
     no exception."""
-    wraps = stops = kappa_set = 0
+    wraps = stops = koppa_set = 0
     for _ in range(steps):
         lvl = 0
         naive = (lvl - 1) % n
@@ -399,26 +399,26 @@ def demo_open_vs_modular_boundary(steps=50, n=256):
             wraps += 1
         if lvl == 0:
             stops += 1
-            kappa_set += 1
+            koppa_set += 1
     # deferred pair zero-state, fresh b each time
-    kappa_resolve = 0
+    koppa_resolve = 0
     for _ in range(steps):
         b = random.Random(_).randint(1, 10**6)
         v, _kind = resolve(F(0), F(b))
-        if is_bnd(v) and kappa_of(v) == F(b):
-            kappa_resolve += 1
+        if is_bnd(v) and koppa_of(v) == F(b):
+            koppa_resolve += 1
     return {
         "n_levels": n,
         "decrement_steps": steps,
         "modular_decrement_wraps_to_n_minus_1": wraps,
         "modular_decrement_stops": 0,
-        "modular_decrement_kappa_set": 0,
+        "modular_decrement_koppa_set": 0,
         "corrected_exact_to_zero_stops": stops,
         "corrected_wraps": 0,
-        "corrected_kappa_set": kappa_set,
-        "deferred_pair_zero_state_kappa_retained": f"{kappa_resolve}/{steps}",
+        "corrected_koppa_set": koppa_set,
+        "deferred_pair_zero_state_koppa_retained": f"{koppa_resolve}/{steps}",
         "note": "modular wrap = total but wrong object (closed over the boundary); "
-                "corrected stop + kappa = open boundary; deferred pair = quotient "
+                "corrected stop + koppa = open boundary; deferred pair = quotient "
                 "convention 0 with remainder retained, never an exception",
     }
 
@@ -444,11 +444,11 @@ def main():
     print(f"    state after (distinct): {pc['register_state_after_states']}")
     print(f"    resumed scope hits: {pc['resumed_scope_hits']}; "
           f"reopened recomputes: {pc['reopened_scope_recomputes']}")
-    print(f"    boundary scopes resumed with kappa kept: "
-          f"{pc['boundary_scopes_resumed_with_kappa_kept']}")
+    print(f"    boundary scopes resumed with koppa kept: "
+          f"{pc['boundary_scopes_resumed_with_koppa_kept']}")
     print(f"    naive 'non-boundary = closed / reuse old root' stale mismatches: "
           f"{pc['naive_stale_scope_mismatches']}")
-    print(f"    boundary kappa retained after shift: {pc['boundary_kappa_retained_after_shift']}")
+    print(f"    boundary koppa retained after shift: {pc['boundary_koppa_retained_after_shift']}")
     print(f"    mask clean after shift: {pc['mask_clean_trials']}")
     print(f"    sample: {json.dumps(pc['sample'], default=str)}")
 
@@ -476,7 +476,7 @@ def main():
         "shift_produces_mixed_states": len(pc["register_state_after_states"]) >= 1,
         "resumed_scopes_exist": pc["resumed_scope_hits"] > 0,
         "reopened_scopes_exist": pc["reopened_scope_recomputes"] > 0,
-        "boundary_scopes_resumed_keep_kappa": pc["boundary_scopes_resumed_with_kappa_kept"] > 0,
+        "boundary_scopes_resumed_keep_koppa": pc["boundary_scopes_resumed_with_koppa_kept"] > 0,
         "naive_strawman_goes_stale": pc["naive_stale_scope_mismatches"] > 0,
         "mask_clean_every_trial": pc["mask_clean_trials"].split("/")[0] == pc["mask_clean_trials"].split("/")[1],
         "fully_closed_reuses_all": fc["reopened_scopes_unchanged_inputs"] == []
@@ -484,14 +484,14 @@ def main():
         "force_reopen_recomputes_same": fc["values_identical_after_force_reopen"],
         "deferred_vs_local_zero_mismatch": dl["deferred_only_vs_local_value_mismatches"] == 0,
         "deferred_policy_no_exception": dl["deferred_only_exceptions"] == 0,
-        "kappa_retained_deferred": dl["boundary_kappa_retained_deferred_only"].endswith("/1500"),
-        "kappa_retained_local": dl["boundary_kappa_retained_local_closure"].endswith("/1500"),
+        "koppa_retained_deferred": dl["boundary_koppa_retained_deferred_only"].endswith("/1500"),
+        "koppa_retained_local": dl["boundary_koppa_retained_local_closure"].endswith("/1500"),
         "local_closure_never_collapses_boundary": dl["local_closure_collapsed_a_boundary_to_scalar"] == 0,
         "modular_wraps_all": ob["modular_decrement_wraps_to_n_minus_1"] == ob["decrement_steps"],
         "modular_never_stops": ob["modular_decrement_stops"] == 0,
         "corrected_never_wraps": ob["corrected_wraps"] == 0,
         "corrected_stops_all": ob["corrected_exact_to_zero_stops"] == ob["decrement_steps"],
-        "deferred_zero_kappa_retained": ob["deferred_pair_zero_state_kappa_retained"].endswith("/50"),
+        "deferred_zero_koppa_retained": ob["deferred_pair_zero_state_koppa_retained"].endswith("/50"),
     }
 
     print("\n[5] CONTROLS (must fire)")
@@ -508,11 +508,11 @@ def main():
                          "deferred ratios whose denominator can hit zero, needing correct "
                          "resumption, re-opening of boundaries/changed inputs, and masking"),
             "use_cases": [
-                "Partially-closed register: some scopes closed, some boundaries with kappa, some deferred; stigma makes it recomputable",
+                "Partially-closed register: some scopes closed, some boundaries with koppa, some deferred; stigma makes it recomputable",
                 "Resume scopes whose inputs still match; re-open boundaries/changed inputs after a time shift",
                 "Only a fully-closed result blocks re-opening by default (cache hit); force-reopen when required",
                 "Mask the zero-denominator branch(es) in one pass on a shifted, partially closed register",
-                "Closure treated as local/optional: deferred-only and local-closure policies agree, kappa retained",
+                "Closure treated as local/optional: deferred-only and local-closure policies agree, koppa retained",
             ],
             "baseline": ("Eager/full recompute from scratch with Fraction (correct) and a naive "
                         "strawman 'non-boundary means closed / reuse old root' that must go stale; "
@@ -524,7 +524,7 @@ def main():
                 "open_vs_modular_boundary": ob,
                 "prior_seat_E_artifact_reference": {
                     "artifact": "seatE_measured.json (unchanged; re-run exit 0, all controls fire)",
-                    "zero_state_kappa_retained": "3000/3000",
+                    "zero_state_koppa_retained": "3000/3000",
                     "float_numerator_lost": "3000/3000",
                     "formula_exact_off_boundary": "8841/8841",
                     "boundary_a0_direct_exact": "3000/3000",
@@ -540,8 +540,8 @@ def main():
             "bottom_line": (
                 f"Partially closed is representable and recomputable: a register with "
                 f"{pc['trials']} shifted cases resumes {pc['resumed_scope_hits']} scope hits and "
-                f"re-opens {pc['reopened_scope_recomputes']} recomputes, keeps kappa on "
-                f"{pc['boundary_kappa_retained_after_shift']} boundary scopes after the shift, and "
+                f"re-opens {pc['reopened_scope_recomputes']} recomputes, keeps koppa on "
+                f"{pc['boundary_koppa_retained_after_shift']} boundary scopes after the shift, and "
                 f"masks cleanly after the shift on {pc['mask_clean_trials']} trials "
                 f"(boundary prob 0.0, valid prob 1.0, norm 1.0); the naive 'non-boundary = closed / "
                 f"reuse old root' strawman goes stale on "
@@ -550,21 +550,21 @@ def main():
                 f"{len(fc['reopened_scopes_unchanged_inputs'])} reopened); force-reopen reproduces the "
                 f"same values. Closure is local/optional: deferred-only vs local closure disagree on "
                 f"{dl['deferred_only_vs_local_value_mismatches']} values, raise "
-                f"{dl['deferred_only_exceptions']} exceptions, and retain kappa on "
-                f"{dl['boundary_kappa_retained_deferred_only']} boundary cases. Operationally, the "
+                f"{dl['deferred_only_exceptions']} exceptions, and retain koppa on "
+                f"{dl['boundary_koppa_retained_deferred_only']} boundary cases. Operationally, the "
                 f"modular decrement wraps to N-1 on {ob['modular_decrement_wraps_to_n_minus_1']}/"
                 f"{ob['decrement_steps']} steps (a total but wrong-domain answer), while the corrected "
-                f"register stops and sets kappa on "
+                f"register stops and sets koppa on "
                 f"{ob['corrected_exact_to_zero_stops']}/{ob['decrement_steps']} — open means no closed "
-                f"scalar in the intended domain, carried as kappa, not a wrapped value."
+                f"scalar in the intended domain, carried as koppa, not a wrapped value."
             ),
             "falsifier": ("Fails if any control does not fire: e.g. if the register never starts "
-                          "partially closed, if resumed/reopened counts are both 0, if boundary kappa "
+                          "partially closed, if resumed/reopened counts are both 0, if boundary koppa "
                           "is not retained after a shift, if the naive strawman does NOT go stale "
                           "(must be >0 stale scope mismatches), if any shifted trial is not mask-clean "
                           "(boundary prob 0, valid 1, norm 1), if a fully closed register reopens "
                           "without a force, if deferred-only vs local closure differs on any value or "
-                          "raises, if modular decrement ever stops or sets kappa, or if the corrected "
+                          "raises, if modular decrement ever stops or sets koppa, or if the corrected "
                           "path wraps. Lightweight validation, not a gate."),
             "speculative": ("Using stigma-driven resumption/masking as a genuine speedup over eager "
                             "recompute is SPECULATIVE: this is simulation with small registers and "

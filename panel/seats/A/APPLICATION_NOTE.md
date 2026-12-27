@@ -10,20 +10,20 @@ real photonic-core primitives (simulation — not hardware).
 
 ## Representation
 
-Anchor `A = (R, κ, τ, π, e)` with `R = (a, b)` meaning the ratio `b/a`:
+Anchor `A = (R, koppa, τ, π, e)` with `R = (a, b)` meaning the ratio `b/a`:
 
 - **`1/0dx`** is not computed by dividing. It is the *total division anchor*:
-  at divisor `0`, `div_anchor(n, 0) = (q, r) = (0, n)`, so `n/0dx = (0, n, κ)`
-  with `κ = n` retained. The quotient `0` is the algorithmic quotient at a zero
-  divisor; the remainder `n` is the retained dividend. `0/0dx = (0,0,κ)` is
+  at divisor `0`, `div_anchor(n, 0) = (q, r) = (0, n)`, so `n/0dx = (0, n, koppa)`
+  with `koppa = n` retained. The quotient `0` is the algorithmic quotient at a zero
+  divisor; the remainder `n` is the retained dividend. `0/0dx = (0,0,koppa)` is
   distinct from `1/0dx` and `2/0dx`.
 - **Deferred ratio** `(a, b)` is *unresolved* (`None`, a boundary) when `a == 0`
   and resolves to `b/a` otherwise. Nothing is materialized as `inf`/`NaN`.
 - **Provenance π** is an append-only sha256 hash chain, empty at construction
   ("zero provenance") and never shortened. Each shift appends one event
-  `{cause, da, db, a, b, kappa, boundary}`; the anchor's digest recomputes from
+  `{cause, da, db, a, b, koppa, boundary}`; the anchor's digest recomputes from
   the chain.
-- **κ** is the retained zero-boundary datum (`b` when `a == 0`), and it stays in
+- **koppa** is the retained zero-boundary datum (`b` when `a == 0`), and it stays in
   the history after the anchor leaves the boundary, so a collapsed zero (numeric
   `0` only) loses `n` — measured: 5 of 5 numerators lost.
 
@@ -32,7 +32,7 @@ Anchor `A = (R, κ, τ, π, e)` with `R = (a, b)` meaning the ratio `b/a`:
 | Primitive | Call | Use |
 |---|---|---|
 | `nhf-core` `ArithmeticUnit::dec_jz` / `inc_with_initial` | `helper dec_jz/inc` | register DEC-JZ as the boundary trigger: decrements exactly to zero and counts iterations |
-| `photonic-vre` `CrtSelection` / `Modulus::ALL` | `helper crt` | the 14-modulus dynamic-CRT set (3…47) to carry/recombine κ |
+| `photonic-vre` `CrtSelection` / `Modulus::ALL` | `helper crt` | the 14-modulus dynamic-CRT set (3…47) to carry/recombine koppa |
 | `photonic-compute` hashing primitive | `hashlib.sha256` (same primitive as `pcomp/live.py:77`) | provenance chain |
 
 Thin Rust driver: `helper/` (path-depends on `nhf-core` + `photonic-vre`,
@@ -61,13 +61,13 @@ matches the naive baseline on every step.
 | total (2000) | ~1.8 ms | ~1.05 s |
 | ratio | **~650× median** (416–924× across 5 runs) | 1× |
 
-- Exactness: deferred and naive agree on `(value, κ, π-length)` at **all 2000
+- Exactness: deferred and naive agree on `(value, koppa, π-length)` at **all 2000
   steps — 0 mismatches**. Both are exact; the difference is cost and what is
   retained, not correctness.
 - Scaling when `k` doubles: naive **~3.6–4.8× (≈4×, quadratic)**; deferred
   **~1.9–3.7×** (its per-step cost is flat at ~1 µs; the scaling estimate is
   noise-dominated at a ~1 ms total).
-- Boundary: the deferred path returns a boundary anchor with `κ` retained at
+- Boundary: the deferred path returns a boundary anchor with `koppa` retained at
   every `a == 0` step (4 of 2000), and never raises. The naive rebuild also
   detects the boundary, but only by replaying everything.
 
@@ -83,18 +83,18 @@ matches the naive baseline on every step.
   `4`** (`100 % 8`), terminating in 4 iterations — so the register is the
   trigger only for values its width can hold; the deferred pair carries the
   bigint.
-- **Dynamic CRT**: the 14-moduli set (product 59 bits) recovers `κ =
+- **Dynamic CRT**: the 14-moduli set (product 59 bits) recovers `koppa =
   4,000,000,000` exactly; dropping moduli until the product no longer covers
-  `κ` (9 moduli) yields `κ mod product`, not `κ` — the recombination is
+  `koppa` (9 moduli) yields `koppa mod product`, not `koppa` — the recombination is
   load-bearing.
 
 ## Falsifier (lightweight validation, not a gate)
 
 Checks that could fail: F1 no value at `a == 0`; F2 π append-only + chain
-rehash; F3 κ retained across a boundary crossing and a later recovery; F4 `0/0`
+rehash; F3 koppa retained across a boundary crossing and a later recovery; F4 `0/0`
 distinct from `1/0`, `2/0`; F5 DEC-JZ trigger is target-specific (a non-zero
 target stops there and never reports 0); F6 CRT truncation must *not* recover
-κ.
+koppa.
 
 Controls that must fire: F4, F5, F6. Current result: **all pass, 0 failures**.
 

@@ -9,21 +9,21 @@ with provenance vs a zero without).  It extends F1, it does not redo it: the
 Idea: every register is a SCOPE with a stigma (marker) recording what was
 computed, with what operands, when, and under what receipt:
 
-    stigma = {value, kind, producer, kappa, tainted_by, in_fp, receipt, epoch}
+    stigma = {value, kind, producer, koppa, tainted_by, in_fp, receipt, epoch}
 
   kind        : "computed" | "computed_boundary" | "forced" | "unwritten"
   in_fp       : fingerprint of the operand VALUES at write time
-  kappa       : retained boundary datum (zero denominator / retained dividend)
+  koppa       : retained boundary datum (zero denominator / retained dividend)
   receipt     : provenance string (epoch + scope)
 
 Re-check semantics (non-closure, partial closure only):
   * RESUME  : the scope's input fingerprint still matches its stigma AND it was
-              not the faulted scope -> inherit the old value/tag/kappa, no
+              not the faulted scope -> inherit the old value/tag/koppa, no
               recompute.  "Open" is not required for a scope whose inputs did
               not move.
   * RE-OPEN : the fingerprint changed, or the scope is the faulted register
               (forced write) -> recompute under the current datapath and compare
-              (value, kind, kappa, taint) to the stigma.  A difference is a
+              (value, kind, koppa, taint) to the stigma.  A difference is a
               dirty scope, i.e. the fault is visible THERE, not at the root.
   * Only a fully-closed scope (Num root, all scopes closed scalars, no boundary,
   no forced, no unwritten) is blocked from re-opening by default.  F1b reports
@@ -32,7 +32,7 @@ Re-check semantics (non-closure, partial closure only):
   them.
 
 Three re-check policies on the same 20 injected SA0 faults and 40 clean jobs:
-  scope_stigma : fingerprint + kind + kappa + taint compared per scope (this one)
+  scope_stigma : fingerprint + kind + koppa + taint compared per scope (this one)
   job_keyed   : stale-cache control -- reuse the whole ledger because the JOB
                 INPUTS are unchanged (no scope fingerprints) -> must go stale
   value_only  : final-root value comparison only (the F1 baseline) -> masked
@@ -64,7 +64,7 @@ PROGRAM = [
 
 
 def divq(a, b):
-    """Total division anchor: b == 0 -> quotient 0, remainder a (kappa = a)."""
+    """Total division anchor: b == 0 -> quotient 0, remainder a (koppa = a)."""
     if b == 0:
         return 0, a
     return a // b, a % b
@@ -130,7 +130,7 @@ def clean_run(data):
             raise ValueError(name)
         val[dst], tag[dst], taint[dst] = v, tg, tn
         ledger[dst] = {
-            "value": v, "kind": tg[0], "producer": tg[1], "kappa": k,
+            "value": v, "kind": tg[0], "producer": tg[1], "koppa": k,
             "tainted_by": sorted(tn), "in_fp": fp_vals((x, tx, tn)) if name == "MOV" else fp_vals((x, tx, tn), (y, ty, tny)),
             "receipt": f"R0:{dst}", "epoch": 0, "cyc": cyc, "dst": dst,
         }
@@ -227,7 +227,7 @@ def recheck(data, fault, ledger, key_mode="scope"):
             val[dst], tag[dst], taint[dst] = v, tg, tn
             reopened.append(dst)
             if (st is None or st["value"] != v or st["kind"] != tg[0]
-                    or st["kappa"] != k or st["tainted_by"] != sorted(tn)):
+                    or st["koppa"] != k or st["tainted_by"] != sorted(tn)):
                 dirty.append(dst)
     # F1 reads the output register once more after the last instruction; a
     # register stuck by then shows up as a forced read of the root.
@@ -435,7 +435,7 @@ def main():
                 "value": val[dst], "kind": tag[dst][0],
                 "producer": tag[dst][1],
                 "clean_value": st["value"], "clean_kind": st["kind"],
-                "kappa": st["kappa"], "tainted_by": taint[dst],
+                "koppa": st["koppa"], "tainted_by": taint[dst],
                 "dirty": dst in dirty,
             })
         out["measured"]["small_case_trace"] = {
@@ -506,7 +506,7 @@ def clean_run_with_fault(data, fault):
             else:
                 raise ValueError(name)
         val[dst], tag[dst], taint[dst] = v, tg, tn
-        ledger[dst] = {"value": v, "kind": tg[0], "producer": tg[1], "kappa": k,
+        ledger[dst] = {"value": v, "kind": tg[0], "producer": tg[1], "koppa": k,
                        "tainted_by": sorted(tn),
                        "in_fp": fp_vals((x, tx, tn)) if name == "MOV" else fp_vals((x, tx, tn), (y, ty, tny)),
                        "receipt": f"R0:{dst}", "epoch": 0, "cyc": cyc, "dst": dst}

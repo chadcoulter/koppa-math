@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the language-agnostic conformance vectors from the verified Python core.
 
-Imports kappa_core (the verified library) and writes vectors/*.json plus manifest.json.
+Imports koppa_core (the verified library) and writes vectors/*.json plus manifest.json.
 Rationals are emitted as {"num":int,"den":int}; floats appear only in retention_float.json
 (with a per-case tolerance). Run from the repo root:  python3 vectors/tools/gen_vectors.py
 The Go runner (go/cmd/vectorcheck) checks the Go core against these same vectors.
@@ -15,18 +15,18 @@ from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
-from kappa_core.anchor import (
+from koppa_core.anchor import (
     div_anchor, division_identity, one_over_zero_dx, zero_over_zero_dx,
-    division_identity_at_zero, one_over_zero_injective, kappa_distinguished,
-    nonzero_kappa_is_not_collapsed, collapse_recombines_exact,
+    division_identity_at_zero, one_over_zero_injective, koppa_distinguished,
+    nonzero_koppa_is_not_collapsed, collapse_recombines_exact,
 )
-from kappa_core.zeros import (
+from koppa_core.zeros import (
     Prov, ZeroSource, resolve_typed, typed_vs_value_key_conflates,
 )
-from kappa_core.nonclosure import (
+from koppa_core.nonclosure import (
     classify_2x2, min_norm_zero_fiber, null_direction_invisible, four_states_demo,
 )
-from kappa_core.retention import anchor_split, collapse_identity_demo, saturation_demo, build_increment, collapse_vs_anchor, first_difference_noise_var, variance, rmse, cost_of_discarding
+from koppa_core.retention import anchor_split, collapse_identity_demo, saturation_demo, build_increment, collapse_vs_anchor, first_difference_noise_var, variance, rmse, cost_of_discarding
 
 
 def frac(fr):
@@ -65,10 +65,10 @@ def anchor_cases():
         for k in range(3):
             cases.append({"id": f"anchor.one_over_zero_{n}_{k}", "op": "one_over_zero_dx",
                           "args": [n, k],
-                          "expect": {"q": one_over_zero_dx(n, k).q, "r": one_over_zero_dx(n, k).r, "kappa": one_over_zero_dx(n, k).kappa}})
+                          "expect": {"q": one_over_zero_dx(n, k).q, "r": one_over_zero_dx(n, k).r, "koppa": one_over_zero_dx(n, k).koppa}})
     for k in range(3):
         cases.append({"id": f"anchor.zero_over_zero_{k}", "op": "zero_over_zero_dx",
-                      "args": [k], "expect": {"q": 0, "r": 0, "kappa": k}})
+                      "args": [k], "expect": {"q": 0, "r": 0, "koppa": k}})
     for n in range(-5, 6):
         cases.append({"id": f"anchor.div_identity_at_zero_{n}", "op": "division_identity_at_zero",
                       "args": [n], "expect": division_identity_at_zero(n)})
@@ -81,13 +81,13 @@ def anchor_cases():
         for r in range(3):
             for k1 in range(3):
                 for k2 in range(3):
-                    cases.append({"id": f"anchor.kappa_dist_{q}_{r}_{k1}_{k2}", "op": "kappa_distinguished",
-                                  "args": [q, r, k1, k2], "expect": kappa_distinguished(q, r, k1, k2)})
+                    cases.append({"id": f"anchor.koppa_dist_{q}_{r}_{k1}_{k2}", "op": "koppa_distinguished",
+                                  "args": [q, r, k1, k2], "expect": koppa_distinguished(q, r, k1, k2)})
     for q in range(3):
         for r in range(3):
             for k in range(3):
-                cases.append({"id": f"anchor.nonzero_kappa_{q}_{r}_{k}", "op": "nonzero_kappa_is_not_collapsed",
-                              "args": [q, r, k], "expect": nonzero_kappa_is_not_collapsed(q, r, k)})
+                cases.append({"id": f"anchor.nonzero_koppa_{q}_{r}_{k}", "op": "nonzero_koppa_is_not_collapsed",
+                              "args": [q, r, k], "expect": nonzero_koppa_is_not_collapsed(q, r, k)})
     for a in range(-20, 21):
         for b in range(1, 10):
             cases.append({"id": f"anchor.collapse_recomb_{a}_{b}", "op": "collapse_recombines_exact",

@@ -2,11 +2,11 @@
   "seat": "F",
   "lane": "speculative design space (cross-domain/wild applications of the koppa anchor x photonic compute)",
   "status_note": "Three ideas are demoed with real measured numbers (scripts exit 0). Five are SPECULATIVE, have measured=null, and name a future instrument and a first experiment; they are not rejected for lacking a present control. Nothing here is photonic hardware; all photonic references are simulation-level.",
-  "application": "Hardware/DFT: separating a computed zero from a zero with no computed provenance (stuck-at-zero / unwritten register) in a simulated datapath, using the koppa rule that a zero boundary retains kappa instead of collapsing.",
+  "application": "Hardware/DFT: separating a computed zero from a zero with no computed provenance (stuck-at-zero / unwritten register) in a simulated datapath, using the koppa rule that a zero boundary retains koppa instead of collapsing.",
   "end_user": "DFT/verification engineer authoring test benches and coverage checks; a verifier who must argue 'this zero is real' in a diagnostic report.",
   "use_cases": [
     "SA0 on a zero-valued signal that a final-value/golden-output check cannot see",
-    "zero with retained kappa on the division path (computed boundary is not flagged)",
+    "zero with retained koppa on the division path (computed boundary is not flagged)",
     "clean-run false-positive control before the checker is trusted",
     "extending the same provenance rule to scan/repair diagnostics"
   ],
@@ -29,7 +29,7 @@
       "value": 0,
       "tag": "computed_boundary",
       "tainted_by": [],
-      "kappa": 0
+      "koppa": 0
     },
     "naive_division": "1//0 raises ZeroDivisionError; nothing retained",
     "note": "14/20 faults were invisible to the final-value check; all 13 zero-signal faults were among them, plus one nonzero fault masked by cancellation. Provenance flagged 20/20 with 0 clean-run false positives."
@@ -47,7 +47,7 @@
       "end_user": "DFT/verification engineer authoring test benches and coverage checks",
       "use_cases": [
         "masked SA0 faults on zero-valued signals",
-        "zero with retained kappa on the division path",
+        "zero with retained koppa on the division path",
         "clean-run false-positive control"
       ],
       "baseline": "Value-only final-output comparison against the clean run (golden-output checker).",
@@ -89,7 +89,7 @@
         "anchor_vs_pinv_max_abs_diff": 0.0,
         "reinit_max_err_recovery_window": 0.629190,
         "anchor_max_err_recovery_window": 0.047689,
-        "retained_kappa": [-0.176205, 5.99]
+        "retained_koppa": [-0.176205, 5.99]
       },
       "demo_path": "F2_control_sensor_dropout.py",
       "bottom_line": "naive NaNs on 200/600 steps; pinv and anchor stay bounded (0.6112) and agree exactly; reinit-on-recovery peaks at 0.6292 in the recovery window vs 0.0477 for no reset.",
@@ -102,7 +102,7 @@
       "id": "F3_batch_evidence",
       "title": "Quality/regulatory: a zero denominator is no evidence",
       "speculative": false,
-      "application": "Yield/pass-rate records with total=0: 0% and 100% defaults are guesses; the anchor keeps (good, total) with kappa=good so 'no evidence' stays distinct from a real 0% batch.",
+      "application": "Yield/pass-rate records with total=0: 0% and 100% defaults are guesses; the anchor keeps (good, total) with koppa=good so 'no evidence' stays distinct from a real 0% batch.",
       "end_user": "Quality/regulatory analyst or batch-release owner",
       "use_cases": [
         "yield or pass-rate records with a zero denominator",
@@ -133,7 +133,7 @@
       "id": "F4_photonics_lo_dropout",
       "title": "Photonic link: LO dropout / homodyne 0÷0",
       "speculative": true,
-      "application": "A homodyne amplitude ratio signal/LO is 0/0 when the local oscillator drops out; naive gives inf/NaN and the link is misread as dead. A kappa-retained LO reference and time-shifted re-resolution separate 'LO off' from 'signal null' from 'link dead'.",
+      "application": "A homodyne amplitude ratio signal/LO is 0/0 when the local oscillator drops out; naive gives inf/NaN and the link is misread as dead. A koppa-retained LO reference and time-shifted re-resolution separate 'LO off' from 'signal null' from 'link dead'.",
       "end_user": "Photonic link / beamformer owner diagnosing link health",
       "use_cases": [
         "LO power drop during operation",
@@ -145,16 +145,16 @@
       "demo_path": null,
       "bottom_line": "SPECULATIVE: the hypothesis is that a retained LO reference turns an unrecoverable 0/0 into a classified event; not tested.",
       "falsifier": "If LO-drop and signal-null cases cannot be separated with a retained reference, the idea has no purchase.",
-      "first_experiment": "Simulate an LO power drop (1 to 0) in a homodyne model; compare classification under naive 0/0 vs a kappa-retained reference with time-shifted re-resolution.",
+      "first_experiment": "Simulate an LO power drop (1 to 0) in a homodyne model; compare classification under naive 0/0 vs a koppa-retained reference with time-shifted re-resolution.",
       "instrument": "A monitored-LO link with a reference-power tap and a blind calibration sweep (real hardware campaign); the simulation here would only be a pre-test.",
-      "photonic_fit": "The cos² primitive supplies the I/Q two-coefficient projection; division/kappa is wide-ALU work. No hardware or speed claim."
+      "photonic_fit": "The cos² primitive supplies the I/Q two-coefficient projection; division/koppa is wide-ALU work. No hardware or speed claim."
     },
     {
       "rank": 5,
       "id": "F5_astronomy_non_detection",
       "title": "Astronomy: non-detection 0÷0 in a variability index",
       "speculative": true,
-      "application": "Flux/variability ratios with a non-detection (0 flux, finite error) produce 0/0 or inf; dropping the point biases variability classification. An upper-limit-aware kappa keeps the non-detection as evidence with a bound.",
+      "application": "Flux/variability ratios with a non-detection (0 flux, finite error) produce 0/0 or inf; dropping the point biases variability classification. An upper-limit-aware koppa keeps the non-detection as evidence with a bound.",
       "end_user": "Time-domain survey analyst",
       "use_cases": [
         "variability classification with non-detections",
@@ -164,9 +164,9 @@
       "baseline": "Naive inf/NaN and dropping the point; a correct baseline uses the published upper limit, but requires the limit to be present in the data model.",
       "measured": null,
       "demo_path": null,
-      "bottom_line": "SPECULATIVE: the hypothesis is that an upper-limit-aware kappa changes variability calls on informative non-detections; not tested.",
+      "bottom_line": "SPECULATIVE: the hypothesis is that an upper-limit-aware koppa changes variability calls on informative non-detections; not tested.",
       "falsifier": "If classification agreement with the upper-limit-aware baseline does not improve on objects whose non-detection is informative, drop the idea.",
-      "first_experiment": "Inject synthetic non-detections into real light curves; compare variable/non-variable classification under inf/NaN-drop vs upper-limit-aware kappa.",
+      "first_experiment": "Inject synthetic non-detections into real light curves; compare variable/non-variable classification under inf/NaN-drop vs upper-limit-aware koppa.",
       "instrument": "A time-domain survey with a simultaneous flux-standard field and a Bayes-factor non-detection pipeline (real survey campaign).",
       "photonic_fit": "None directly; this is statistics plus a photometric zero-point."
     },
@@ -175,7 +175,7 @@
       "id": "F6_biology_zero_baseline",
       "title": "Biology: zero-baseline fold change",
       "speculative": true,
-      "application": "Fold change with a zero count in the control condition is 1/0 or 0/0; naive gives inf/NaN and the gene is dropped or called induced. An explicit 'indeterminate, needs more reads' kappa keeps the count and the zero boundary.",
+      "application": "Fold change with a zero count in the control condition is 1/0 or 0/0; naive gives inf/NaN and the gene is dropped or called induced. An explicit 'indeterminate, needs more reads' koppa keeps the count and the zero boundary.",
       "end_user": "Computational biologist / assay analyst",
       "use_cases": [
         "differential expression with zero control counts",
@@ -187,7 +187,7 @@
       "demo_path": null,
       "bottom_line": "SPECULATIVE: the hypothesis is that an explicit indeterminate bucket changes DE calls and reduces false discoveries; not tested.",
       "falsifier": "If the indeterminate bucket changes no DE call and reduces no false discoveries, it is bookkeeping only.",
-      "first_experiment": "Synthetic count matrix with zeros in the control condition; measure DE calls and false-discovery cost under inf vs an explicit indeterminate kappa.",
+      "first_experiment": "Synthetic count matrix with zeros in the control condition; measure DE calls and false-discovery cost under inf vs an explicit indeterminate koppa.",
       "instrument": "A spike-in calibrated absolute quantification with replicate-based zero modeling (isotope-labeled standards plus a zero-count model).",
       "photonic_fit": "None; counting and statistics."
     },
@@ -196,7 +196,7 @@
       "id": "F7_physics_resting_contact",
       "title": "Physics/game: resting contact with zero relative velocity",
       "speculative": true,
-      "application": "At rest on a high-friction plane the contact constraint's mass/impulse denominator degenerates; naive solvers give NaN, jitter, or impulse overshoot. The anchor keeps the normal direction and impulse bound (kappa) and re-resolves after a time shift.",
+      "application": "At rest on a high-friction plane the contact constraint's mass/impulse denominator degenerates; naive solvers give NaN, jitter, or impulse overshoot. The anchor keeps the normal direction and impulse bound (koppa) and re-resolves after a time shift.",
       "end_user": "Physics/game engine or robotics simulator owner",
       "use_cases": [
         "resting contact under high friction",

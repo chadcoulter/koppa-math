@@ -17,7 +17,7 @@
             0,
             0
           ],
-          "kappa": 0,
+          "koppa": 0,
           "boundary": true,
           "value": null,
           "collapsed": 0
@@ -28,7 +28,7 @@
             0,
             1
           ],
-          "kappa": 1,
+          "koppa": 1,
           "boundary": true,
           "value": null,
           "collapsed": 0
@@ -39,7 +39,7 @@
             0,
             2
           ],
-          "kappa": 2,
+          "koppa": 2,
           "boundary": true,
           "value": null,
           "collapsed": 0
@@ -50,7 +50,7 @@
             0,
             3
           ],
-          "kappa": 3,
+          "koppa": 3,
           "boundary": true,
           "value": null,
           "collapsed": 0
@@ -61,7 +61,7 @@
             0,
             4
           ],
-          "kappa": 4,
+          "koppa": 4,
           "boundary": true,
           "value": null,
           "collapsed": 0
@@ -72,7 +72,7 @@
             0,
             5
           ],
-          "kappa": 5,
+          "koppa": 5,
           "boundary": true,
           "value": null,
           "collapsed": 0
@@ -101,7 +101,7 @@
         "a": 2,
         "b": 6,
         "value": "3",
-        "kappa": null,
+        "koppa": null,
         "provenance_len": 0
       },
       "forced_crossing_indices": [],
@@ -124,7 +124,7 @@
       },
       "final_state": {
         "value": "278/111",
-        "kappa": null,
+        "koppa": null,
         "provenance_len": 2000
       },
       "note": "deferred is O(1)/shift (carry anchor+delta, append \u03c0); naive rebuild replays all deltas from the origin each step (O(k)/step). Both are exact; mismatches must be 0."
@@ -204,7 +204,7 @@
           "kernel_boundary_anchor": {
             "a": 0,
             "b": 4,
-            "kappa": 4,
+            "koppa": 4,
             "value": null
           }
         },
@@ -213,7 +213,7 @@
           "kernel_boundary_anchor": {
             "a": 0,
             "b": 9,
-            "kappa": 9,
+            "koppa": 9,
             "value": null
           }
         },
@@ -222,7 +222,7 @@
           "kernel_boundary_anchor": {
             "a": 0,
             "b": 40,
-            "kappa": 40,
+            "koppa": 40,
             "value": null
           }
         }
@@ -230,7 +230,7 @@
       "note": "DEC-JZ decrements exactly to zero and counts iterations; when final_counter == 0 the kernel takes the boundary branch (no division). The register is fixed-width: at 8 levels the value 100 is not representable and aliases to 4 (100 % 8), terminating in 4 iterations \u2014 so the register is the trigger only for values its width can hold, while the deferred pair carries the bigint."
     },
     "dynamic_crt": {
-      "kappa": 4000000000,
+      "koppa": 4000000000,
       "n_moduli": 14,
       "moduli": [
         3,
@@ -250,22 +250,22 @@
       ],
       "product_bits": 59,
       "product": 307444891294245705,
-      "full_recovers_kappa": true,
+      "full_recovers_koppa": true,
       "truncated_moduli": 9,
       "truncated_product": 3234846615,
       "truncated_recovers": 765153385,
-      "truncated_equals_kappa_mod_product": true,
-      "kappa_fits_u32": true,
+      "truncated_equals_koppa_mod_product": true,
+      "koppa_fits_u32": true,
       "note": "\u03ba is carried as residues over the VRE modulus set and recombined exactly iff the modulus product exceeds \u03ba; truncation yields \u03ba mod product, not \u03ba."
     },
     "falsifier": {
       "checks": {
         "F1_no_value_at_zero_denominator": true,
         "F2_provenance_append_only": true,
-        "F3_kappa_retained_across_boundary": true,
+        "F3_koppa_retained_across_boundary": true,
         "F4_control_0_over_0_distinct": true,
         "F5_control_decjz_trigger_specific": true,
-        "F6_control_crt_truncation_loses_kappa": true
+        "F6_control_crt_truncation_loses_koppa": true
       },
       "all_pass": true,
       "failures": [],
@@ -281,10 +281,10 @@
       "checks": {
         "F1_no_value_at_zero_denominator": true,
         "F2_provenance_append_only": true,
-        "F3_kappa_retained_across_boundary": true,
+        "F3_koppa_retained_across_boundary": true,
         "F4_control_0_over_0_distinct": true,
         "F5_control_decjz_trigger_specific": true,
-        "F6_control_crt_truncation_loses_kappa": true
+        "F6_control_crt_truncation_loses_koppa": true
       },
       "all_pass": true,
       "failures": [],

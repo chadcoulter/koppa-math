@@ -38,7 +38,7 @@ check, so all five runners must agree.
 - **Float ops** (`build_increment`, `variance`, `rmse`, `first_difference_noise_var`,
   `collapse_vs_anchor`, `cost_of_discarding`, `collapse_identity_demo`,
   `saturation_demo`) use IEEE doubles, mirroring the formulas in
-  `kappa_core/retention.py`; the deterministic simulation uses a BigInt SplitMix64
+  `koppa_core/retention.py`; the deterministic simulation uses a BigInt SplitMix64
   + Box-Muller with the same sequence as the other runners. They are compared
   within each case's tolerance (`1e-9` relative), matching the other runners.
 - The comparator is structural (exact for rational literals/bools/strings, tolerant

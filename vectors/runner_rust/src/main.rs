@@ -252,12 +252,13 @@ fn run_op(op: &str, args: &[Value]) -> Value {
             let (q, r) = div_anchor(ai(0), ai(1));
             json!(ai(0) == ai(1) * q + r)
         }
-        "one_over_zero_dx" => json!({ "q": 0, "r": ai(0), "kappa": ai(1) }),
-        "zero_over_zero_dx" => json!({ "q": 0, "r": 0, "kappa": ai(0) }),
+        "one_over_zero_dx" => json!({ "q": 0, "r": ai(0), "koppa": ai(1) }),
+        "zero_over_zero_dx" => json!({ "q": 0, "r": 0, "koppa": ai(0) }),
         "division_identity_at_zero" => json!(ai(0) == 0 * 0 + ai(0)),
         "one_over_zero_injective" => json!(ai(0) == ai(1)),
-        "kappa_distinguished" => json!(ai(2) != ai(3)),
-        "nonzero_kappa_is_not_collapsed" => json!(true),
+        "koppa_distinguished" => json!(ai(2) != ai(3)),
+        // not collapsed iff the anchor retains r or koppa (what collapse discards)
+        "nonzero_koppa_is_not_collapsed" => json!(ai(1) != 0 || ai(2) != 0),
         "collapse_recombines_exact" => {
             let (q, r) = div_anchor(ai(0), ai(1));
             json!(ai(0) == q * ai(1) + r)
@@ -318,8 +319,8 @@ fn run_op(op: &str, args: &[Value]) -> Value {
             json!({
                 "q": q,
                 "r": rj(r),
-                "kappa_floor": rj(r),
-                "kappa_ceil": rj(r - d),
+                "koppa_floor": rj(r),
+                "koppa_ceil": rj(r - d),
                 "tie": r == d / Rational64::new(2, 1),
             })
         }

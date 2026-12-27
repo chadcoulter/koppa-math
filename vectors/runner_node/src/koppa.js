@@ -51,10 +51,10 @@ function divAnchor(a, b) {
   const q = floorDivInt(a, b);
   return { q, r: a - q * b };
 }
-function anchorSplit(v, d) { // v,d rationals; -> {q, r, kappa_floor, kappa_ceil, tie}
+function anchorSplit(v, d) { // v,d rationals; -> {q, r, koppa_floor, koppa_ceil, tie}
   const q = rfloor(rdiv(v, d));
   const r = rsub(v, rmul(rint(q), d));
-  return { q, r, kappa_floor: r, kappa_ceil: rsub(r, d), tie: req(r, rdiv(d, rint(2n))) };
+  return { q, r, koppa_floor: r, koppa_ceil: rsub(r, d), tie: req(r, rdiv(d, rint(2n))) };
 }
 
 // ---------------- SplitMix64 + Box-Muller (float retention sim) ----------------
@@ -239,12 +239,12 @@ function runOp(op, args) {
     // anchor
     case "div_anchor": { const { q, r } = divAnchor(args[0], args[1]); return { q: Number(q), r: Number(r) }; }
     case "division_identity": { const { q, r } = divAnchor(args[0], args[1]); return B(args[0]) === B(args[1]) * q + r; }
-    case "one_over_zero_dx": return { q: 0, r: args[0], kappa: args[1] };
-    case "zero_over_zero_dx": return { q: 0, r: 0, kappa: args[0] };
+    case "one_over_zero_dx": return { q: 0, r: args[0], koppa: args[1] };
+    case "zero_over_zero_dx": return { q: 0, r: 0, koppa: args[0] };
     case "division_identity_at_zero": return true; // n == 0*0 + n
     case "one_over_zero_injective": return args[0] === args[1];
-    case "kappa_distinguished": return args[2] !== args[3];
-    case "nonzero_kappa_is_not_collapsed": return true;
+    case "koppa_distinguished": return args[2] !== args[3];
+    case "nonzero_koppa_is_not_collapsed": return args[1] !== 0 || args[2] !== 0;  // retains r or koppa
     case "collapse_recombines_exact": { const { q, r } = divAnchor(args[0], args[1]); return B(args[0]) === q * B(args[1]) + r; }
     // zeros
     case "resolve_typed": {
@@ -278,7 +278,7 @@ function runOp(op, args) {
       const v = norm(B(args[0]), B(args[1]));
       const d = norm(B(args[2]), B(args[3]));
       const s = anchorSplit(v, d);
-      return { q: Number(s.q), r: ratLit(s.r), kappa_floor: ratLit(s.kappa_floor), kappa_ceil: ratLit(s.kappa_ceil), tie: s.tie };
+      return { q: Number(s.q), r: ratLit(s.r), koppa_floor: ratLit(s.koppa_floor), koppa_ceil: ratLit(s.koppa_ceil), tie: s.tie };
     }
     case "anchor_split_recombines": {
       const v = norm(B(args[0]), B(args[1]));

@@ -54,15 +54,15 @@ def is_bad(x):
 
 # --------------------------------------------------------------------------
 # Deferred rational: value r = b/a when a != 0; a == 0 is the anchored 0dx
-# state that retains the remainder b and a kappa boundary tag.
+# state that retains the remainder b and a koppa boundary tag.
 # --------------------------------------------------------------------------
 class Deferred:
-    __slots__ = ("a", "b", "kappa")
+    __slots__ = ("a", "b", "koppa")
 
-    def __init__(self, a, b, kappa=None):
+    def __init__(self, a, b, koppa=None):
         self.a = a
         self.b = b
-        self.kappa = kappa
+        self.koppa = koppa
 
     @property
     def boundary(self):
@@ -102,19 +102,19 @@ class Deferred:
     def __add__(self, o):
         # b1/a1 + b2/a2 = (b1*a2 + b2*a1) / (a1*a2)
         return Deferred(self.a * o.a, self.a * o.b + o.a * self.b,
-                        self.kappa if self.a == 0 or o.a == 0 else None)
+                        self.koppa if self.a == 0 or o.a == 0 else None)
 
     def __mul__(self, o):
         return Deferred(self.a * o.a, self.b * o.b,
-                        self.kappa if self.a == 0 or o.a == 0 else None)
+                        self.koppa if self.a == 0 or o.a == 0 else None)
 
     def recip(self):
-        """1 / (b/a) = a/b via the total-division anchor: b == 0 -> (0, a, kappa)."""
+        """1 / (b/a) = a/b via the total-division anchor: b == 0 -> (0, a, koppa)."""
         return Deferred(self.b, self.a, self.a if self.b == 0 else None)
 
     def shift(self, da, db):
-        """Time/dynamics shift: anchor (a,b) -> (a+da, b+db), kappa retained."""
-        return Deferred(self.a + da, self.b + db, self.kappa)
+        """Time/dynamics shift: anchor (a,b) -> (a+da, b+db), koppa retained."""
+        return Deferred(self.a + da, self.b + db, self.koppa)
 
     def delta(self, da, db):
         """r' - r = (a*db - b*da) / (a*(a+da)), exact, no division by a+da."""
@@ -123,7 +123,7 @@ class Deferred:
         return Deferred(den, num, num if den == 0 else None)
 
     def __repr__(self):
-        return f"Deferred(a={self.a}, b={self.b}, kappa={self.kappa})"
+        return f"Deferred(a={self.a}, b={self.b}, koppa={self.koppa})"
 
 
 def deferred_normalize(scores):
@@ -143,7 +143,7 @@ def deferred_normalize(scores):
     for p in pairs:
         total = total + p          # deferred add: (a1*a2, a1*b2 + a2*b1)
     if total.a == 0:
-        total.kappa = "zero_denominator"
+        total.koppa = "zero_denominator"
     # total = B/A;  p_i = (b_i/a_i) / (B/A) = (b_i*A) / (a_i*B), deferred.
     # A zero TOTAL (B == 0) makes every denominator a_i*B == 0 -> 0dx with the
     # numerator b_i*A retained, not a silent zero.
@@ -182,7 +182,7 @@ def demo_d1():
         total, deferred = deferred_normalize(scores)
         if total_exact == 0:
             # exact arithmetic has no value here (ZeroDivisionError); the correct
-            # baseline is rejection, and the deferred state is 0dx + kappa
+            # baseline is rejection, and the deferred state is 0dx + koppa
             exact = None
             deferred_err = None
             deferred_state = "0dx"
@@ -200,7 +200,7 @@ def demo_d1():
                 "f32_nonfinite_count": sum(1 for v in f32 if is_bad(v)),
                 "boundary": {"quotient": 0,
                              "remainder_kept": [str(p.b) for p in deferred],
-                             "kappa_retained": [p.kappa for p in deferred],
+                             "koppa_retained": [p.koppa for p in deferred],
                              "value_at_boundary": [p.resolve(policy="reject") for p in deferred]},
             }
             continue
@@ -386,19 +386,19 @@ def ce_deferred(logits, t, mask=None):
     live = [v for v in zz if v != -math.inf]
     if not live:
         return {"loss": None, "grad": None, "state": "0dx",
-                "kappa": ["zero_denominator"] * len(zz),
+                "koppa": ["zero_denominator"] * len(zz),
                 "per_class": [],
                 "note": "T=0: quotient 0, remainder retained, policy skips sample"}
     lse = logsumexp(live)
     denom = sum(math.exp(v - lse) for v in live)   # stable: each term <= 1
     loss = lse - zz[t]
-    probs, kappas, pairs, per_class = [], [], [], []
+    probs, koppas, pairs, per_class = [], [], [], []
     for v in zz:
         if v == -math.inf:
             probs.append(None)
-            kappas.append("impossible")
+            koppas.append("impossible")
             pairs.append(Deferred(1, 0, "impossible"))      # 1/0dx anchor (q,r)=(0,1)
-            per_class.append({"kappa": "impossible", "log_score": None,
+            per_class.append({"koppa": "impossible", "log_score": None,
                               "deferred_pair": str(pairs[-1])})
             continue
         w = math.exp(v - lse)
@@ -406,17 +406,17 @@ def ce_deferred(logits, t, mask=None):
         if w == 0.0:
             # genuine underflow: the float32 tensor has 0.0 and no memory of ls
             probs.append(None)
-            kappas.append("underflow")
+            koppas.append("underflow")
             pairs.append(Deferred(denom, 0.0, "underflow"))
         else:
             probs.append(w)
-            kappas.append("ok")
+            koppas.append("ok")
             pairs.append(Deferred(denom, w))
-        per_class.append({"kappa": kappas[-1], "log_score": ls,
+        per_class.append({"koppa": koppas[-1], "log_score": ls,
                           "deferred_pair": str(pairs[-1])})
     grad = [(probs[i] if probs[i] is not None else 0.0) - (1.0 if i == t else 0.0)
             for i in range(len(probs))]
-    return {"loss": loss, "grad": grad, "state": "ok", "kappa": kappas,
+    return {"loss": loss, "grad": grad, "state": "ok", "koppa": koppas,
             "pairs": [str(p) for p in pairs], "per_class": per_class}
 
 
@@ -445,7 +445,7 @@ def demo_d3():
             "logsumexp_state": lse_state,
             "deferred_loss": dfr["loss"],
             "deferred_state": dfr["state"],
-            "deferred_kappa": dfr["kappa"],
+            "deferred_koppa": dfr["koppa"],
             "deferred_per_class": dfr.get("per_class"),
             "deferred_grad_finite": all(not is_bad(g) for g in dfr["grad"]) if dfr["grad"] else None,
             "deferred_pairs": dfr.get("pairs"),
@@ -591,7 +591,7 @@ def controls():
     # F1: no numeric value is ever returned at a == 0
     bad = 0
     for n in range(-5, 6):
-        d = Deferred(0, n, kappa=n)
+        d = Deferred(0, n, koppa=n)
         if d.value() is not None:
             bad += 1
         if d.quotient() != 0 or d.remainder() != n:
@@ -655,11 +655,11 @@ def controls():
                 ok_shift = False
     checks["F4_anchor_shift_bit_exact"] = ok_shift
 
-    # F5: a zero total makes every probability a 0dx with kappa set, not a number
+    # F5: a zero total makes every probability a 0dx with koppa set, not a number
     total, deferred = deferred_normalize([Fraction(1), Fraction(-1)])
-    checks["F5_zero_total_is_0dx_with_kappa"] = (
+    checks["F5_zero_total_is_0dx_with_koppa"] = (
         total.b == 0
-        and all(p.a == 0 and p.kappa == "zero_denominator" for p in deferred)
+        and all(p.a == 0 and p.koppa == "zero_denominator" for p in deferred)
         and all(p.resolve(policy="reject") is None for p in deferred)
         and all(p.quotient() == 0 for p in deferred)
         and all(p.remainder() == p.b for p in deferred))
@@ -698,7 +698,7 @@ def main():
         if r["boundary"]:
             b = r["boundary"]
             print(f"      0dx: quotient={b['quotient']} remainder_kept={b['remainder_kept']} "
-                  f"kappa={b['kappa_retained']} value={b['value_at_boundary']}")
+                  f"koppa={b['koppa_retained']} value={b['value_at_boundary']}")
 
     print("\n[D2] Softmax: deferred anchor vs float32 naive vs logsumexp recompute")
     print("  (max abs error vs 60-digit Decimal reference; 'nan' = non-finite probs)")
@@ -720,7 +720,7 @@ def main():
               f"f32unmasked={r['f32_naive_unmasked_loss']!s:>8} badgrad={r['f32_naive_nonfinite_grad']} | "
               f"lse={r['logsumexp_loss']!s:>10} ({r['logsumexp_state']}) | "
               f"deferred={r['deferred_loss']!s:>10} state={r['deferred_state']} "
-              f"kappa={r['deferred_kappa']}")
+              f"koppa={r['deferred_koppa']}")
 
     print("\n[D4] Tiny training loop (180 standardized samples, 4 classes, 120 epochs)")
     print("    + 14-sample unnormalized stress batch at inference")

@@ -17,7 +17,7 @@ Decomposition (koppa triple)
 ---------------------------
     quotient  q = C x                 (increments; the primary signal the collapse keeps)
     remainder r = mean(x)             (level; lies in ker C, i.e. the retained part)
-    kappa     = (anchor scale d, anchor position t0, reference zero)
+    koppa     = (anchor scale d, anchor position t0, reference zero)
 
 Extraction from the triple
 -------------------------
@@ -29,7 +29,7 @@ Baseline (correct, not a strawman): discard the remainder -> fit the quotient on
 force the level to 0.  Competent at the slope, exactly blind to b.
 
 Two more routes:
-  division anchor   x = q*d + n, |n| <= d/2, kappa = (d, reference)
+  division anchor   x = q*d + n, |n| <= d/2, koppa = (d, reference)
   ratio numerator   y = (x_i - x_ref)/d; numerator carries b_i - b_ref
 
 Pure stdlib, fixed seed, deterministic. Writes N2_measured.json, exit 0.
@@ -152,7 +152,7 @@ def estimator_remainder(x, t0=0.0):
     level = r - slope * (tbar - t0)
     return {"slope": slope, "remainder": r, "level": level, "b_hat": level,
             "anchor_t0": t0, "var_factor": anchor_variance(n, t0),
-            "mode": "remainder retained (quotient + remainder + kappa)"}
+            "mode": "remainder retained (quotient + remainder + koppa)"}
 
 
 # ---------------------------------------------------------------------------
@@ -279,7 +279,7 @@ def e2_accuracy_vs_n():
         "b": b,
         "sigma": sigma,
         "reps_per_n": reps,
-        "note": "The centroid row targets L = b + a*tbar, not b: the raw remainder is the level at the record centroid. Both are legitimate parameters; which one you need is set by kappa's anchor position.",
+        "note": "The centroid row targets L = b + a*tbar, not b: the raw remainder is the level at the record centroid. Both are legitimate parameters; which one you need is set by koppa's anchor position.",
         "rows": rows,
     }
 
@@ -542,14 +542,14 @@ def main():
     out = {
         "application": {
             "title": "Remainder as information carrier: recovering a buried offset from the division-anchor remainder / quotient-rule numerator",
-            "what_it_is": "A simulation prototype of x_t = b + a*t + eta_t decomposed into a quotient (zero-mean part kept by differencing), a remainder (level in ker C), and a kappa anchor datum (scale d, anchor position t0, reference zero). Two extra routes: a division anchor x = q*d + n and a quotient-rule numerator y = (x_i - x_ref)/d. It measures what the remainder recovers about the buried offset b and where identifiability stops.",
+            "what_it_is": "A simulation prototype of x_t = b + a*t + eta_t decomposed into a quotient (zero-mean part kept by differencing), a remainder (level in ker C), and a koppa anchor datum (scale d, anchor position t0, reference zero). Two extra routes: a division anchor x = q*d + n and a quotient-rule numerator y = (x_i - x_ref)/d. It measures what the remainder recovers about the buried offset b and where identifiability stops.",
             "what_it_is_not": "Simulation only: not a hardware, calibration, or throughput result. The remainder estimator is ordinary OLS with an intercept; the contribution is the representation, the typed anchor/provenance, and the non-closure rules, not a new statistic.",
         },
         "end_user": "Signal/estimator designer or measurement analyst who must recover a buried parameter (additive offset, zero-boundary numerator, or scale) from a differential/increment record carrying signal and noise, and who needs to know when that parameter is identifiable and when to report a bracket or leave it open.",
         "use_cases": [
             {"id": "UC1", "name": "Level/offset lost by differencing",
              "situation": "A record with a constant offset b and a trend; an analyst collapses to increments to kill drift.",
-             "what_koppa_does": "Retains the remainder mean(x) as a typed level with anchor kappa, so b is estimable while the quotient still gives the slope.",
+             "what_koppa_does": "Retains the remainder mean(x) as a typed level with anchor koppa, so b is estimable while the quotient still gives the slope.",
              "falsified_if": "Remainder error does not scale as sigma/sqrt(n) with the anchor-position factor, or the collapse error is not exactly |b|."},
             {"id": "UC2", "name": "Division-anchor remainder",
              "situation": "Readings are normalized by a known anchor d; quotient q and remainder n are both available.",
@@ -572,14 +572,14 @@ def main():
         },
         "measured": {},
         "demo_path": "python3 n2_prototype.py  (writes N2_measured.json, exit 0). Read measured.E1 for exact invariance of the collapsed quotient to b; E2 for RMSE ~ sigma/sqrt(n) with the anchor-position factor vs exactly |b|; E3 for exact (q,n) recovery, the d/2 truncation bound, the mod-d limit, signed zero and tie-rule edges; E4 for shared vs independent zero bias floors and the structure-mismatch leak; E5 for rank 1/nullity 1 underdetermination; E6 for the b=0 false-positive rate and resolvability; E7 for the common-mode bias floor and nominal coverage collapse.",
-        "bottom_line": "In a record where dx carries signal and noise, the retained remainder is a real information carrier for the buried offset: the collapsed baseline is exactly blind to b (quotient invariant to b to machine precision, level error exactly |b|, not shrinking with n), while the remainder estimator recovers b with error scaling as sigma/sqrt(n) times an anchor-position factor. The gain is representational and operational, not a new statistic: the koppa form makes the level a first-class, typed, provenance-tagged quantity with an explicit kappa, and turns the two failure modes (missing anchor, independent zeros) into non-closure (rank/nullity, bias floor, bracket) instead of a fabricated point. Under a constant common-mode term the remainder is biased by that term and the iid bracket collapses to ~0% coverage, so the extraction is only as good as the noise model it is conditioned on.",
+        "bottom_line": "In a record where dx carries signal and noise, the retained remainder is a real information carrier for the buried offset: the collapsed baseline is exactly blind to b (quotient invariant to b to machine precision, level error exactly |b|, not shrinking with n), while the remainder estimator recovers b with error scaling as sigma/sqrt(n) times an anchor-position factor. The gain is representational and operational, not a new statistic: the koppa form makes the level a first-class, typed, provenance-tagged quantity with an explicit koppa, and turns the two failure modes (missing anchor, independent zeros) into non-closure (rank/nullity, bias floor, bracket) instead of a fabricated point. Under a constant common-mode term the remainder is biased by that term and the iid bracket collapses to ~0% coverage, so the extraction is only as good as the noise model it is conditioned on.",
         "falsifier": "A measurement where the remainder extraction does NOT recover b, or fabricates it, outside its conditions: (a) a constant/common-mode offset or a structured noise term omitted from the model biases the level by that term while the iid bracket stays narrow (coverage ~0%); (b) independent zeros make the quotient-rule numerator return b - b_ref, an error floor no amount of n removes; (c) with only a differential channel and two actors, any reported point for (b1, b2) is fabricated because the design matrix has rank 1/nullity 1; (d) at b=0 the remainder is pure noise and ~5% of records report a nonzero offset, so one realization is not evidence; (e) a benchmark that tests only b=0 cannot distinguish koppa from the collapse baseline, because the baseline also returns 0 there. A valid positive result requires b != 0, a pinned noise model, a pinned anchor/tie/zero convention, and a bracket that contains the truth.",
     }
 
     m = {}
     m["setup"] = {
         "model": "x_t = b + a*t + eta_t, eta ~ N(0, sigma^2) iid",
-        "decomposition": "quotient q = C x (increments); remainder r = mean(x) in ker C; kappa = (anchor scale d, anchor position t0, reference zero)",
+        "decomposition": "quotient q = C x (increments); remainder r = mean(x) in ker C; koppa = (anchor scale d, anchor position t0, reference zero)",
         "C_kernel": "ker C = span{1}; b is annihilated by differencing",
         "extraction": "level at anchor t0: b_hat = r - slope*(t0 - tbar); variance factor 1/n + (t0-tbar)^2/Sxx",
         "seed": SEED,

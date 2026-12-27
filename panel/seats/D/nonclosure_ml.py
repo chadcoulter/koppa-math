@@ -56,18 +56,18 @@ def classify(i, core, logits, mask):
     """Per-class local closure state. Boundary = definite non-value + relation."""
     if (not mask[i]) or logits[i] == -math.inf:
         return {"kind": "impossible", "value": 0.0, "log_score": None,
-                "kappa": "impossible", "reason": "masked / -inf: excluded by the row definition"}
+                "koppa": "impossible", "reason": "masked / -inf: excluded by the row definition"}
     if core["status"] == "0dx":
         return {"kind": "zero_total", "value": None, "log_score": None,
-                "kappa": "zero_denominator", "reason": "T=0: quotient 0, no number"}
+                "koppa": "zero_denominator", "reason": "T=0: quotient 0, no number"}
     ls = core["centered"][i] - math.log(core["B"])
     if core["w"][i] == 0.0:
         # exp underflowed to 0 in the tensor, but z_i - lse is retained:
         # the boundary is "quotient 0, remainder (log-score) retained".
         return {"kind": "underflow", "value": 0.0, "log_score": ls,
-                "kappa": "underflow", "reason": "w_i==0 in float; exact mass nonzero"}
+                "koppa": "underflow", "reason": "w_i==0 in float; exact mass nonzero"}
     return {"kind": "closed", "value": core["w"][i] / core["B"], "log_score": ls,
-            "kappa": "ok", "reason": "resolved scalar"}
+            "koppa": "ok", "reason": "resolved scalar"}
 
 
 def _h(*parts):
@@ -177,7 +177,7 @@ def recompute_row(logits, mask, t, stigmas, epoch, mode="anchor", offset=0.0,
         else:
             resumed.append(i)
             classes[i] = {"kind": st.kind, "value": st.value,
-                          "log_score": st.log_score, "kappa": st.kind,
+                          "log_score": st.log_score, "koppa": st.kind,
                           "reason": "reused stigma", "pair": None}
 
     grad = [(0.0 if classes[i]["value"] is None else classes[i]["value"])
@@ -543,7 +543,7 @@ def main():
     all_pass = all(checks.values())
 
     out = {
-        "application": "Partially-closed deferred norm/softmax/CE with a stigma (marker) for recomputation: per-class kappa (ok / underflow / impossible / zero_denominator) records each scope's partial closure, and recomputation resumes scopes whose input fingerprint still matches while re-opening boundaries and changed inputs; only a fully closed root blocks re-opening by default.",
+        "application": "Partially-closed deferred norm/softmax/CE with a stigma (marker) for recomputation: per-class koppa (ok / underflow / impossible / zero_denominator) records each scope's partial closure, and recomputation resumes scopes whose input fingerprint still matches while re-opening boundaries and changed inputs; only a fully closed root blocks re-opening by default.",
         "end_user": "ML engineer who owns softmax/cross-entropy code with masked, impossible, underflowing or unnormalized logits and needs to know which classes are numerically open, keep the retained log-score, and resume cheaply after a logit shift without silently fabricating closed values.",
         "use_cases": [
             "Resume a partially closed softmax row after a global logit/bias shift (checkpoint offset, temperature, calibration constant) kept as a separate scalar, with zero per-class recomputation and bit-exact probabilities",
@@ -571,7 +571,7 @@ def main():
             "how_measured": "Single run of python3 nonclosure_ml.py; the prior prototype is imported unchanged (ml_deferred_ml.py) and its measured.json is quoted verbatim in prior_preserved. Costs are single-machine CPython wall time, comparative only.",
         },
         "demo_path": "seats/D/nonclosure_ml.py (run: python3 nonclosure_ml.py; exits 0)",
-        "bottom_line": "Non-closure changes the deliverable from 'a probability vector' to 'a partially closed row with a stigma': per-class kappa records ok / underflow (value 0.0, log-score retained) / impossible / zero_denominator, so a row can be partially closed and still resumable. Keeping the global shift as a separate offset means every scope resumes with zero exp/log/div and bit-exact probabilities and the correct finite loss, because the offset cancels analytically; baking the shift into the logits reopens everything, loses the small offsets to cancellation and fabricates closed 1/3 values (max err 0.6667) with no boundary left to audit. A change to one base logit reopens all live classes because B is shared — partial closure helps only for changes that miss the shared normalizer (offset changes, zero-mass exclusion toggles). Masking a nonzero-mass class changes B and must reopen all live classes; masking a zero-mass class leaves B unchanged and resumes the rest. Closure of boundary classes is NOT required for the loss or grad: the loss needs only the normalizer and the true log-score and is bit-identical with boundaries left open. Only a fully closed root (all classes closed, T>0) blocks re-opening by default; force-reopen still returns the same value. Cost honesty: the offset resume does zero exp/log/div but pays per-scope fingerprinting, so in pure CPython it is ~3x slower per row at K=64–2048 (offset/full ≈ 0.31–0.36, stable across K) — the stigma's measured win is zero useful work plus auditable partial state, not wall-clock speed; the prior D2 443x is the bare O(1) anchor shift without stigma bookkeeping.",
+        "bottom_line": "Non-closure changes the deliverable from 'a probability vector' to 'a partially closed row with a stigma': per-class koppa records ok / underflow (value 0.0, log-score retained) / impossible / zero_denominator, so a row can be partially closed and still resumable. Keeping the global shift as a separate offset means every scope resumes with zero exp/log/div and bit-exact probabilities and the correct finite loss, because the offset cancels analytically; baking the shift into the logits reopens everything, loses the small offsets to cancellation and fabricates closed 1/3 values (max err 0.6667) with no boundary left to audit. A change to one base logit reopens all live classes because B is shared — partial closure helps only for changes that miss the shared normalizer (offset changes, zero-mass exclusion toggles). Masking a nonzero-mass class changes B and must reopen all live classes; masking a zero-mass class leaves B unchanged and resumes the rest. Closure of boundary classes is NOT required for the loss or grad: the loss needs only the normalizer and the true log-score and is bit-identical with boundaries left open. Only a fully closed root (all classes closed, T>0) blocks re-opening by default; force-reopen still returns the same value. Cost honesty: the offset resume does zero exp/log/div but pays per-scope fingerprinting, so in pure CPython it is ~3x slower per row at K=64–2048 (offset/full ≈ 0.31–0.36, stable across K) — the stigma's measured win is zero useful work plus auditable partial state, not wall-clock speed; the prior D2 443x is the bare O(1) anchor shift without stigma bookkeeping.",
         "falsifier": {
             "what_could_fail": "If an offset-only resume under a 1e30 shift changed any probability, log-score or the loss, or reopened any scope; if the baked shift still showed a boundary at 1e30 (which would make the 'erased boundary' point vacuous); if a single-base-logit change failed to reopen the shared normalizer's classes; if masking a nonzero-mass class failed to reopen all live classes; if masking a zero-mass class reopened classes whose values are bit-identical; if a T=0 row returned a number instead of 0dx; if the loss/grad changed when boundaries were left unresolved; or if a fully closed row reopened on unchanged inputs or returned a different value when forced.",
             "control_that_must_fire": "P3 must fire: the baked 1e30 shift must show NO boundary and a max prob error > 1e-3. P1 must pass: offset-only resume must be bit-exact with zero reopened scopes and zero exp/log/div. P2/P4/P6 must fire: baked shift, one-logit change and nonzero-mass mask toggle all reopen every live class. P5 must pass: zero-mass mask toggle resumes the other live classes with bit-identical values. P7 must pass: T=0 is 0dx with a None loss. P8 must pass: loss and grad bit-identical with boundaries open. P9 must pass: a fully closed row reopens nothing on unchanged inputs and still returns the same value when forced.",

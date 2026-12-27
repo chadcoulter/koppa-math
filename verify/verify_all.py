@@ -11,14 +11,14 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from koppa_extension.core import (
+from extensions.core import (
     division_identity, koppa_distinguished, resolve_typed, Prov,
     four_states_demo, collapse_identity_demo, min_norm_zero_fiber,
 )
-from koppa_extension.extensions.retention_schema.retention_schema import schema as e2_schema
-from koppa_extension.extensions.inspan.inspan import demo as e12_demo
-from koppa_extension.extensions.koppa_origin.koppa_origin import schema as e1_schema
-from koppa_extension.extensions.koppa_origin.koppa_field import schema as e1_field_schema
+from extensions.extensions.retention_schema.retention_schema import schema as e2_schema
+from extensions.extensions.inspan.inspan import demo as e12_demo
+from koppa_origin.koppa_origin import schema as e1_schema
+from koppa_origin.koppa_field import schema as e1_field_schema
 
 
 def _check(name, cond, detail=""):
