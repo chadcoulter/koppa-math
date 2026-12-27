@@ -1,15 +1,15 @@
 import Init
 
 /-!
-# Kappa core library — the anchoring math, consolidated and kernel-checked
+# Koppa core library — the anchoring math, consolidated and kernel-checked
 
 Lean 4.36 core only (no Mathlib, no `sorry`, no `axiom`). This is the core the
-Python `kappa_core` library exposes: the anchored value (q, r, kappa), the division
+Python `koppa_core` library exposes: the anchored value (q, r, koppa), the division
 anchor at zero, typed zero provenance (vs value-keyed conflation), and non-closure
 (the four states, brackets vs points, null directions / min-norm erasure).
 
 Sections:
-A. Division anchor and the anchored value (q,r,kappa) — retention vs collapse.
+A. Division anchor and the anchored value (q,r,koppa) — retention vs collapse.
 B. Typed zero provenance vs value-keyed keys; intrinsic/inherited source; signed zero.
 C. Non-closure: four states; a null direction is invisible to the observation;
    min-norm erases the true null value; a bracket (non-singleton) vs inconsistent
@@ -41,49 +41,49 @@ theorem anchor_zero_injective {a c : Nat} (h : divAnchor a 0 = divAnchor c 0) : 
   have h' : (0, a) = (0, c) := by rw [divAnchor_zero a, divAnchor_zero c] at h; exact h
   exact congrArg Prod.snd h'
 
-/-- The anchored value (q, r, kappa). -/
-structure Kappa where
+/-- The anchored value (q, r, koppa). -/
+structure Koppa where
   q : Int
   r : Int
-  kappa : Int
+  koppa : Int
   deriving DecidableEq
 
 /-- 1/0dx: quotient collapses to 0, the numerator n is retained in r. -/
-def oneOverZero (n kappa : Int) : Kappa := { q := 0, r := n, kappa := kappa }
+def oneOverZero (n koppa : Int) : Koppa := { q := 0, r := n, koppa := koppa }
 
 /-- 0/0dx: indeterminate; the remainder carries no numerator information. -/
-def zeroOverZero (kappa : Int) : Kappa := { q := 0, r := 0, kappa := kappa }
+def zeroOverZero (koppa : Int) : Koppa := { q := 0, r := 0, koppa := koppa }
 
 /-- n = 0*0 + n: the remainder is the dividend at zero. -/
 theorem division_identity_at_zero (n : Int) : n = 0 * 0 + n := by omega
 
 /-- 1/0dx retains the numerator and collapses the quotient. -/
-theorem oneOverZero_retains (n kappa : Int) :
-    (oneOverZero n kappa).r = n ∧ (oneOverZero n kappa).q = 0 := ⟨rfl, rfl⟩
+theorem oneOverZero_retains (n koppa : Int) :
+    (oneOverZero n koppa).r = n ∧ (oneOverZero n koppa).q = 0 := ⟨rfl, rfl⟩
 
 /-- 0/0dx is distinct from n/0dx for n ≠ 0: the indeterminate zero has no remainder info. -/
-theorem zeroOverZero_ne_oneOverZero {n kappa : Int} (hn : n ≠ 0) :
-    zeroOverZero kappa ≠ oneOverZero n kappa := by
+theorem zeroOverZero_ne_oneOverZero {n koppa : Int} (hn : n ≠ 0) :
+    zeroOverZero koppa ≠ oneOverZero n koppa := by
   intro h
   have hr : (0 : Int) = n := by
-    have := congrArg Kappa.r h
+    have := congrArg Koppa.r h
     simpa [zeroOverZero, oneOverZero] using this
   exact hn hr.symm
 
-/-- 1/0dx is injective in the numerator (given retained kappa). -/
-theorem oneOverZero_injective {n m kappa : Int}
-    (h : oneOverZero n kappa = oneOverZero m kappa) : n = m := by
-  have := congrArg Kappa.r h
+/-- 1/0dx is injective in the numerator (given retained koppa). -/
+theorem oneOverZero_injective {n m koppa : Int}
+    (h : oneOverZero n koppa = oneOverZero m koppa) : n = m := by
+  have := congrArg Koppa.r h
   simpa [oneOverZero] using this
 
-/-- kappa is retained and distinguishes anchors: same (q,r), different kappa. -/
-theorem kappa_distinguished {q r k1 k2 : Int} (h : k1 ≠ k2) :
-    ({ q := q, r := r, kappa := k1 } : Kappa) ≠ { q := q, r := r, kappa := k2 } := by
+/-- koppa is retained and distinguishes anchors: same (q,r), different koppa. -/
+theorem koppa_distinguished {q r k1 k2 : Int} (h : k1 ≠ k2) :
+    ({ q := q, r := r, koppa := k1 } : Koppa) ≠ { q := q, r := r, koppa := k2 } := by
   intro heq
-  exact h (congrArg Kappa.kappa heq)
+  exact h (congrArg Koppa.koppa heq)
 
 /-- The anchored value recombines: q*d + r = a (the retention identity). -/
-theorem kappa_recombines (a b : Nat) :
+theorem koppa_recombines (a b : Nat) :
     (divAnchor a b).1 * b + (divAnchor a b).2 = a := by
   simp [divAnchor, divAnchor_identity]
 

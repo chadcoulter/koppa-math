@@ -1,16 +1,16 @@
-"""Core kappa math: the anchored value (q, r, kappa) and the division anchor.
+"""Core koppa math: the anchored value (q, r, koppa) and the division anchor.
 
 The anchored value keeps the sub-anchor part that a collapsed scalar discards:
 
     dx = q*d + r        q = quotient, r = retained remainder in [0, d),
-                       kappa = retained zero-boundary datum (signed anchor datum /
+                       koppa = retained zero-boundary datum (signed anchor datum /
                         provenance of the anchor)
 
 Collapse (C = q*d) discards r; by construction the collapse error equals RMS(r) and
 q*d + r reproduces dx exactly. At a zero divisor the division anchor is (0, a): the
 quotient collapses and the remainder retains a. 0/0dx = (0,0) is indeterminate;
-n/0dx = (0,n) retains n; 1/0dx is injective in n given kappa. kappa is retained and
-distinguishing: same (q,r) with different kappa are different anchors.
+n/0dx = (0,n) retains n; 1/0dx is injective in n given koppa. koppa is retained and
+distinguishing: same (q,r) with different koppa are different anchors.
 
 Exact integer/rational arithmetic (no floats) for the anchor core.
 """
@@ -23,7 +23,7 @@ from dataclasses import dataclass
 class Anchor:
     q: int      # quotient
     r: int      # retained remainder (0 <= r < d for d > 0)
-    kappa: int  # retained zero-boundary datum
+    koppa: int  # retained zero-boundary datum
 
     def recombine(self, d: int) -> int:
         """q*d + r, which reproduces the original value exactly."""
@@ -48,14 +48,14 @@ def division_identity(a: int, b: int) -> bool:
     return a == b * q + r
 
 
-def one_over_zero_dx(n: int, kappa: int) -> Anchor:
+def one_over_zero_dx(n: int, koppa: int) -> Anchor:
     """1/0dx: quotient collapses to 0, the numerator n is retained in r."""
-    return Anchor(0, n, kappa)
+    return Anchor(0, n, koppa)
 
 
-def zero_over_zero_dx(kappa: int) -> Anchor:
+def zero_over_zero_dx(koppa: int) -> Anchor:
     """0/0dx: indeterminate; the remainder carries no numerator information."""
-    return Anchor(0, 0, kappa)
+    return Anchor(0, 0, koppa)
 
 
 def division_identity_at_zero(n: int) -> bool:
@@ -63,20 +63,20 @@ def division_identity_at_zero(n: int) -> bool:
     return n == 0 * 0 + n
 
 
-def one_over_zero_injective(n1: int, n2: int, kappa: int) -> bool:
-    """1/0dx equality coincides with numerator equality (injective in n given kappa)."""
-    return one_over_zero_dx(n1, kappa) == one_over_zero_dx(n2, kappa)
+def one_over_zero_injective(n1: int, n2: int, koppa: int) -> bool:
+    """1/0dx equality coincides with numerator equality (injective in n given koppa)."""
+    return one_over_zero_dx(n1, koppa) == one_over_zero_dx(n2, koppa)
 
 
-def kappa_distinguished(q: int, r: int, k1: int, k2: int) -> bool:
-    """kappa is retained and distinguishes anchors: same (q,r), different kappa ->
-    different anchors (and equal kappa -> equal anchor)."""
+def koppa_distinguished(q: int, r: int, k1: int, k2: int) -> bool:
+    """koppa is retained and distinguishes anchors: same (q,r), different koppa ->
+    different anchors (and equal koppa -> equal anchor)."""
     return Anchor(q, r, k1) != Anchor(q, r, k2)
 
 
-def nonzero_kappa_is_not_collapsed(q: int, r: int, kappa: int) -> bool:
-    """An anchor with nonzero kappa is not the collapsed zero anchor (kappa = 0)."""
-    return Anchor(q, r, kappa) != Anchor(q, r, 0) or kappa == 0
+def nonzero_kooppa_is_not_collapsed(q: int, r: int, koppa: int) -> bool:
+    """An anchor with nonzero koppa is not the collapsed zero anchor (koppa = 0)."""
+    return Anchor(q, r, koppa) != Anchor(q, r, 0) or koppa == 0
 
 
 def collapse_recombines_exact(a: int, b: int) -> bool:
@@ -88,5 +88,5 @@ def collapse_recombines_exact(a: int, b: int) -> bool:
 __all__ = [
     "Anchor", "div_anchor", "division_identity", "one_over_zero_dx",
     "zero_over_zero_dx", "division_identity_at_zero", "one_over_zero_injective",
-    "kappa_distinguished", "nonzero_kappa_is_not_collapsed", "collapse_recombines_exact",
+    "koppa_distinguished", "nonzero_kooppa_not_collapsed", "collapse_recombines_exact",
 ]

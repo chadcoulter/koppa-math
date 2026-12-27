@@ -101,13 +101,13 @@ def test_anchor_law_correspondence() -> dict:
     
     SDT Law V (anchor law): the discrete anchor_split is the floor decomposition
     of the continuous quotient v/d:
-      q = floor(v/d), r = v - q*d ∈ [0, d), kappa_floor = r, kappa_ceil = r - d
+      q = floor(v/d), r = v - q*d ∈ [0, d), koppa_floor = r, koppa_ceil = r - d
     
     koppa-math core.anchor_split implements exactly this for integer/rational arithmetic.
     """
     results = []
     
-    # Test cases from kappa_origin.py _ANCHOR_CASES_FIXED + rationals
+    # Test cases from koppa_origin.py _ANCHOR_CASES_FIXED + rationals
     test_cases = [
         # (v_num, v_den, d_num, d_den) where d > 0
         (1, 2, 1, 2), (1, 4, 1, 2), (7, 1, 3, 1), (-7, 1, 3, 1), (0, 1, 5, 1),
@@ -174,7 +174,7 @@ class SDTZeroProvenance:
 
 class KoppaZeroProvenance:
     """
-    koppa-math κ origin dispatch (from kappa_origin.py):
+    koppa-math κ origin dispatch (from koppa_origin.py):
     - INHERITED_SHARED → cancels (ratio)
     - INHERITED_INDEPENDENT → indeterminate
     - INTRINSIC → indeterminate
@@ -228,17 +228,17 @@ def test_zero_provenance_correspondence() -> dict:
 # ============================================================
 
 @dataclass(frozen=True)
-class KappaO:
-    """koppa-math κ origin datum (from kappa_origin.py)."""
+class KoppaO:
+    """koppa-math κ origin datum (from koppa_origin.py)."""
     origin: Literal["intrinsic", "inherited_shared", "inherited_independent", "nonzero"]
     value: int
 
 
-def kappa_injective_by_origin(o1, v1, o2, v2) -> bool:
-    return (KappaO(o1, v1) == KappaO(o2, v2)) == (o1 == o2 and v1 == v2)
+def koppa_injective_by_origin(o1, v1, o2, v2) -> bool:
+    return (KoppaO(o1, v1) == KoppaO(o2, v2)) == (o1 == o2 and v1 == v2)
 
 
-def test_kappa_vs_sdt_hierarchy() -> dict:
+def test_koppa_vs_sdt_hierarchy() -> dict:
     """
     Test: Can κ origin algebra model SDT's ϟ-hierarchy across 22 orders of magnitude?
     
@@ -261,7 +261,7 @@ def test_kappa_vs_sdt_hierarchy() -> dict:
     # ϟ > 1 (outside) → NONZERO (retained value)
     # Ratios of ϟ across bodies → INHERITED_SHARED (shared cancellation)
     
-    sdt_to_kappa: dict[str, tuple[Origin, int]] = {
+    sdt_to_koppa: dict[str, tuple[Origin, int]] = {
         "proton": ("intrinsic", 0),           # ϟ=0.5464 < 1, inside c-boundary
         "hydrogen": ("nonzero", 137),         # ϟ=1/α ≈ 137, exact rational
         "earth": ("nonzero", 37848),
@@ -270,8 +270,8 @@ def test_kappa_vs_sdt_hierarchy() -> dict:
     }
     
     # Verify injectivity: different bodies have different (origin, value)
-    kappa_objects = [KappaO(orig, val) for orig, val in sdt_to_kappa.values()]
-    injective = len(set(kappa_objects)) == len(kappa_objects)
+    koppa_objects = [KoppaO(orig, val) for orig, val in sdt_to_koppa.values()]
+    injective = len(set(koppa_objects)) == len(koppa_objects)
     
     # Test order: ϟ order should match κ order (origin rank then value)
     _ORIGIN_RANK = {
@@ -281,19 +281,19 @@ def test_kappa_vs_sdt_hierarchy() -> dict:
         "nonzero": 3,
     }
     
-    def kappa_key(k: KappaO):
+    def koppa_key(k: KoppaO):
         return (_ORIGIN_RANK[k.origin], k.value)
     
     # proton (intrinsic, 0) < all nonzero
-    proton_k = KappaO("intrinsic", 0)
-    hydrogen_k = KappaO("nonzero", 137)
-    order_correct = kappa_key(proton_k) < kappa_key(hydrogen_k)
+    proton_k = KoppaO("intrinsic", 0)
+    hydrogen_k = KoppaO("nonzero", 137)
+    order_correct = koppa_key(proton_k) < koppa_key(hydrogen_k)
     
     return {
-        "test": "kappa_vs_sdt_hierarchy",
+        "test": "koppa_vs_sdt_hierarchy",
         "injective": injective,
         "order_correct": order_correct,
-        "mapping": sdt_to_kappa,
+        "mapping": sdt_to_koppa,
         "note": "ϟ < 1 maps to intrinsic (boundary); ϟ > 1 maps to nonzero (retained). "
                 "Full ℚ field on determinate κ allows exact ϟ ratios."
     }
@@ -402,7 +402,7 @@ def schema() -> dict:
     return {
         "anchor_law_correspondence": test_anchor_law_correspondence(),
         "zero_provenance_correspondence": test_zero_provenance_correspondence(),
-        "kappa_vs_sdt_hierarchy": test_kappa_vs_sdt_hierarchy(),
+        "koppa_vs_sdt_hierarchy": test_koppa_vs_sdt_hierarchy(),
         "physical_scales": test_physical_scales(),
         "anchor_law_falsifier": test_anchor_law_falsifier(),
         "note": "Lean kernel-checks κ structural layer; Python verifies physical scales against SDT Engine laws.hpp CODATA 2022 constants."

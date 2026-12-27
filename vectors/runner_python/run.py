@@ -160,8 +160,8 @@ def run_op(op, args):
         v = Fraction(args[0], args[1])
         d = Fraction(args[2], args[3])
         q, r, kf, kc, tie = anchor_split(v, d)
-        return {"q": q, "r": rat(r), "kappa_floor": rat(kf),
-                "kappa_ceil": rat(kc), "tie": tie}
+        return {"q": q, "r": rat(r), "koppa_floor": rat(kf),
+                "koppa_ceil": rat(kc), "tie": tie}
     if op == "anchor_split_recombines":
         v = Fraction(args[0], args[1])
         d = Fraction(args[2], args[3])

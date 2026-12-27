@@ -168,8 +168,8 @@ def retention_cases():
         q, r, kf, kc, tie = anchor_split(v, d)
         cases.append({"id": f"retention.anchor_split_{i}", "op": "anchor_split",
                       "args": [v.numerator, v.denominator, d.numerator, d.denominator],
-                      "expect": {"q": q, "r": frac(r), "kappa_floor": frac(kf),
-                                 "kappa_ceil": frac(kc), "tie": tie}})
+                      "expect": {"q": q, "r": frac(r), "koppa_floor": frac(kf),
+                                 "koppa_ceil": frac(kc), "tie": tie}})
         cases.append({"id": f"retention.anchor_split_recombines_{i}", "op": "anchor_split_recombines",
                       "args": [v.numerator, v.denominator, d.numerator, d.denominator],
                       "expect": (q * d + r) == v})

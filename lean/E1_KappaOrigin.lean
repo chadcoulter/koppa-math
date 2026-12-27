@@ -1,10 +1,10 @@
 import Init
 
 /-
-# E1 — κ as an origin-indexed typed datum (start; full algebra next)
+# E1 — koppa as an origin-indexed typed datum (start; full algebra next)
 
-κ is tagged by its ORIGIN (intrinsic / inherited_shared / inherited_independent /
-nonzero). κ is injective by (origin, value): different origins are different κ even
+koppa is tagged by its ORIGIN (intrinsic / inherited_shared / inherited_independent /
+nonzero). koppa is injective by (origin, value): different origins are different koppa even
 at the same value, and the origin decides the dispatch (shared cancels;
 independent/intrinsic indeterminate; nonzero retains). This is the start of the
 full algebra — the order field and the discrete↔continuous anchor law are the next
@@ -15,50 +15,50 @@ inductive Origin where
   | intrinsic | inheritedShared | inheritedIndependent | nonzero
   deriving DecidableEq, Repr
 
-structure KappaO where
+structure KoppaO where
   origin : Origin
   value : Int
   deriving DecidableEq, Repr
 
-/-- κ is injective by (origin, value): same pair iff equal. -/
-theorem kappaO_injective {o1 v1 o2 v2} :
-    (KappaO.mk o1 v1 = KappaO.mk o2 v2) ↔ (o1 = o2 ∧ v1 = v2) := by
+/-- koppa is injective by (origin, value): same pair iff equal. -/
+theorem koppaO_injective {o1 v1 o2 v2} :
+    (KoppaO.mk o1 v1 = KoppaO.mk o2 v2) ↔ (o1 = o2 ∧ v1 = v2) := by
   constructor
   · intro h
-    exact ⟨congrArg KappaO.origin h, congrArg KappaO.value h⟩
+    exact ⟨congrArg KoppaO.origin h, congrArg KoppaO.value h⟩
   · intro h
     rcases h with ⟨rfl, rfl⟩
     rfl
 
-/-- Different origins are different κ even at the same value (0). -/
+/-- Different origins are different koppa even at the same value (0). -/
 theorem different_origin_same_value_distinguishable :
-    KappaO.mk Origin.intrinsic 0 ≠ KappaO.mk Origin.inheritedShared 0 := by
+    KoppaO.mk Origin.intrinsic 0 ≠ KoppaO.mk Origin.inheritedShared 0 := by
   intro h
-  have hz : Origin.intrinsic = Origin.inheritedShared := congrArg KappaO.origin h
+  have hz : Origin.intrinsic = Origin.inheritedShared := congrArg KoppaO.origin h
   cases hz
 
 /-- Typed dispatch by origin: shared cancels; independent/intrinsic indeterminate;
     nonzero retains. -/
-def resolveO (k : KappaO) : String :=
+def resolveO (k : KoppaO) : String :=
   match k.origin with
   | .inheritedShared => "ratio"
   | .inheritedIndependent | .intrinsic => "indeterminate"
   | .nonzero => "retain"
 
-theorem shared_cancels (v : Int) : resolveO (KappaO.mk .inheritedShared v) = "ratio" := rfl
+theorem shared_cancels (v : Int) : resolveO (KoppaO.mk .inheritedShared v) = "ratio" := rfl
 theorem independent_indeterminate :
-    resolveO (KappaO.mk .inheritedIndependent 0) = "indeterminate" := rfl
+    resolveO (KoppaO.mk .inheritedIndependent 0) = "indeterminate" := rfl
 theorem intrinsic_indeterminate :
-    resolveO (KappaO.mk .intrinsic 0) = "indeterminate" := rfl
-theorem nonzero_retains (v : Int) : resolveO (KappaO.mk .nonzero v) = "retain" := rfl
+    resolveO (KoppaO.mk .intrinsic 0) = "indeterminate" := rfl
+theorem nonzero_retains (v : Int) : resolveO (KoppaO.mk .nonzero v) = "retain" := rfl
 
-#eval KappaO.mk Origin.intrinsic 0
-#eval resolveO (KappaO.mk .inheritedShared 7)
+#eval KoppaO.mk Origin.intrinsic 0
+#eval resolveO (KoppaO.mk .inheritedShared 7)
 
 
 /-!
 Full algebra (order + lattice), kernel-checked in core Lean (no Mathlib).
-κ is ordered by (origin rank, value); meet/join form a lattice. Proofs destructure
+koppa is ordered by (origin rank, value); meet/join form a lattice. Proofs destructure
 the structures so omega sees clean integer goals; cross-origin cases close by
 contradiction from the rank.
 -/
@@ -69,110 +69,110 @@ def rank : Origin → Nat
   | .inheritedShared => 2
   | .nonzero => 3
 
-/-- κ is ordered by (origin rank, value). -/
-def kappaLE (a b : KappaO) : Prop :=
+/-- koppa is ordered by (origin rank, value). -/
+def koppaLE (a b : KoppaO) : Prop :=
   rank a.origin < rank b.origin ∨ (rank a.origin = rank b.origin ∧ a.value ≤ b.value)
 
-instance instDecidableRelKappaLE : DecidableRel kappaLE := fun a b => by
-  unfold kappaLE; infer_instance
+instance instDecidableRelKoppaLE : DecidableRel koppaLE := fun a b => by
+  unfold koppaLE; infer_instance
 
-theorem kappaLE_refl (a : KappaO) : kappaLE a a := by
-  unfold kappaLE; simp [rank]
+theorem koppaLE_refl (a : KoppaO) : koppaLE a a := by
+  unfold koppaLE; simp [rank]
 
-theorem kappaLE_antisymm {a b : KappaO} (h1 : kappaLE a b) (h2 : kappaLE b a) : a = b := by
+theorem koppaLE_antisymm {a b : KoppaO} (h1 : koppaLE a b) (h2 : koppaLE b a) : a = b := by
   cases a with | mk oa va => cases b with | mk ob vb =>
-  cases oa <;> cases ob <;> simp [kappaLE, rank] at h1 h2 ⊢ <;> omega
+  cases oa <;> cases ob <;> simp [koppaLE, rank] at h1 h2 ⊢ <;> omega
 
-theorem kappaLE_trans {a b c : KappaO} (h1 : kappaLE a b) (h2 : kappaLE b c) : kappaLE a c := by
+theorem koppaLE_trans {a b c : KoppaO} (h1 : koppaLE a b) (h2 : koppaLE b c) : koppaLE a c := by
   cases a with | mk oa va => cases b with | mk ob vb => cases c with | mk oc vc =>
-  cases oa <;> cases ob <;> cases oc <;> simp [kappaLE, rank] at h1 h2 ⊢ <;> omega
+  cases oa <;> cases ob <;> cases oc <;> simp [koppaLE, rank] at h1 h2 ⊢ <;> omega
 
-theorem kappaLE_total (a b : KappaO) : kappaLE a b ∨ kappaLE b a := by
+theorem koppaLE_total (a b : KoppaO) : koppaLE a b ∨ koppaLE b a := by
   cases a with | mk oa va => cases b with | mk ob vb =>
-  cases oa <;> cases ob <;> simp [kappaLE, rank] <;> omega
+  cases oa <;> cases ob <;> simp [koppaLE, rank] <;> omega
 
 -- Lattice: meet/join w.r.t. the linear order, with the lattice laws.
-def kappaMeet (a b : KappaO) : KappaO := if kappaLE a b then a else b
-def kappaJoin (a b : KappaO) : KappaO := if kappaLE b a then a else b
+def koppaMeet (a b : KoppaO) : KoppaO := if koppaLE a b then a else b
+def koppaJoin (a b : KoppaO) : KoppaO := if koppaLE b a then a else b
 
-@[simp] theorem kappaMeet_eq_left {a b : KappaO} (h : kappaLE a b) : kappaMeet a b = a := by simp [kappaMeet, h]
-@[simp] theorem kappaMeet_eq_right {a b : KappaO} (h : kappaLE b a) : kappaMeet a b = b := by
-  by_cases hab : kappaLE a b
-  · have hab' : a = b := kappaLE_antisymm hab h
-    simp [kappaMeet, hab, hab']
-  · simp [kappaMeet, hab]
-@[simp] theorem kappaJoin_eq_right {a b : KappaO} (h : kappaLE a b) : kappaJoin a b = b := by
-  by_cases hba : kappaLE b a
-  · have hab : a = b := kappaLE_antisymm h hba
-    simp [kappaJoin, hba, hab]
-  · simp [kappaJoin, hba]
-@[simp] theorem kappaJoin_eq_left {a b : KappaO} (h : kappaLE b a) : kappaJoin a b = a := by simp [kappaJoin, h]
+@[simp] theorem koppaMeet_eq_left {a b : KoppaO} (h : koppaLE a b) : koppaMeet a b = a := by simp [koppaMeet, h]
+@[simp] theorem koppaMeet_eq_right {a b : KoppaO} (h : koppaLE b a) : koppaMeet a b = b := by
+  by_cases hab : koppaLE a b
+  · have hab' : a = b := koppaLE_antisymm hab h
+    simp [koppaMeet, hab, hab']
+  · simp [koppaMeet, hab]
+@[simp] theorem koppaJoin_eq_right {a b : KoppaO} (h : koppaLE a b) : koppaJoin a b = b := by
+  by_cases hba : koppaLE b a
+  · have hab : a = b := koppaLE_antisymm h hba
+    simp [koppaJoin, hba, hab]
+  · simp [koppaJoin, hba]
+@[simp] theorem koppaJoin_eq_left {a b : KoppaO} (h : koppaLE b a) : koppaJoin a b = a := by simp [koppaJoin, h]
 
-theorem kappaMeet_idem (a : KappaO) : kappaMeet a a = a := by simp [kappaMeet]
-theorem kappaJoin_idem (a : KappaO) : kappaJoin a a = a := by simp [kappaJoin]
+theorem koppaMeet_idem (a : KoppaO) : koppaMeet a a = a := by simp [koppaMeet]
+theorem koppaJoin_idem (a : KoppaO) : koppaJoin a a = a := by simp [koppaJoin]
 
-theorem kappaMeet_comm (a b : KappaO) : kappaMeet a b = kappaMeet b a := by
-  by_cases h : kappaLE a b
-  · by_cases hba : kappaLE b a
-    · have hab : a = b := kappaLE_antisymm h hba
+theorem koppaMeet_comm (a b : KoppaO) : koppaMeet a b = koppaMeet b a := by
+  by_cases h : koppaLE a b
+  · by_cases hba : koppaLE b a
+    · have hab : a = b := koppaLE_antisymm h hba
       simp [h, hba, hab]
     · simp [h, hba]
-  · have hba : kappaLE b a := by have := kappaLE_total a b; simp [h] at this; exact this
+  · have hba : koppaLE b a := by have := koppaLE_total a b; simp [h] at this; exact this
     simp [h, hba]
 
-theorem kappaJoin_comm (a b : KappaO) : kappaJoin a b = kappaJoin b a := by
-  by_cases h : kappaLE b a
-  · by_cases hab : kappaLE a b
-    · have hab' : a = b := kappaLE_antisymm hab h
+theorem koppaJoin_comm (a b : KoppaO) : koppaJoin a b = koppaJoin b a := by
+  by_cases h : koppaLE b a
+  · by_cases hab : koppaLE a b
+    · have hab' : a = b := koppaLE_antisymm hab h
       simp [h, hab, hab']
     · simp [h, hab]
-  · have hab : kappaLE a b := by have := kappaLE_total a b; simp [h] at this; exact this
+  · have hab : koppaLE a b := by have := koppaLE_total a b; simp [h] at this; exact this
     simp [h, hab]
 
-theorem kappaMeet_assoc (a b c : KappaO) :
-    kappaMeet (kappaMeet a b) c = kappaMeet a (kappaMeet b c) := by
-  by_cases hab : kappaLE a b
-  · by_cases hbc : kappaLE b c
-    · have hac : kappaLE a c := kappaLE_trans hab hbc
+theorem koppaMeet_assoc (a b c : KoppaO) :
+    koppaMeet (koppaMeet a b) c = koppaMeet a (koppaMeet b c) := by
+  by_cases hab : koppaLE a b
+  · by_cases hbc : koppaLE b c
+    · have hac : koppaLE a c := koppaLE_trans hab hbc
       simp [hab, hbc, hac]
-    · by_cases hcb : kappaLE c b
+    · by_cases hcb : koppaLE c b
       · simp [hab, hbc, hcb]
-      · rcases kappaLE_total b c with h | h <;> contradiction
-  · have hba : kappaLE b a := by have := kappaLE_total a b; simp [hab] at this; exact this
-    by_cases hbc : kappaLE b c
+      · rcases koppaLE_total b c with h | h <;> contradiction
+  · have hba : koppaLE b a := by have := koppaLE_total a b; simp [hab] at this; exact this
+    by_cases hbc : koppaLE b c
     · simp [hab, hba, hbc]
-    · by_cases hcb : kappaLE c b
-      · have hca : kappaLE c a := kappaLE_trans hcb hba
+    · by_cases hcb : koppaLE c b
+      · have hca : koppaLE c a := koppaLE_trans hcb hba
         simp [hab, hba, hbc, hcb, hca]
-      · rcases kappaLE_total b c with h | h <;> contradiction
+      · rcases koppaLE_total b c with h | h <;> contradiction
 
-theorem kappaJoin_assoc (a b c : KappaO) :
-    kappaJoin (kappaJoin a b) c = kappaJoin a (kappaJoin b c) := by
-  by_cases hba : kappaLE b a
-  · by_cases hcb : kappaLE c b
-    · have hca : kappaLE c a := kappaLE_trans hcb hba
+theorem koppaJoin_assoc (a b c : KoppaO) :
+    koppaJoin (koppaJoin a b) c = koppaJoin a (koppaJoin b c) := by
+  by_cases hba : koppaLE b a
+  · by_cases hcb : koppaLE c b
+    · have hca : koppaLE c a := koppaLE_trans hcb hba
       simp [hba, hcb, hca]
-    · by_cases hbc : kappaLE b c
+    · by_cases hbc : koppaLE b c
       · simp [hba, hcb, hbc]
-      · rcases kappaLE_total b c with h | h <;> contradiction
-  · have hab : kappaLE a b := by have := kappaLE_total a b; simp [hba] at this; exact this
-    by_cases hcb : kappaLE c b
+      · rcases koppaLE_total b c with h | h <;> contradiction
+  · have hab : koppaLE a b := by have := koppaLE_total a b; simp [hba] at this; exact this
+    by_cases hcb : koppaLE c b
     · simp [hba, hab, hcb]
-    · by_cases hbc : kappaLE b c
-      · have hac : kappaLE a c := kappaLE_trans hab hbc
+    · by_cases hbc : koppaLE b c
+      · have hac : koppaLE a c := koppaLE_trans hab hbc
         simp [hba, hab, hbc, hac]
-      · rcases kappaLE_total b c with h | h <;> contradiction
+      · rcases koppaLE_total b c with h | h <;> contradiction
 
-theorem kappaMeet_join_absorb (a b : KappaO) :
-    kappaMeet a (kappaJoin a b) = a ∧ kappaJoin a (kappaMeet a b) = a := by
+theorem koppaMeet_join_absorb (a b : KoppaO) :
+    koppaMeet a (koppaJoin a b) = a ∧ koppaJoin a (koppaMeet a b) = a := by
   constructor
-  · by_cases h : kappaLE a b
-    · rw [kappaJoin_eq_right h, kappaMeet_eq_left h]
-    · have hba : kappaLE b a := by have := kappaLE_total a b; simp [h] at this; exact this
-      rw [kappaJoin_eq_left hba]
-      exact kappaMeet_idem a
-  · by_cases h : kappaLE b a
-    · rw [kappaMeet_eq_right h, kappaJoin_eq_left h]
-    · have hab : kappaLE a b := by have := kappaLE_total a b; simp [h] at this; exact this
-      rw [kappaMeet_eq_left hab]
-      exact kappaJoin_idem a
+  · by_cases h : koppaLE a b
+    · rw [koppaJoin_eq_right h, koppaMeet_eq_left h]
+    · have hba : koppaLE b a := by have := koppaLE_total a b; simp [h] at this; exact this
+      rw [koppaJoin_eq_left hba]
+      exact koppaMeet_idem a
+  · by_cases h : koppaLE b a
+    · rw [koppaMeet_eq_right h, koppaJoin_eq_left h]
+    · have hab : koppaLE a b := by have := koppaLE_total a b; simp [h] at this; exact this
+      rw [koppaMeet_eq_left hab]
+      exact koppaJoin_idem a

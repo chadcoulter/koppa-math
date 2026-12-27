@@ -48,7 +48,7 @@ class SplitMix64:
 
 
 def anchor_split(value, d):
-    """(q, r, kappa_floor, kappa_ceil, tie) for value = q*d + r, r in [0, d).
+    """(q, r, koppa_floor, koppa_ceil, tie) for value = q*d + r, r in [0, d).
 
     Uses Fraction for exactness; q is the floor quotient."""
     v = Fraction(value)

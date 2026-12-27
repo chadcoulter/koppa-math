@@ -1,11 +1,11 @@
 import Init
 
 /-!
-E1b — ordered κ FIELD: κ structural layer, kernel-checked in core Lean (no Mathlib).
+E1b — ordered koppa FIELD: koppa structural layer, kernel-checked in core Lean (no Mathlib).
 
-The field is ℚ on the determinate κ (value map is a field homomorphism). Core
+The field is ℚ on the determinate koppa (value map is a field homomorphism). Core
 Lean has `Rat` (add/sub/mul/div/neg) but no `Field` class/ℚ field lemmas, so this
-file kernel-checks the κ structural layer that the field axioms rest on:
+file kernel-checks the koppa structural layer that the field axioms rest on:
 
   * propagation — an indeterminate operand makes the result indeterminate
     (origin inheritedIndependent, value 0), for +,-,*,/ and unary -.
@@ -13,7 +13,7 @@ file kernel-checks the κ structural layer that the field axioms rest on:
     indeterminate is indeterminate.
   * origin combination — determinate op determinate gives NONZERO iff both
     NONZERO, else INHERITED_SHARED; the result is always determinate.
-  * value-faithfulness — for determinate operands the κ value is the Rat
+  * value-faithfulness — for determinate operands the koppa value is the Rat
     operation (add/sub/mul/div/inv/neg), i.e. the value map is a homomorphism.
 
 The full ℚ field axioms (comm/assoc/distrib/identity/inverse on values) are

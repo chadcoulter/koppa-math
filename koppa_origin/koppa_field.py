@@ -1,7 +1,7 @@
-"""E1 — ordered κ FIELD (origin-aware +/−/×/÷) on ℚ-valued κ.
+"""E1 — ordered koppa FIELD (origin-aware +/−/×/÷) on ℚ-valued koppa.
 
-Builds on the E1 origin-indexed datum (see kappa_origin.py): κ = (origin, value).
-This module adds a FIELD structure on the determinate κ:
+Builds on the E1 origin-indexed datum (see koppa_origin.py): koppa = (origin, value).
+This module adds a FIELD structure on the determinate koppa:
 
   * value domain is ℚ (Fraction, exact).
   * determinate origins: NONZERO, INHERITED_SHARED — they carry the rational and
@@ -19,16 +19,16 @@ Origin-aware arithmetic (the "origin-aware" part):
   * unary − keeps the operand's provenance; inverse keeps provenance (division
     by zero / indeterminate → indeterminate).
 
-The field itself is ℚ: the value map (determinate κ → Fraction) is a field
-homomorphism, so the field axioms hold on values; the κ layer adds the origin
+The field itself is ℚ: the value map (determinate koppa → Fraction) is a field
+homomorphism, so the field axioms hold on values; the koppa layer adds the origin
 combination and the indeterminate propagation. The field order is the ℚ value
-order on determinate κ (compatible with + and positive ×); the existing E1
-(rank, value) provenance order/lattice (kappa_origin.py) is a separate order and
-is unchanged. Indeterminate κ are outside the field (they propagate, they do not
+order on determinate koppa (compatible with + and positive ×); the existing E1
+(rank, value) provenance order/lattice (koppa_origin.py) is a separate order and
+is unchanged. Indeterminate koppa are outside the field (they propagate, they do not
 produce field elements), so field axioms are "blocked" for indeterminate
 operands by construction.
 
-Verified in Python (exact Fraction) and kernel-checked in core Lean for the κ
+Verified in Python (exact Fraction) and kernel-checked in core Lean for the koppa
 structural layer (propagation / determinacy / origin-combination / value-
 faithfulness); core Lean has Rat but no Field class/ℚ lemmas, so the full ℚ
 field axioms are Python-verified and reported as such.
@@ -183,9 +183,9 @@ def _det_sample():
 
 def field_axioms() -> dict:
     """Field axioms. The field is ℚ: checked on determinate VALUES (Fraction).
-    κ-level comm/assoc/distrib (full κ equality) also hold. Inverse/additive-
-    identity hold on values; at the κ level the result carries the operand's
-    provenance (INHERITED_SHARED if shared), so κ-equality to the NONZERO identity
+    koppa-level comm/assoc/distrib (full koppa equality) also hold. Inverse/additive-
+    identity hold on values; at the koppa level the result carries the operand's
+    provenance (INHERITED_SHARED if shared), so koppa-equality to the NONZERO identity
     holds for NONZERO operands (value-wise it always holds). Indeterminate operands
     are excluded (they propagate, not field elements)."""
     vals = [Fraction(-3), Fraction(-1, 2), Fraction(0), Fraction(1),
@@ -206,7 +206,7 @@ def field_axioms() -> dict:
     inv_recombines = all(a * (Fraction(1) / a) == one for a in nz)
     add_inv = all(a + (-a) == zero for a in vals)
 
-    # κ-level full-equality comm/assoc/distrib on determinate κ
+    # koppa-level full-equality comm/assoc/distrib on determinate koppa
     s = _det_sample()
     k_add_comm = all(kadd(a, b) == kadd(b, a) for a in s for b in s)
     k_add_assoc = all(kadd(kadd(a, b), c) == kadd(a, kadd(b, c)) for a in s for b in s for c in s)
@@ -214,7 +214,7 @@ def field_axioms() -> dict:
     k_mul_assoc = all(kmul(kmul(a, b), c) == kmul(a, kmul(b, c)) for a in s for b in s for c in s)
     k_distrib = all(kmul(a, kadd(b, c)) == kadd(kmul(a, b), kmul(a, c))
                    for a in s for b in s for c in s)
-    # κ-level inverse / additive identity: value-wise (provenance noted)
+    # koppa-level inverse / additive identity: value-wise (provenance noted)
     k_inv_value = all(kmul(a, kinv(a)).value == one for a in s if a.value != 0)
     k_addinv_value = all(kadd(a, kneg(a)).value == zero for a in s)
 
@@ -226,20 +226,20 @@ def field_axioms() -> dict:
         "multiplicative_inverse_exists": inv_exists,
         "inverse_recombines": inv_recombines,
         "additive_inverse": add_inv,
-        # κ-level structural (full κ equality)
-        "kappa_add_comm": k_add_comm, "kappa_add_assoc": k_add_assoc,
-        "kappa_mul_comm": k_mul_comm, "kappa_mul_assoc": k_mul_assoc,
-        "kappa_distrib": k_distrib,
-        # κ-level inverse / additive identity, value-wise (provenance metadata)
-        "kappa_inverse_recombines_value": k_inv_value,
-        "kappa_additive_inverse_value": k_addinv_value,
+        # koppa-level structural (full koppa equality)
+        "koppa_add_comm": k_add_comm, "koppa_add_assoc": k_add_assoc,
+        "koppa_mul_comm": k_mul_comm, "koppa_mul_assoc": k_mul_assoc,
+        "koppa_distrib": k_distrib,
+        # koppa-level inverse / additive identity, value-wise (provenance metadata)
+        "koppa_inverse_recombines_value": k_inv_value,
+        "koppa_additive_inverse_value": k_addinv_value,
         "holds": (add_comm and add_assoc and mul_comm and mul_assoc and distrib
                   and add_id and mul_id and inv_exists and inv_recombines and add_inv
                   and k_add_comm and k_add_assoc and k_mul_comm and k_mul_assoc
                   and k_distrib and k_inv_value and k_addinv_value),
-        "provenance_note": "inverse/additive-identity at κ level hold on values; "
-                          "the κ result carries the operand provenance (INHERITED_SHARED "
-                          "if shared), so κ-equality to the NONZERO identity holds for "
+        "provenance_note": "inverse/additive-identity at koppa level hold on values; "
+                          "the koppa result carries the operand provenance (INHERITED_SHARED "
+                          "if shared), so koppa-equality to the NONZERO identity holds for "
                           "NONZERO operands — value-wise it always holds.",
     }
 
@@ -256,8 +256,8 @@ def _fle(a: KField, b: KField) -> bool:
 
 
 def order_field_axioms() -> dict:
-    """Determinate κ ordered by ℚ value: total/antisymmetric/transitive, compatible
-    with add (all) and mul (positive ×). Indeterminate κ are outside the field."""
+    """Determinate koppa ordered by ℚ value: total/antisymmetric/transitive, compatible
+    with add (all) and mul (positive ×). Indeterminate koppa are outside the field."""
     s = _order_sample()
     zero = KField(FieldOrigin.NONZERO, Fraction(0))
     refl = all(_fle(k, k) for k in s)
@@ -289,9 +289,9 @@ def schema() -> dict:
         "field_axioms_hold": fa["holds"],
         "order_field_axioms": oa,
         "order_field_holds": oa["holds"],
-        "note": "field = ℚ on determinate κ (value map is a field homomorphism); "
+        "note": "field = ℚ on determinate koppa (value map is a field homomorphism); "
                 "indeterminate origins propagate and are outside the field "
                 "(field axioms blocked for indeterminate operands by construction); "
                 "core Lean has Rat but no Field/ℚ lemmas, so full ℚ field axioms are "
-                "Python-verified and the κ propagation/classification layer is Lean-kernel-checkable.",
+                "Python-verified and the koppa propagation/classification layer is Lean-kernel-checkable.",
     }

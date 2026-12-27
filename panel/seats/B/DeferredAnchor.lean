@@ -12,8 +12,8 @@ boundary tag. Two facts matter for the representation:
 1. `FracEq` (cross-multiplication equality) CANNOT distinguish zero anchors:
    `(0,n)` and `(0,m)` are cross-multiplication-equal for every `n,m`. So value
    equality alone is lossy at a zero denominator; the retained remainder `b` plus
-   the tag `κ` is what keeps `1/0dx` and `2/0dx` distinct (this is the gap the
-   brief lists: `κ` has no formal type yet — here we only prove the Int-level
+   the tag `koppa` is what keeps `1/0dx` and `2/0dx` distinct (this is the gap the
+   brief lists: `koppa` has no formal type yet — here we only prove the Int-level
    collapse that motivates the tag).
 2. Composition is total and the retained remainder is multiplicative, so a zero
    anchor is not absorbing: `(0,n) ⊗ (p,q) = (0, n*q)`, and after a shift by
@@ -102,7 +102,7 @@ theorem shift_determines (a b da db : Int) : shift a b da db = (a + da, b + db) 
 
 /-- Common scaling of a nonzero pair is value-invariant (gauge), while a zero
 anchor is only distinguished by its retained remainder — the reason the
-representation carries `κ` alongside the pair. -/
+representation carries `koppa` alongside the pair. -/
 theorem gauge_nonzero (a b lam : Int) :
     (a * lam) * b = (lam * a) * b := by
   rw [Int.mul_comm lam a, Int.mul_assoc]

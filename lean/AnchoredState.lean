@@ -1,7 +1,7 @@
 import Init
 
 /-!
-# The anchoring state `A = (R, κ, τ, π, e)`, `0dx`/`1/0dx`, and the A10 closure/reopening algebra
+# The anchoring state `A = (R, koppa, τ, π, e)`, `0dx`/`1/0dx`, and the A10 closure/reopening algebra
 
 Kernel-checked with Lean 4.36 core only (no Mathlib, no `sorry`, no `axiom`).
 
@@ -9,8 +9,8 @@ This moves the spec-level proposal in `MATH.md` §2.3 and the A10 algebra in
 `CLOSURE_REOPENING_ALGEBRA.md` from prose/spec into kernel-checked theorems:
 
 * Part A — the anchored state and `0dx` / `1/0dx` / `0/0dx`: the retained zero-boundary datum
-  `κ`, the quotient collapsing while the anchor does not, `1/0dx = (0,n,κ)` via the total
-  division anchor, `n = 0*0 + n`, and `0/0dx` distinct from `n/0dx` (indeterminate), plus `κ`
+  `koppa`, the quotient collapsing while the anchor does not, `1/0dx = (0,n,koppa)` via the total
+  division anchor, `n = 0*0 + n`, and `0/0dx` distinct from `n/0dx` (indeterminate), plus `koppa`
   retention distinguishing anchors.
 * Part B — the A10 closure/reopening state machine (CLOSE/EXTEND/REOPEN/RECLOSE) with the eight
   executable laws from `tools/worked_examples.py` (F5), epoch monotonicity, and A8 determinism.
@@ -21,11 +21,11 @@ monotonicity, CLOSE/REOPEN not inverses).
 -/
 
 /-- Part A: the anchored resolution state. `q` is the algorithmic quotient, `r` the retained
-remainder/numerator, `κ` the retained zero-boundary datum. -/
+remainder/numerator, `koppa` the retained zero-boundary datum. -/
 structure Anchor where
   q : Int
   r : Int
-  kappa : Int
+  koppa : Int
   deriving DecidableEq
 
 /-- The total division anchor at a zero divisor: quotient 0, remainder = dividend. -/
@@ -37,48 +37,48 @@ theorem divAnchor_zero (a : Nat) : divAnchor a 0 = (0, a) := by
   simp [divAnchor]
 
 /-- `1/0dx`: reciprocal resolution through the anchored zero. Quotient is the algorithmic `0`;
-remainder `n` is the retained dividend; `κ` is the retained denominator datum. -/
-def oneOverZeroDx (n κ : Int) : Anchor := { q := 0, r := n, kappa := κ }
+remainder `n` is the retained dividend; `koppa` is the retained denominator datum. -/
+def oneOverZeroDx (n koppa : Int) : Anchor := { q := 0, r := n, koppa := koppa }
 
 /-- `0/0dx`: the indeterminate anchor — the remainder carries no numerator information. -/
-def zeroOverZeroDx (κ : Int) : Anchor := { q := 0, r := 0, kappa := κ }
+def zeroOverZeroDx (koppa : Int) : Anchor := { q := 0, r := 0, koppa := koppa }
 
 /-- The quotient component collapses at zero for every numerator (algorithmic `0`). -/
-theorem one_over_zero_dx_quotient_collapses (n κ : Int) : (oneOverZeroDx n κ).q = 0 := rfl
+theorem one_over_zero_dx_quotient_collapses (n koppa : Int) : (oneOverZeroDx n koppa).q = 0 := rfl
 
 /-- The remainder retains the numerator: what the quotient discards. -/
-theorem one_over_zero_dx_retains (n κ : Int) : (oneOverZeroDx n κ).r = n := rfl
+theorem one_over_zero_dx_retains (n koppa : Int) : (oneOverZeroDx n koppa).r = n := rfl
 
 /-- The division identity at zero: `n = 0 * 0 + n` — the remainder is the dividend. -/
 theorem division_identity_at_zero (n : Int) : n = 0 * 0 + n := by omega
 
 /-- `0/0dx` is distinct from `1/0dx` for nonzero `n`: the indeterminate zero has no remainder
 information. -/
-theorem zero_over_zero_dx_ne_one_over_zero {n κ : Int} (hn : n ≠ 0) :
-    zeroOverZeroDx κ ≠ oneOverZeroDx n κ := by
+theorem zero_over_zero_dx_ne_one_over_zero {n koppa : Int} (hn : n ≠ 0) :
+    zeroOverZeroDx koppa ≠ oneOverZeroDx n koppa := by
   intro h
   have hr : (0 : Int) = n := by
     have := congrArg Anchor.r h
     simpa [zeroOverZeroDx, oneOverZeroDx] using this
   exact hn hr.symm
 
-/-- `1/0dx` is injective in the numerator (given retained `κ`): the quotient collapses, the
+/-- `1/0dx` is injective in the numerator (given retained `koppa`): the quotient collapses, the
 anchor does not. -/
-theorem one_over_zero_dx_injective {n m κ : Int} (h : oneOverZeroDx n κ = oneOverZeroDx m κ) : n = m := by
+theorem one_over_zero_dx_injective {n m koppa : Int} (h : oneOverZeroDx n koppa = oneOverZeroDx m koppa) : n = m := by
   have := congrArg Anchor.r h
   simpa [oneOverZeroDx] using this
 
-/-- `κ` is retained and distinguishes anchors: same quotient/remainder with different `κ` are
-different. A collapsed zero (κ discarded) is not the same anchor. -/
-theorem kappa_distinguished {q r κ1 κ2 : Int} (h : κ1 ≠ κ2) :
-    ({ q := q, r := r, kappa := κ1 } : Anchor) ≠ { q := q, r := r, kappa := κ2 } := by
+/-- `koppa` is retained and distinguishes anchors: same quotient/remainder with different `koppa` are
+different. A collapsed zero (koppa discarded) is not the same anchor. -/
+theorem koppa_distinguished {q r koppa1 koppa2 : Int} (h : koppa1 ≠ koppa2) :
+    ({ q := q, r := r, koppa := koppa1 } : Anchor) ≠ { q := q, r := r, koppa := koppa2 } := by
   intro heq
-  exact h (congrArg Anchor.kappa heq)
+  exact h (congrArg Anchor.koppa heq)
 
-/-- An anchor with nonzero retained datum is not the collapsed zero anchor (κ = 0). -/
-theorem nonzero_kappa_is_not_collapsed {q r κ : Int} (h : κ ≠ 0) :
-    ({ q := q, r := r, kappa := κ } : Anchor) ≠ { q := q, r := r, kappa := 0 } :=
-  kappa_distinguished h
+/-- An anchor with nonzero retained datum is not the collapsed zero anchor (koppa = 0). -/
+theorem nonzero_koppa_is_not_collapsed {q r koppa : Int} (h : koppa ≠ 0) :
+    ({ q := q, r := r, koppa := koppa } : Anchor) ≠ { q := q, r := r, koppa := 0 } :=
+  koppa_distinguished h
 
 /-- Part B: the A10 closure-layer configuration, simplified to the fields the laws need:
 epoch `k`, phase (OPEN/CLOSED), the active receipt (id = epoch, none when open) and its epoch,
@@ -93,13 +93,13 @@ inductive StigmaKind where
   deriving DecidableEq
 
 /-- A stigma attached to a scope: its kind, the resolved `value` (closed only),
-the `(a,b)`/`kappa` zero-boundary datum, its `receipt` and `epoch`, and the
+the `(a,b)`/`koppa` zero-boundary datum, its `receipt` and `epoch`, and the
 `fingerprint` of the inputs it was computed from. -/
 structure Stigma where
   kind : StigmaKind
   value : Option Int          -- resolved value (only for `closed`)
   pair : Option (Int × Int)   -- (a,b) zero-boundary datum
-  kappa : Option Int          -- kappa of the zero boundary
+  koppa : Option Int          -- koppa of the zero boundary
   receipt : Option Nat        -- receipt attesting the stigma
   epoch : Nat                 -- epoch at which the stigma was created
   fingerprint : List Nat      -- input fingerprint
@@ -108,18 +108,18 @@ structure Stigma where
 /-- A boundary stigma: never blocks re-open; carries whatever receipt/epoch/fingerprint
 it was formed with (typically none at the open/bot state). -/
 def boundaryStigma (rc : Option Nat) (e : Nat) (fp : List Nat) : Stigma :=
-  { kind := .boundary, value := none, pair := none, kappa := none,
+  { kind := .boundary, value := none, pair := none, koppa := none,
     receipt := rc, epoch := e, fingerprint := fp }
 
-/-- A fully-closed stigma: a resolved value `v` (or the `(a,b)`/`kappa` datum via
+/-- A fully-closed stigma: a resolved value `v` (or the `(a,b)`/`koppa` datum via
 `closedStigmaPair`), with its receipt/epoch/fingerprint. -/
 def closedStigma (v : Int) (rc : Nat) (e : Nat) (fp : List Nat) : Stigma :=
-  { kind := .closed, value := some v, pair := none, kappa := none,
+  { kind := .closed, value := some v, pair := none, koppa := none,
     receipt := some rc, epoch := e, fingerprint := fp }
 
-/-- A fully-closed stigma carrying the `(a,b)`/`kappa` zero-boundary datum. -/
-def closedStigmaPair (a b : Int) (κ : Int) (rc : Nat) (e : Nat) (fp : List Nat) : Stigma :=
-  { kind := .closed, value := none, pair := some (a, b), kappa := some κ,
+/-- A fully-closed stigma carrying the `(a,b)`/`koppa` zero-boundary datum. -/
+def closedStigmaPair (a b : Int) (koppa : Int) (rc : Nat) (e : Nat) (fp : List Nat) : Stigma :=
+  { kind := .closed, value := none, pair := some (a, b), koppa := some koppa,
     receipt := some rc, epoch := e, fingerprint := fp }
 
 structure Cfg where
@@ -139,7 +139,7 @@ def cfg (e : Nat) (ph : Bool) (rc rce : Option Nat) (h : Nat) (p : List Nat) (s 
 state stays open and never blocks re-open. -/
 def open0 : Cfg :=
   cfg 0 false none none 5 {}
-    { kind := .boundary, value := none, pair := none, kappa := none,
+    { kind := .boundary, value := none, pair := none, koppa := none,
       receipt := none, epoch := 0, fingerprint := [] }
 
 /-- CLOSE: defined only at the first terminal prefix with PRC (modeled by `terminal`). On an
@@ -253,7 +253,7 @@ theorem a8_recompute_deterministic (a b da db : Nat) :
 
 A `Stigma` is a per-scope marker: `closed` (a fully-closed result, which blocks
 re-open by default) or `boundary` (an unresolved edge/region, which never blocks
-re-open).  It carries a value, an `(a,b)`/`kappa` zero-boundary datum, a receipt,
+re-open).  It carries a value, an `(a,b)`/`koppa` zero-boundary datum, a receipt,
 an epoch and an input fingerprint.  The A10 operations carry the stigma through
 (persistence), `reopen` is blocked only by a `closed` stigma, a `closed` stamp on
 a `boundary` is rejected by `stamp`, and a stale receipt (`receipt_epoch ≠ epoch`)

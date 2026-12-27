@@ -90,23 +90,23 @@ across 9 categories. Limits: in-memory only, static DAG, O(n) leaf delta; single
 Artifacts: `seats/C/koppa_runtime_engine.py`, `APP_NOTE.md`, `measured.json`.
 
 **D — ml_numerical_ml.** Deferred normalization + deferred softmax anchor (logit shift
-O(1), bit-identical) + zero-provenance CE (per-class kappa). Deferred vs exact Fraction
+O(1), bit-identical) + zero-provenance CE (per-class koppa). Deferred vs exact Fraction
 0.0 error; shift-invariance 0.0 error at 0/500/1e6/1e30 (logsumexp recomputed from shifted
 logits drifts 0.4601 at 1e30; float32 non-finite from shift 500); −1e4 class finite 10000.69
-with kappa `underflow` (float32 inf); unnormalized batch float32 14/14 non-finite vs deferred
+with koppa `underflow` (float32 inf); unnormalized batch float32 14/14 non-finite vs deferred
 9 finite. Training: 3 arms converge (spread 1.15e-8) — honest limit, naive float32 fine on
 well-scaled data. Controls 6/6 (F3/F6 fire). Limits: no numpy (ctypes binary32 sim);
 exactness/speed are not advantages on well-scaled data.
 Artifacts: `seats/D/ml_deferred_ml.py`, `APPLICATION_NOTE.md`, `measured.json`.
 
-**E — quantum_quantuminfo.** Q-Minsky deferred-pair register (kappa, TAG vs MASK) for
+**E — quantum_quantuminfo.** Q-Minsky deferred-pair register (koppa, TAG vs MASK) for
 zero-state resolution, recompute-under-shift, branch masking via QFT/interference (simulation).
-Zero-state `(a=0,b≠0)` kappa retained 3000/3000 (float division 0/3000); anchor exact 8841/8841
+Zero-state `(a=0,b≠0)` koppa retained 3000/3000 (float division 0/3000); anchor exact 8841/8841
 off-boundary, undefined 3000/3000 at a=0, direct re-resolution exact 3000/3000; 13-branch mask
 boundary prob 0.0, valid 1.0, norm 1.0, QFT→IQFT residual 0.0 (baseline 1 exception/1 skipped);
 single-branch π phase P(0) 1.0→0.715976331361. 20/20 controls fire; `--rust` cross-checks the
 real crate (dec_branch wraps 0→255 at N=256). Limits: shipped `qminsky_dec_branch` is modular,
-not exact-to-zero (workaround: explicit boundary+kappa); no runtime claim (QFT O(N²));
+not exact-to-zero (workaround: explicit boundary+koppa); no runtime claim (QFT O(N²));
 masking-as-speedup SPECULATIVE with named instrument.
 Artifacts: `seats/E/seatE_zero_state_demo.py`, `seatE_application_note.md`, `seatE_measured.json`, `probes/`.
 
@@ -164,7 +164,7 @@ All simulation; no hardware/throughput claims. A: `dt_verify`/256-bit ALU absent
 small scale; fixed O(k) bug. B: no Mathlib; κ no formal type; fold→end-to-end gcd erasure.
 C: in-memory, static DAG, O(n) leaf delta; single-machine Python. D: no numpy (ctypes sim);
 not a speed advantage on well-scaled data. E: `qminsky_dec_branch` modular (0→255), used explicit
-boundary+kappa; no runtime claim; masking-as-speedup SPECULATIVE. F: F2==pinv; F1 one hidden
+boundary+koppa; no runtime claim; masking-as-speedup SPECULATIVE. F: F2==pinv; F1 one hidden
 nonzero; cos² irrelevant to 1–3/6–8; F4–F8 SPECULATIVE with instruments.
 
 ## Artifacts

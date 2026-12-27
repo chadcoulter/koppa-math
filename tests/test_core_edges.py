@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Independent hand-computed edge checks for the kappa core.
+"""Independent hand-computed edge checks for the koppa core.
 
-These assert CORRECT values computed by hand (not from kappa_core's own output),
+These assert CORRECT values computed by hand (not from koppa_core's own output),
 so they catch core logic errors that self-generated vectors could encode — the
 classify_2x2 proportionality bug was exactly that. Run: python3 tests/test_core_edges.py
 """
@@ -12,11 +12,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from fractions import Fraction
 
-from kappa_core.anchor import div_anchor
-from kappa_core.retention import anchor_split
-from kappa_core.zeros import signed_zero_value_eq, signed_zero_typed_distinct, reciprocal_signed_zero_edge
-from kappa_core.nonclosure import classify_2x2, ResolutionState
-from kappa_core.retention import variance, rmse, first_difference_noise_var
+from koppa_core.anchor import div_anchor
+from koppa_core.retention import anchor_split
+from koppa_core.zeros import signed_zero_value_eq, signed_zero_typed_distinct, reciprocal_signed_zero_edge
+from koppa_core.nonclosure import classify_2x2, ResolutionState
+from koppa_core.retention import variance, rmse, first_difference_noise_var
 
 FAILS = []
 
